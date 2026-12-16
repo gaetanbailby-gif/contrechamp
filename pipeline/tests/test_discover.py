@@ -170,3 +170,32 @@ def test_ambiguous_aliases_are_search_only(cfg):
 
 def test_uploads_playlist_id():
     assert uploads_playlist_id("UCabc") == "UUabc"
+
+
+@respx.mock
+def test_wrong_channel_id_falls_back_to_handle_or_is_skipped(cfg, tmp_path):
+    """Un youtubeChannelId erroné (playlist « uploads » en 404) ne fait pas échouer le passage :
+    la chaîne est résolue depuis son /@handle, sinon ignorée avec un avertissement."""
+    cfg.media.media[0].youtubeChannelId = "UCbadmediabadmediabadmed"  # @radiotest -> UCmmm…
+    alain = next(c for c in cfg.candidates if c.id == "alain-durand")
+    alain.youtubeChannelId = "UCbadalainbadalainbadala"  # @alain-durand : introuvable
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        endpoint = request.url.path.rsplit("/", 1)[-1]
+        p = request.url.params
+        if endpoint == "playlistItems" and "bad" in p["playlistId"]:
+            return httpx.Response(404, json={"error": {"code": 404, "message": "playlist not found"}})
+        if endpoint == "channels":
+            ids = {"@radiotest": "UCmmmmmmmmmmmmmmmmmmmmmm"}
+            cid = ids.get(p["forHandle"])
+            return httpx.Response(200, json={"items": [{"id": cid}] if cid else []})
+        return _handler(request)
+
+    respx.get(url__startswith=API_BASE).mock(side_effect=handler)
+    res = discover(cfg, YouTubeClient(api_key="test-key", cache=DiskCache(tmp_path, "yt")), date(2026, 11, 16))
+    by_id = {v.id: v for v in res.videos}
+    assert by_id["medDebat001"].sourceName == "Radio Test"  # média retrouvé via le handle
+    assert "offAlain001" not in by_id  # chaîne officielle introuvable : ignorée
+    assert "offZoe00001" in by_id
+    assert any("Radio Test" in w and "UCmmmmmmmmmmmmmmmmmmmmmm" in w for w in res.warnings)
+    assert any("Alain Durand" in w and "ignorée" in w for w in res.warnings)
