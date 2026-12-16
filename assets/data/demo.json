@@ -1,0 +1,19 @@
+{
+  "meta": { "schemaVersion": 1, "generatedAt": "2026-12-16", "demo": true, "title": "Démo (placeholder)" },
+  "candidates": [
+    { "id": "alice-demo", "name": "Alice Démo", "party": "Parti fictif A", "partyShort": "PFA", "status": "declared" },
+    { "id": "bruno-demo", "name": "Bruno Démo", "party": "Parti fictif B", "partyShort": "PFB", "status": "declared" }
+  ],
+  "themes": [ { "id": "retraites", "label": "Retraites" } ],
+  "topics": [
+    {
+      "id": "age-legal-retraite", "themeId": "retraites", "question": "Quel âge légal de départ à la retraite ?", "updatedAt": "2026-12-10",
+      "positions": [
+        { "candidateId": "alice-demo", "stance": "Fixer l'âge légal à 62 ans.", "clips": [
+          { "id": "c1", "platform": "text", "url": "https://example.org/demo/c1", "text": "Nous fixerons l'âge légal à 62 ans.", "sourceTitle": "Programme (fictif)", "sourceName": "Parti fictif A", "sourceType": "program", "publishedAt": "2026-12-10", "summary": "Elle propose de fixer l'âge légal à 62 ans.", "verified": true, "durationSec": 12 } ] },
+        { "candidateId": "bruno-demo", "stance": "Maintenir l'âge légal à 64 ans.", "clips": [
+          { "id": "c2", "platform": "text", "url": "https://example.org/demo/c2", "text": "L'âge légal restera à 64 ans.", "sourceTitle": "Programme (fictif)", "sourceName": "Parti fictif B", "sourceType": "program", "publishedAt": "2026-12-09", "summary": "Il propose de maintenir l'âge légal à 64 ans.", "verified": false, "durationSec": 12 } ] }
+      ]
+    }
+  ]
+}
