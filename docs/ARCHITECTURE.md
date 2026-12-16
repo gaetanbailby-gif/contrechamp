@@ -29,19 +29,29 @@ App mobile (iPhone d'abord, aussi Android et web/PWA) au format « Reels » :
 2. **Ordre du fil choisi par l'utilisateur et explicable** : `recent` (questions les
    plus récemment mises à jour d'abord), `theme` (groupées par thème, ordre alphabétique
    des libellés), `shuffle` (aléatoire équitable, graine = date du jour, identique pour
-   toute la journée).
+   toute la journée). La graine du jour est **partagée** par le fil, la Transparence et
+   le test à l'aveugle (`state/session.ts`, `useDailySeed`) et recalculée au retour de
+   l'app au premier plan, pour que le rapport décrive le fil affiché.
 3. **Rotation équitable du candidat « en tête »** : pour chaque question, le premier
    extrait montré (avant de swiper) est attribué par un algorithme d'équilibrage :
    on parcourt les questions dans l'ordre du fil, et on choisit, parmi les candidats
    ayant un extrait sur cette question, celui qui a été « en tête » le moins de fois
    jusque-là (départage par hasard déterministe). Résultat : chaque candidat ouvre à peu
-   près le même nombre de questions.
+   près le même nombre de questions. Les candidats **retirés** (`withdrawn`) n'entrent
+   dans ce choix que si aucun candidat actif n'a d'extrait sur la question (sinon,
+   n'ayant que quelques anciens extraits, ils ouvriraient presque toutes « leurs »
+   questions) ; leurs extraits restent visibles, après ceux des candidats actifs, avec
+   le badge « Retiré(e) ».
 4. **Ordre des contrechamps également tourné** : après le candidat en tête, les autres
    candidats ayant un extrait suivent dans un ordre mélangé (déterministe par question et
-   par jour), jamais un ordre fixe (pas de « 2e place » permanente). Puis, si l'option
-   est activée (défaut : oui), les candidats sans extrait sur cette question, avec une
-   carte neutre : « Aucune intervention trouvée sur ce sujet dans les sources analysées
-   à ce jour. » (formulation qui ne laisse pas entendre que le candidat se tait).
+   par jour), jamais un ordre fixe (pas de « 2e place » permanente) ; les candidats
+   retirés viennent après les actifs, mélangés eux aussi. Seuls les candidats ayant un
+   extrait ont un slide. Si l'option est activée (défaut : oui), les candidats non
+   retirés **sans extrait** sur cette question sont nommés ensemble, par **ordre
+   alphabétique**, sur une seule carte neutre en fin de question : « Aucune intervention
+   trouvée sur ce sujet dans les sources analysées à ce jour. » (formulation qui ne
+   laisse pas entendre que le candidat se tait). Une carte commune évite d'imposer
+   jusqu'à 30 slides vides à swiper, et l'ordre alphabétique est explicable.
 5. **Un seul « slide » par candidat et par question**, quel que soit le nombre
    d'extraits : un candidat très présent dans les médias n'obtient pas plus de slides.
    Les extraits supplémentaires sont accessibles via un bouton « Autre extrait (2/3) ».
@@ -49,7 +59,10 @@ App mobile (iPhone d'abord, aussi Android et web/PWA) au format « Reels » :
    parti, avatar = initiales sur fond gris identique, pas de photo.
 7. **Transparence** : un écran montre, par candidat, le nombre de questions couvertes,
    la durée totale d'extraits, le nombre de fois « en tête » dans le fil du jour, et
-   signale les déséquilibres. La méthodologie est affichée.
+   signale les déséquilibres. Tout est calculé sur les questions du fil du jour, avec les
+   réglages actuels (filtre de thèmes compris) et la même graine que le fil ; les
+   candidats retirés sont listés (badge « Retiré(e) ») mais n'entrent pas dans les écarts
+   signalés. La méthodologie est affichée.
 8. **Vie privée** : avis, réglages et ajouts restent sur l'appareil (stockage local).
    Aucune télémétrie, aucun compte.
 
@@ -140,11 +153,13 @@ export function dailySeed(date?: Date): string;               // 'YYYY-MM-DD' en
 
 // feed.ts
 export type TopicOrder = 'recent' | 'theme' | 'shuffle';
-export interface FeedSlide { candidate: Candidate; position: Position | null } // null = pas d'extrait
+export interface FeedSlide { candidate: Candidate; position: Position } // toujours ≥ 1 clip
 export interface FeedTopic {
   topic: Topic;
   theme: Theme | undefined;
-  slides: FeedSlide[];          // slides[0] = candidat en tête
+  slides: FeedSlide[];          // candidats AVEC extrait uniquement ; slides[0] = candidat en tête
+  missing: Candidate[];         // candidats non retirés SANS extrait, ordre alphabétique (fr) ;
+                                // [] si showEmptyPositions = false. Affichés sur UNE carte neutre.
   leadCandidateId: string;
 }
 export interface BuildFeedOptions {
@@ -158,23 +173,27 @@ export function buildFeed(content: Content, options: BuildFeedOptions): FeedTopi
 
 Règles de `buildFeed` :
 - Ignore les Topics sans aucune Position ayant au moins un clip, et les Positions dont
-  le `candidateId` est inconnu. Ignore les candidats `withdrawn` pour les slides vides
-  (mais garde leurs positions existantes).
+  le `candidateId` est inconnu. Les candidats `withdrawn` ne figurent jamais dans
+  `missing` (mais leurs positions existantes gardent un slide).
 - `recent` : tri par `updatedAt` décroissant, départage par `id`.
   `theme` : par libellé de thème (`localeCompare` 'fr'), puis `updatedAt` décroissant.
   `shuffle` : `seededShuffle(topics, seed)`.
-- Attribution du candidat en tête : équilibrage glouton décrit en §1.1-3. Départage :
-  plus petit `hashString(seed + '|' + topic.id + '|' + candidate.id)`.
-- Slides suivants : candidats avec extrait (hors tête) via
-  `seededShuffle(…, seed + '|' + topic.id)` ; puis candidats sans extrait (si
-  `showEmptyPositions`) via le même mélange, statut ≠ `withdrawn`.
+- Attribution du candidat en tête : équilibrage glouton décrit en §1.1-3, parmi les
+  candidats non retirés ayant un extrait (repli sur les retirés si aucun actif).
+  Départage : plus petit `hashString(seed + '|' + topic.id + '|' + candidate.id)`.
+- Slides suivants : candidats actifs avec extrait (hors tête) via
+  `seededShuffle(…, seed + '|' + topic.id)`, puis candidats retirés avec extrait via le
+  même mélange.
+- `missing` (si `showEmptyPositions`) : candidats sans extrait, statut ≠ `withdrawn`,
+  triés par `name.localeCompare(…, 'fr')` puis `id` (`compareByName`) — indépendant de
+  la graine.
 - Déterministe : mêmes entrées → même sortie.
 
 ```ts
 // stats.ts
 export interface CandidateStats {
   candidate: Candidate;
-  topicsCovered: number;        // nb de Topics où il a une Position
+  topicsCovered: number;        // nb de Topics DU FEED FOURNI où il a une Position
   clipCount: number;
   totalSeconds: number;         // somme des durées (durationSec, sinon end-start, sinon 0)
   leadCount: number;            // nb de fois en tête dans le feed fourni
@@ -183,23 +202,31 @@ export interface CandidateStats {
 }
 export interface BalanceReport {
   perCandidate: CandidateStats[]; // ordre alphabétique du nom (fr)
-  topicCount: number;
-  leadSpread: number;             // max(leadCount) - min(leadCount) parmi candidats ayant ≥1 position
+  topicCount: number;             // nb de questions du feed fourni (filtre de thèmes compris)
+  leadSpread: number;             // max(leadCount) - min(leadCount) parmi candidats NON retirés ayant ≥1 position
   warnings: string[];             // phrases en français, neutres (ex. couverture < 50 % des questions)
 }
 export function computeBalance(content: Content, feed: FeedTopic[]): BalanceReport;
+// Toutes les mesures portent sur les questions présentes dans `feed` (positions lues sur
+// feed[i].topic) : le rapport décrit exactement le fil affiché.
 
 // compass.ts
 export interface CompassEntry {
   candidate: Candidate;
   agree: number; neutral: number; disagree: number; total: number;
-  score: number | null;           // (agree - disagree) / total, null si total = 0
+  score: number | null;           // (agree - disagree) / total, null si total = 0 ; affiché seulement si sufficient
+  sufficient: boolean;            // total >= MIN_COMPASS_RATINGS (3)
+  rankScore: number | null;       // (agree - disagree) / (total + COMPASS_SHRINK (3)), null si !sufficient
 }
 export function computeCompass(
   content: Content,
   ratings: RatingEntry[],
   opts?: { blindOnly?: boolean; themeId?: string },
-): CompassEntry[];                // tri : score décroissant, null à la fin, départage alphabétique
+): CompassEntry[];
+// Un avis compté par couple (question, candidat) : blindOnly → l'avis à l'aveugle ;
+// sinon le plus récent (`at`) entre l'avis du fil et l'avis à l'aveugle.
+// Tri : d'abord les entrées `sufficient`, par rankScore décroissant (puis score, puis nom) ;
+// ensuite toutes les autres (« pas assez d'avis », y compris sans avis) par ordre alphabétique.
 ```
 
 ### 4.2 Utilitaires (`src/lib/`)
@@ -239,9 +266,11 @@ export function useContent(): {
   reload(): Promise<void>;
 };
 // Chargement : si settings.dataMode === 'demo' → démo embarquée.
-// Sinon URL = settings.contentUrl ?? process.env.EXPO_PUBLIC_CONTENT_URL ?? (web: './content.json')
-// → fetch (timeout 10 s) → validate → cache (AsyncStorage) ; en cas d'échec : cache, sinon démo.
-// Le contenu invalide n'écrase jamais un cache valide.
+// Sinon URL = settings.contentUrl ?? process.env.EXPO_PUBLIC_CONTENT_URL
+//   ?? (web, seulement si le build a EXPO_PUBLIC_HAS_CONTENT=1 : '<EXPO_BASE_URL>/content.json')
+// → fetch (timeout 10 s) → validate → cache (AsyncStorage, avec l'URL) ; en cas d'échec :
+// cache s'il vient de la même URL, sinon démo. Le contenu invalide n'écrase jamais un cache valide.
+// (Sans EXPO_PUBLIC_HAS_CONTENT, le build web ne demande pas content.json : pas de 404 en console.)
 
 // state/SettingsProvider.tsx
 export interface Settings {
@@ -260,10 +289,17 @@ export function useSettings(): { settings: Settings; ready: boolean; update(patc
 // state/RatingsProvider.tsx
 export function useRatings(): {
   ratings: RatingEntry[];
-  getRating(topicId: string, candidateId: string): RatingEntry | undefined;
+  getRating(topicId: string, candidateId: string, blind?: boolean): RatingEntry | undefined; // défaut : avis du fil
   rate(topicId: string, candidateId: string, value: RatingValue | null, blind?: boolean): void; // null = effacer
   clearAll(): void;
 };
+// Un couple (question, candidat) a au plus DEUX avis indépendants : fil (blind=false) et
+// test à l'aveugle (blind=true). L'un ne remplace ni n'efface jamais l'autre.
+
+// state/session.ts (non persisté)
+export function useSessionMuted(): [boolean, (value: boolean) => void];
+export function useDailySeed(): string;     // graine du jour partagée ; recalculée sur AppState 'active'
+export function refreshSessionSeed(): string; // recalcule (notifie si la date a changé) et renvoie la graine
 
 // state/UserClipsProvider.tsx
 export function useUserClips(): {
@@ -345,11 +381,11 @@ Exigences :
 |---|---|
 | `(tabs)/index` | Fil. Params `topic`, `candidate` pour démarrer à une question/un candidat. |
 | `(tabs)/themes` | Thèmes (compte de questions), questions d'un thème (nb de candidats couverts), bascule « dans mon fil » par thème (→ `settings.themeFilter`). Tap question → `/?topic=…`. |
-| `(tabs)/boussole` | Avis donnés, barres divergentes par candidat (d'accord / mitigé / pas d'accord), score, filtres « tous / à l'aveugle » et thème, bouton test à l'aveugle, réinitialiser (confirmation). Mention : « Calculé uniquement sur ce téléphone. N'influence jamais le fil. » |
-| `test-aveugle` | Questions avec ≥ 2 positions (ordre mélangé du jour). Positions anonymisées « Proposition A, B, C… » (champ `stance`) en ordre mélangé ; 3 boutons par proposition ; « Révéler » affiche les noms ; avis enregistrés `blind: true`. |
-| `(tabs)/transparence` | Ce que l'app fait / ne fait pas ; équilibre par candidat (`computeBalance`) ; avertissements ; méthodologie (`meta.methodology`) ; état des données (source, date, démo) ; liste des candidats (statut, liens officiels → `candidat/[id]`) ; accès Réglages et Ajouter. |
+| `(tabs)/boussole` | Avis donnés, barres divergentes par candidat (d'accord / mitigé / pas d'accord), score et « n avis » (score affiché à partir de 3 avis ; en dessous « — » et « pas assez d'avis », groupe séparé en ordre alphabétique), avertissement d'une ligne (indicatif), filtres « tous / à l'aveugle » et thème, bouton test à l'aveugle, réinitialiser (confirmation). Mention : « Calculé uniquement sur ce téléphone. N'influence jamais le fil. » Le paramètre `?filtre=aveugle` est consommé après usage. |
+| `test-aveugle` | Questions avec ≥ 2 positions (ordre mélangé du jour). Positions anonymisées « Proposition A, B, C… » (champ `stance`) en ordre mélangé ; 3 boutons par proposition ; « Révéler » affiche les noms et **fige** les avis de la question (« Avis figés après la révélation ») ; avis enregistrés `blind: true`, séparément des avis du fil (jamais pré-sélectionnés depuis le fil). |
+| `(tabs)/transparence` | Ce que l'app fait / ne fait pas ; équilibre par candidat (`computeBalance` sur le fil du jour : mêmes réglages, filtre de thèmes et graine que le fil) ; avertissements ; méthodologie (`meta.methodology`) ; état des données (source, date, démo) ; liste des candidats (statut, liens officiels → `candidat/[id]`) ; accès Réglages et Ajouter. |
 | `reglages` | Ordre du fil (3 choix expliqués), afficher les candidats sans extrait, lecture auto, démarrer muet, avance auto, URL des données + Recharger, mode démo, revoir l'onboarding, effacer avis / ajouts, à propos. |
-| `ajouter` | Coller une URL → détection plateforme/ID → aperçu (ClipPlayer) → candidat, question existante ou nouvelle (+ thème), début/fin (mm:ss), résumé (obligatoire), position en une phrase si nouvelle → enregistré localement (`UserClip`). Liste des ajouts avec suppression. |
+| `ajouter` | Coller une URL → détection plateforme/ID → aperçu (ClipPlayer) → candidat, question existante ou nouvelle (+ thème), début/fin (mm:ss), résumé (obligatoire), position en une phrase si nouvelle → enregistré localement (`UserClip` ; un ajout sur une question créée par un autre ajout garde aussi `newTopic`, pour survivre à la suppression du premier). Début/fin appliqués à l'aperçu après 600 ms sans frappe ou à la sortie du champ (pas de rechargement du lecteur à chaque touche). Confirmation affichée sous le bouton d'enregistrement (+ annonce d'accessibilité). Liste des ajouts avec suppression. |
 | `candidat/[id]` | Nom, parti, statut, liens officiels, questions où il/elle s'exprime (question + position) → ouvre le fil sur ce candidat ; nombre de questions sans intervention trouvée. |
 
 Langue de l'interface : **français**, ton sobre et factuel. Pas d'emoji dans l'UI.

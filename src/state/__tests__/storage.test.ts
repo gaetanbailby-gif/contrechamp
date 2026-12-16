@@ -1,4 +1,3 @@
-/// <reference types="jest" />
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { getJSON, removeJSON, setJSON, STORAGE_PREFIX, storageKey } from '../storage';

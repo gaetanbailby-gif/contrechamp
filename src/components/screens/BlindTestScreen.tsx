@@ -4,8 +4,8 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-nati
 
 import { Button, Caption, Card, Chip, EmptyState, IconButton, Screen } from '@/components/ui';
 import { useContent } from '@/data/ContentProvider';
-import { dailySeed } from '@/neutrality';
 import { useRatings } from '@/state/RatingsProvider';
+import { refreshSessionSeed } from '@/state/session';
 import { colors, HIT, radius, space, type } from '@/theme/tokens';
 import type { RatingValue } from '@/types/content';
 
@@ -22,11 +22,17 @@ function close() {
   else router.replace('/boussole');
 }
 
-/** Test à l'aveugle : propositions anonymisées, avis enregistrés avec blind = true. */
+/**
+ * Test à l'aveugle : propositions anonymisées, avis enregistrés avec blind = true
+ * (séparément des avis donnés dans le fil). Une fois les auteurs révélés, les
+ * avis de la question sont figés : un avis donné en connaissant le nom ne doit
+ * pas être compté comme « à l'aveugle ».
+ */
 export function BlindTestScreen() {
   const { content, status } = useContent();
   const { getRating, rate } = useRatings();
-  const [seed] = useState(() => dailySeed());
+  // Graine du jour partagée, lue une fois à l'ouverture : l'ordre ne change pas pendant le test.
+  const [seed] = useState(() => refreshSessionSeed());
   const [index, setIndex] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const [ratedCount, setRatedCount] = useState(0);
@@ -118,8 +124,9 @@ export function BlindTestScreen() {
       <View style={styles.list}>
         {item.propositions.map((p, i) => {
           const letter = propositionLetter(i);
-          const current = getRating(item.topic.id, p.candidateId);
-          const selectedValue = current?.blind ? current.value : undefined;
+          // Seul l'avis à l'aveugle est montré : l'avis donné dans le fil (nom visible)
+          // n'est jamais pré-sélectionné, il trahirait l'auteur de la proposition.
+          const selectedValue = getRating(item.topic.id, p.candidateId, true)?.value;
           const candidate = candidateById.get(p.candidateId);
           return (
             <Card key={p.candidateId} style={styles.card}>
@@ -131,7 +138,9 @@ export function BlindTestScreen() {
                   return (
                     <Pressable
                       key={opt.value}
+                      disabled={revealed}
                       onPress={() => {
+                        if (revealed) return;
                         if (selected) {
                           rate(item.topic.id, p.candidateId, null, true);
                           setRatedCount((n) => Math.max(0, n - 1));
@@ -141,9 +150,14 @@ export function BlindTestScreen() {
                         }
                       }}
                       accessibilityRole="radio"
-                      accessibilityState={{ selected, checked: selected }}
+                      accessibilityState={{ selected, checked: selected, disabled: revealed }}
                       accessibilityLabel={`${opt.label}, proposition ${letter}`}
-                      style={({ pressed }) => [styles.ratingBtn, selected && styles.ratingBtnSelected, pressed && styles.pressed]}
+                      style={({ pressed }) => [
+                        styles.ratingBtn,
+                        selected && styles.ratingBtnSelected,
+                        revealed && !selected && styles.ratingBtnFrozen,
+                        pressed && !revealed && styles.pressed,
+                      ]}
                     >
                       <Text style={[styles.ratingLabel, selected && styles.ratingLabelSelected]} numberOfLines={1}>
                         {opt.label}
@@ -162,6 +176,12 @@ export function BlindTestScreen() {
           );
         })}
       </View>
+
+      {revealed ? (
+        <Caption style={styles.frozen} accessibilityLiveRegion="polite">
+          Avis figés après la révélation : seuls les avis donnés sans connaître les auteurs comptent comme « à l’aveugle ».
+        </Caption>
+      ) : null}
 
       <View style={styles.actions}>
         {!revealed ? (
@@ -204,6 +224,8 @@ const styles = StyleSheet.create({
     borderColor: colors.borderStrong,
   },
   ratingBtnSelected: { backgroundColor: colors.accent, borderColor: colors.accent },
+  ratingBtnFrozen: { opacity: 0.45 },
+  frozen: { marginTop: space.md },
   pressed: { opacity: 0.7 },
   ratingLabel: { ...type.caption, fontWeight: '600', color: colors.text },
   ratingLabelSelected: { color: colors.onAccent },

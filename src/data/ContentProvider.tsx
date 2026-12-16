@@ -41,6 +41,8 @@ interface LoadState {
   status: 'loading' | 'ready' | 'error';
   source: ContentSource;
   error?: string;
+  /** Clé (mode + URL) des réglages pour lesquels ce résultat a été chargé. */
+  key: string | null;
 }
 
 export function ContentProvider({ children }: { children: ReactNode }) {
@@ -48,12 +50,19 @@ export function ContentProvider({ children }: { children: ReactNode }) {
   const { userClips } = useUserClips();
   const { contentUrl, dataMode } = settings;
 
-  const [state, setState] = useState<LoadState>({ baseContent: EMPTY_CONTENT, status: 'loading', source: 'demo' });
+  // Clé du chargement attendu : un changement de réglages relance le chargement.
+  const loadKey = settingsReady ? `${dataMode}|${contentUrl ?? ''}` : null;
+  const [state, setState] = useState<LoadState>({
+    baseContent: EMPTY_CONTENT,
+    status: 'loading',
+    source: 'demo',
+    key: null,
+  });
   const requestId = useRef(0);
 
-  const runLoad = useCallback(async (url: string | null, mode: 'auto' | 'demo') => {
+  /** Charge puis publie le résultat (l'état n'est modifié qu'après la réponse). */
+  const fetchContent = useCallback(async (url: string | null, mode: 'auto' | 'demo', key: string) => {
     const id = ++requestId.current;
-    setState((prev) => (prev.status === 'loading' ? prev : { ...prev, status: 'loading' }));
     const result = await loadContent({ contentUrl: url, dataMode: mode });
     if (id !== requestId.current) return; // résultat périmé
     const usable = result.content.topics.length > 0 || result.content.candidates.length > 0;
@@ -62,15 +71,24 @@ export function ContentProvider({ children }: { children: ReactNode }) {
       status: usable ? 'ready' : 'error',
       source: result.source,
       error: result.error ?? (usable ? undefined : 'Aucun contenu disponible.'),
+      key,
     });
   }, []);
 
   useEffect(() => {
-    if (!settingsReady) return;
-    void runLoad(contentUrl, dataMode);
-  }, [settingsReady, contentUrl, dataMode, runLoad]);
+    if (loadKey === null) return;
+    void fetchContent(contentUrl, dataMode, loadKey);
+  }, [loadKey, contentUrl, dataMode, fetchContent]);
 
-  const reload = useCallback(() => runLoad(contentUrl, dataMode), [runLoad, contentUrl, dataMode]);
+  const reload = useCallback(() => {
+    if (loadKey === null) return Promise.resolve();
+    setState((prev) => (prev.status === 'loading' ? prev : { ...prev, status: 'loading' }));
+    return fetchContent(contentUrl, dataMode, loadKey);
+  }, [fetchContent, contentUrl, dataMode, loadKey]);
+
+  // Tant que le résultat ne correspond pas aux réglages courants : chargement en cours
+  // (le contenu précédent reste disponible pendant ce temps).
+  const status = state.key === loadKey ? state.status : 'loading';
 
   const content = useMemo(() => mergeUserClips(state.baseContent, userClips), [state.baseContent, userClips]);
 
@@ -78,12 +96,12 @@ export function ContentProvider({ children }: { children: ReactNode }) {
     () => ({
       content,
       baseContent: state.baseContent,
-      status: state.status,
+      status,
       source: state.source,
       error: state.error,
       reload,
     }),
-    [content, state, reload],
+    [content, state, status, reload],
   );
 
   return <ContentContext.Provider value={value}>{children}</ContentContext.Provider>;

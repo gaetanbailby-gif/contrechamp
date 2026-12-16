@@ -1,4 +1,3 @@
-/// <reference types="jest" />
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { fetchContent, getDemoContent, joinUrl, loadContent, readCachedContent, resolveContentUrl, writeCachedContent } from '../content-loader';
@@ -46,11 +45,23 @@ describe('joinUrl / resolveContentUrl', () => {
       explicit: true,
     });
     expect(resolveContentUrl({ contentUrl: null, dataMode: 'auto' }, 'ios', env).url).toBe(env.publicContentUrl);
-    expect(resolveContentUrl({ contentUrl: null, dataMode: 'auto' }, 'web', { baseUrl: '/base/' })).toEqual({
+    expect(
+      resolveContentUrl({ contentUrl: null, dataMode: 'auto' }, 'web', { baseUrl: '/base/', hasBundledContent: true }),
+    ).toEqual({
       url: '/base/content.json',
       explicit: false,
     });
-    expect(resolveContentUrl({ contentUrl: null, dataMode: 'auto' }, 'web', {}).url).toBe('/content.json');
+    expect(resolveContentUrl({ contentUrl: null, dataMode: 'auto' }, 'web', { hasBundledContent: true }).url).toBe(
+      '/content.json',
+    );
+    // Build web sans content.json embarqué : aucune requête (pas de 404 dans la console).
+    expect(resolveContentUrl({ contentUrl: null, dataMode: 'auto' }, 'web', { baseUrl: '/base/' })).toEqual({
+      url: null,
+      explicit: false,
+    });
+    expect(resolveContentUrl({ contentUrl: ' https://mine/c.json ', dataMode: 'auto' }, 'web', {}).url).toBe(
+      'https://mine/c.json',
+    );
     expect(resolveContentUrl({ contentUrl: null, dataMode: 'auto' }, 'ios', {})).toEqual({ url: null, explicit: false });
   });
 });
@@ -137,12 +148,31 @@ describe('loadContent', () => {
     expect(out.error).toMatch(/503/);
   });
 
+  it('does not fetch on web when the build has no bundled content.json', async () => {
+    const out = await loadContent({ contentUrl: null, dataMode: 'auto', os: 'web', env: {}, fetchImpl: okFetch });
+    expect(out).toMatchObject({ source: 'demo', url: null });
+    expect(okFetch).not.toHaveBeenCalled();
+  });
+
+  it('only falls back to a cache downloaded from the same URL', async () => {
+    await writeCachedContent(remote, 'https://a/c.json');
+    const out = await loadContent({
+      contentUrl: 'https://b/typo.json',
+      dataMode: 'auto',
+      fetchImpl: async () => response('', { status: 404 }),
+    });
+    expect(out.source).toBe('demo');
+    expect(out.error).toMatch(/404/);
+    expect(await readCachedContent('https://b/typo.json')).toBeNull();
+    expect((await readCachedContent('https://a/c.json'))?.topics[0].id).toBe('remote-topic');
+  });
+
   it('treats a 404 on the default web URL as "no data yet" (demo, no error)', async () => {
     const out = await loadContent({
       contentUrl: null,
       dataMode: 'auto',
       os: 'web',
-      env: {},
+      env: { hasBundledContent: true },
       fetchImpl: async () => response('', { status: 404 }),
     });
     expect(out).toMatchObject({ source: 'demo', url: '/content.json' });

@@ -12,10 +12,10 @@ from pydantic import BaseModel
 from .config import CandidateConfig, Config
 from .llm import ClaudeClient, OutputTruncated
 from .models import Cue, PositionDraft, Segment, TopicDraft, Video
-from .prompts import fill_system, match_system
-from .segment import SegmentOut, segment_id, validate_segment
+from .prompts import fill_system, match_system, tag
+from .segment import PreviousSpans, SegmentOut, previous_clip_spans, round_robin, segment_id, validate_segment
 from .transcripts import format_for_prompt
-from .util import normalize_text, ordered_map, slugify
+from .util import normalize_text, ordered_map, seeded_int, slugify
 
 log = logging.getLogger("contrechamp.match")
 
@@ -69,12 +69,15 @@ def _cluster_theme(
     known = list(existing)
     while batches:
         batch = batches.pop(0)
-        lines = [f"THÈME : {theme_id}", "", "QUESTIONS EXISTANTES (id | question | mots-clés) :"]
-        lines += [f"- {t['id']} | {t['question']} | {', '.join(t.get('keywords') or [])}" for t in known] or ["(aucune)"]
-        lines += ["", "EXTRAITS (id | candidat | question proposée | position | résumé) :"]
+        known_lines = [f"- {t['id']} | {t['question']} | {', '.join(t.get('keywords') or [])}" for t in known]
+        seg_lines = []
         for sg in batch:
             who = names[sg.candidateId].name if sg.candidateId in names else sg.candidateId
-            lines.append(f"- {sg.id} | {who} | {sg.question} | {sg.stance} | {sg.summary}")
+            seg_lines.append(f"- {sg.id} | {who} | {sg.question} | {sg.stance} | {sg.summary}")
+        lines = [f"THÈME : {theme_id}", "", "QUESTIONS EXISTANTES (id | question | mots-clés) :",
+                 tag("questions_existantes", "\n".join(known_lines) or "(aucune)"), "",
+                 "EXTRAITS (id | candidat | question proposée | position | résumé) :",
+                 tag("extraits", "\n".join(seg_lines))]
         try:
             res = llm.structured(task="match", system=system, user="\n".join(lines), output=TopicsOut)
         except OutputTruncated:
@@ -208,7 +211,7 @@ def _question_keywords(topic: TopicDraft) -> list[str]:
 def run_fill(
     cfg: Config, llm: ClaudeClient, topics: list[TopicDraft], segments: list[Segment],
     videos: dict[str, Video], transcripts: dict[str, list[Cue]], candidate_ids: list[str] | None,
-    result: MatchResult,
+    result: MatchResult, *, seed: str = "", previous_spans: PreviousSpans | None = None,
 ) -> None:
     s = cfg.settings
     cands = [c for c in cfg.candidates if c.status != "withdrawn" and (not candidate_ids or c.id in candidate_ids)]
@@ -232,28 +235,31 @@ def run_fill(
             wins = sorted(wins, key=lambda w: (-w[0], _neg(w[1]), w[3]))[: s.fill_max_windows]
             per_cand.setdefault(cand.id, []).append((topic, cand, [(w[2], w[3], w[4]) for w in wins]))
 
-    # Budget d'appels réparti équitablement : tour par tour entre candidats.
-    jobs: list[tuple[TopicDraft, CandidateConfig, list[tuple[Video, float, float]]]] = []
-    rnd = 0
-    while len(jobs) < s.fill_max_calls and any(rnd < len(v) for v in per_cand.values()):
-        for cid in sorted(per_cand):
-            if rnd < len(per_cand[cid]) and len(jobs) < s.fill_max_calls:
-                jobs.append(per_cand[cid][rnd])
-        rnd += 1
+    # Budget d'appels réparti équitablement : tour par tour entre candidats, avec un
+    # point de départ qui tourne à chaque tour et à chaque passage (graine) ; les
+    # questions de chaque candidat sont mélangées de façon déterministe (pas
+    # d'avantage permanent aux identifiants en tête de l'alphabet).
+    for cid in per_cand:
+        per_cand[cid].sort(key=lambda job: (seeded_int("fill-topic", seed, job[0].id), job[0].id))
+    jobs: list[tuple[TopicDraft, CandidateConfig, list[tuple[Video, float, float]]]] = (
+        round_robin(per_cand, f"fill|{seed}")[: max(s.fill_max_calls, 0)]
+    )
     skipped = sum(len(v) for v in per_cand.values()) - len(jobs)
     if skipped > 0:
-        result.log.append(f"Contrechamps : {skipped} recherche(s) non effectuée(s) (plafond fill_max_calls atteint, réparti à parts égales).")
+        result.log.append(f"Contrechamps : {skipped} recherche(s) non effectuée(s) (plafond fill_max_calls atteint, "
+                          f"réparti tour par tour, départ tournant ; graine « {seed} »).")
 
     system = fill_system(cfg.themes, s.min_segment_seconds, s.max_segment_seconds)
 
     def work(job: tuple[TopicDraft, CandidateConfig, list[tuple[Video, float, float]]]) -> FillOut | None:
         topic, cand, wins = job
-        parts = [f"QUESTION : {topic.question}", f"THÈME : {topic.themeId}",
+        parts = ["QUESTION :", tag("question", topic.question), f"THÈME : {topic.themeId}",
                  f"CANDIDAT : {cand.name} ({cand.party})", ""]
         for v, a, b in wins:
             cues = [c for c in transcripts[v.id] if c.start >= a - 30 and c.start <= b + 30]
-            parts.append(f"--- PASSAGE video_id={v.id} « {v.title} » ({v.channelTitle}, {v.publishedAt[:10]})")
-            parts.append(format_for_prompt(cues))
+            parts.append(f"--- PASSAGE video_id={v.id} (publiée le {v.publishedAt[:10]})")
+            parts.append(tag("passage", f"Titre : {v.title}\nChaîne : {v.channelTitle}\n\n{format_for_prompt(cues)}",
+                             video_id=v.id))
         try:
             return llm.structured(task="fill", system=system, user="\n".join(parts), output=FillOut)
         except OutputTruncated:
@@ -279,7 +285,9 @@ def run_fill(
                    for o in segments + result.new_segments + added):
                 continue
             seg = Segment(
-                id=segment_id(v.id, bounds[0], taken), videoId=v.id, candidateId=cand.id,
+                id=segment_id(v.id, bounds[0], taken, candidate_id=cand.id, end=bounds[1],
+                              previous=previous_spans),
+                videoId=v.id, candidateId=cand.id,
                 start=bounds[0], end=bounds[1], summary=raw.summary.strip(), quote=raw.quote.strip(),
                 themeId=topic.themeId, question=topic.question, stance=raw.stance.strip(),
                 keywords=[k.lower() for k in raw.keywords][:10], via="fill",
@@ -302,7 +310,7 @@ def _neg(date_str: str) -> str:
 def run_match(
     cfg: Config, llm: ClaudeClient, segments: list[Segment], videos: list[Video],
     transcripts: dict[str, list[Cue]], previous: dict[str, Any] | None,
-    candidate_ids: list[str] | None = None,
+    candidate_ids: list[str] | None = None, *, seed: str = "",
 ) -> MatchResult:
     result = MatchResult()
     prev = previous_topics(previous)
@@ -321,5 +329,6 @@ def run_match(
     vids = {v.id: v for v in videos}
     result.topics = build_topics(cfg, segments, clusters, prev, vids)
     if cfg.settings.fill_enabled:
-        run_fill(cfg, llm, result.topics, segments, vids, transcripts, candidate_ids, result)
+        run_fill(cfg, llm, result.topics, segments, vids, transcripts, candidate_ids, result,
+                 seed=seed, previous_spans=previous_clip_spans(previous))
     return result

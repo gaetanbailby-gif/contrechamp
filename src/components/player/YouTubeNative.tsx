@@ -116,6 +116,15 @@ export function YouTubeNative({
       const player = playerRef.current;
       if (!player || pollBusy.current) return;
       pollBusy.current = true;
+      // Durée inconnue au moment de onReady (métadonnées pas encore chargées) : on la redemande.
+      if (end == null && durationRef.current == null) {
+        player
+          .getDuration()
+          .then((d) => {
+            if (typeof d === 'number' && d > 0) durationRef.current = d;
+          })
+          .catch(() => {});
+      }
       player
         .getCurrentTime()
         .then((t) => {

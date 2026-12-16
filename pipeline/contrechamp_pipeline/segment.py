@@ -4,16 +4,16 @@ from __future__ import annotations
 
 import logging
 from difflib import SequenceMatcher
-from typing import Iterable
+from typing import Any, Iterable
 
 from pydantic import BaseModel, Field
 
 from .config import CandidateConfig, Config, Settings
 from .llm import ClaudeClient, OutputTruncated
 from .models import Cue, Segment, Video
-from .prompts import segment_system
+from .prompts import segment_system, tag
 from .transcripts import cues_text, format_for_prompt
-from .util import normalize_text, ordered_map, round_sec
+from .util import normalize_text, ordered_map, rotate, round_sec
 
 log = logging.getLogger("contrechamp.segment")
 
@@ -146,7 +146,47 @@ def dedupe_segments(segments: Iterable[Segment]) -> list[Segment]:
     return kept
 
 
-def segment_id(video_id: str, start: float, taken: set[str]) -> str:
+#: (videoId, candidateId) -> [(start, end, clip_id)] des extraits déjà publiés.
+PreviousSpans = dict[tuple[str, str], list[tuple[float, float, str]]]
+
+
+def previous_clip_spans(previous: dict[str, Any] | None) -> PreviousSpans:
+    """Bornes des extraits YouTube du ``content.json`` précédent (hors démo)."""
+    spans: PreviousSpans = {}
+    if not previous or (previous.get("meta") or {}).get("demo"):
+        return spans
+    for t in previous.get("topics", []) or []:
+        for p in t.get("positions", []) or []:
+            for c in p.get("clips", []) or []:
+                if (c.get("platform") == "youtube" and c.get("videoId") and c.get("id")
+                        and isinstance(c.get("start"), (int, float)) and isinstance(c.get("end"), (int, float))):
+                    spans.setdefault((c["videoId"], p.get("candidateId", "")), []).append(
+                        (float(c["start"]), float(c["end"]), c["id"]))
+    return spans
+
+
+def overlap_ratio(a: tuple[float, float], b: tuple[float, float]) -> float:
+    """Chevauchement rapporté à la plus courte des deux plages (0..1)."""
+    inter = min(a[1], b[1]) - max(a[0], b[0])
+    shorter = min(a[1] - a[0], b[1] - b[0])
+    return inter / shorter if shorter > 0 and inter > 0 else 0.0
+
+
+def segment_id(video_id: str, start: float, taken: set[str], *, candidate_id: str | None = None,
+               end: float | None = None, previous: PreviousSpans | None = None) -> str:
+    """Identifiant stable d'un extrait. Si un extrait déjà publié de la même vidéo et du
+    même candidat recouvre celui-ci à plus de 50 %, son identifiant est réutilisé : une
+    nouvelle segmentation (cache invalidé, bornes légèrement différentes) ne crée pas de
+    doublon et garde les relectures (vérifié, rejeté) de ``reviews.yaml``."""
+    if previous and candidate_id is not None and end is not None:
+        best: tuple[float, str] | None = None
+        for a, b, cid in previous.get((video_id, candidate_id), []):
+            r = overlap_ratio((start, end), (a, b))
+            if r > 0.5 and cid not in taken and (best is None or r > best[0]):
+                best = (r, cid)
+        if best is not None:
+            taken.add(best[1])
+            return best[1]
     base = f"yt-{video_id}-{int(start)}"
     sid, n = base, 2
     while sid in taken:
@@ -155,24 +195,42 @@ def segment_id(video_id: str, start: float, taken: set[str]) -> str:
     return sid
 
 
+def round_robin(per_key: dict[str, list[Any]], seed: str) -> list[Any]:
+    """Entrelace les listes tour par tour (A1, B1, C1, A2, B2…). Le point de départ
+    tourne à chaque tour et à chaque passage : quand un plafond coupe la liste, la
+    perte ne retombe pas toujours sur les mêmes candidats."""
+    keys = sorted(per_key)
+    out: list[Any] = []
+    rnd = 0
+    while any(rnd < len(per_key[k]) for k in keys):
+        for k in rotate(keys, f"{seed}|{rnd}"):
+            if rnd < len(per_key[k]):
+                out.append(per_key[k][rnd])
+        rnd += 1
+    return out
+
+
 # ---------------------------------------------------------------------------
 # Étape
 # ---------------------------------------------------------------------------
 
 
 def _user_prompt(video: Video, cand: CandidateConfig, others: list[str], cues: list[Cue]) -> str:
+    # Titre, chaîne et transcription viennent de la vidéo : balisés comme données.
+    # La description n'est pas transmise (inutile pour situer les passages, et
+    # entièrement contrôlée par la chaîne).
     lines = [
         f"CANDIDAT : {cand.name} ({cand.party})",
         f"Variantes du nom : {', '.join(cand.search_names)}",
-        f"VIDÉO : « {video.title} »",
-        f"Chaîne : {video.channelTitle} ({'chaîne officielle' if video.origin == 'official' else 'média'})",
+        "VIDÉO :",
+        tag("titre_video", video.title),
+        tag("chaine", video.channelTitle),
+        f"Type de chaîne : {'chaîne officielle' if video.origin == 'official' else 'média'}",
         f"Publiée le : {video.publishedAt[:10]} ; durée : {int(video.durationSec)} s",
     ]
     if others:
         lines.append(f"Autres candidats possiblement présents (à NE PAS extraire ici) : {', '.join(others)}")
-    if video.description:
-        lines.append(f"Description (début) : {video.description[:500]}")
-    lines.append("\nTRANSCRIPTION ([secondes] texte) :\n" + format_for_prompt(cues))
+    lines.append("\nTRANSCRIPTION ([secondes] texte) :\n" + tag("transcription", format_for_prompt(cues)))
     return "\n".join(lines)
 
 
@@ -184,6 +242,10 @@ def segment_video_for_candidate(
     others = [cfg.candidate_by_id[c].name for c in video.candidateIds if c != cand.id and c in cfg.candidate_by_id]
     out: list[SegmentOut] = []
     pending = chunk_cues(cues, s.chunk_seconds, s.chunk_overlap_seconds)
+    if s.max_chunks_per_video and len(pending) > s.max_chunks_per_video:
+        log.info("%s / %s : %d morceaux, seuls les %d premiers sont analysés (max_chunks_per_video).",
+                 video.id, cand.id, len(pending), s.max_chunks_per_video)
+        pending = pending[: s.max_chunks_per_video]
     while pending:
         chunk = pending.pop(0)
         try:
@@ -204,15 +266,19 @@ def segment_video_for_candidate(
 def run_segmentation(
     cfg: Config, llm: ClaudeClient, videos: list[Video], transcripts: dict[str, list[Cue]],
     candidate_ids: list[str] | None = None, rejected_log: list[str] | None = None,
+    *, seed: str = "", previous: dict[str, Any] | None = None,
 ) -> list[Segment]:
     s = cfg.settings
-    jobs: list[tuple[Video, CandidateConfig]] = []
-    for cand in cfg.candidates:  # ordre alphabétique
+    per_cand: dict[str, list[tuple[Video, CandidateConfig]]] = {}
+    for cand in cfg.candidates:
         if candidate_ids and cand.id not in candidate_ids:
             continue
-        for v in videos:
+        for v in sorted(videos, key=lambda v: (v.publishedAt, v.id), reverse=True):  # plus récentes d'abord
             if cand.id in v.candidateIds and transcripts.get(v.id):
-                jobs.append((v, cand))
+                per_cand.setdefault(cand.id, []).append((v, cand))
+    # Tour par tour entre candidats (point de départ tournant) : si le plafond de
+    # dépense interrompt le passage, l'effort déjà fait est réparti entre tous.
+    jobs: list[tuple[Video, CandidateConfig]] = round_robin(per_cand, f"segment|{seed}")
 
     def work(job: tuple[Video, CandidateConfig]) -> list[SegmentOut]:
         v, c = job
@@ -220,9 +286,10 @@ def run_segmentation(
 
     results = ordered_map(work, jobs, workers=s.concurrency)
 
+    prev_spans = previous_clip_spans(previous)
     taken: set[str] = set()
     segments: list[Segment] = []
-    for (v, cand), raws in zip(jobs, results, strict=True):
+    for (v, cand), raws in sorted(zip(jobs, results, strict=True), key=lambda jr: (jr[0][1].id, jr[0][0].id)):
         cues = transcripts[v.id]
         valid: list[Segment] = []
         for raw in sorted(raws, key=lambda r: r.start):
@@ -239,6 +306,7 @@ def run_segmentation(
             ))
         valid = dedupe_segments(valid)[: s.max_segments_per_video]
         for seg in valid:
-            seg.id = segment_id(seg.videoId, seg.start, taken)
+            seg.id = segment_id(seg.videoId, seg.start, taken, candidate_id=seg.candidateId,
+                                end=seg.end, previous=prev_spans)
             segments.append(seg)
     return segments

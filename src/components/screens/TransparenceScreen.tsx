@@ -6,7 +6,8 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Avatar, Badge, Button, Caption, Card, Divider, IconButton, Screen, SectionTitle } from '@/components/ui';
 import { useContent } from '@/data/ContentProvider';
 import { formatDateFr, formatDuration } from '@/lib/format';
-import { buildFeed, computeBalance, dailySeed } from '@/neutrality';
+import { buildFeed, computeBalance } from '@/neutrality';
+import { useDailySeed } from '@/state/session';
 import { useSettings } from '@/state/SettingsProvider';
 import { colors, HIT, space, type } from '@/theme/tokens';
 
@@ -26,11 +27,11 @@ export const COMMITMENTS: readonly { title: string; text: string }[] = [
   },
   {
     title: 'Le premier candidat tourne',
-    text: 'Pour chaque question, le candidat montré en premier est choisi pour que chacun ouvre à peu près autant de questions.',
+    text: 'Pour chaque question, le candidat montré en premier est choisi pour que chacun ouvre à peu près autant de questions. Un candidat retiré n’ouvre une question que si aucun autre n’y a d’extrait.',
   },
   {
     title: 'Pas de deuxième place fixe',
-    text: 'Les autres candidats suivent dans un ordre mélangé chaque jour. Ceux sans extrait apparaissent avec une carte neutre.',
+    text: 'Les autres candidats ayant un extrait suivent dans un ordre mélangé chaque jour (les candidats retirés en dernier). Ceux sans extrait sont nommés à la fin, par ordre alphabétique, sur une carte neutre commune.',
   },
   {
     title: 'Un seul écran par candidat',
@@ -60,7 +61,8 @@ const SOURCE_LABELS = {
 export function TransparenceScreen() {
   const { content, baseContent, status, source, error, reload } = useContent();
   const { settings } = useSettings();
-  const [seed] = useState(() => dailySeed());
+  // Même graine partagée que le fil : les « en tête » décrivent le fil affiché.
+  const seed = useDailySeed();
   const [reloading, setReloading] = useState(false);
 
   const { topicOrder, themeFilter, showEmptyPositions } = settings;
@@ -112,7 +114,9 @@ export function TransparenceScreen() {
 
       <SectionTitle style={styles.section}>Équilibre aujourd’hui</SectionTitle>
       <Caption style={styles.sectionIntro}>
-        {`Calculé sur votre fil du jour (${plural(balance.topicCount, 'question')}, avec vos réglages actuels). « En tête » = candidat montré en premier sur une question.`}
+        {`Calculé sur votre fil du jour (${plural(balance.topicCount, 'question')}, avec vos réglages actuels${
+          themeFilter.length > 0 ? ', limité aux thèmes choisis' : ''
+        }). « En tête » = candidat montré en premier sur une question. Les candidats retirés ne comptent pas dans les écarts signalés.`}
       </Caption>
       {balance.warnings.length > 0 ? (
         <Card style={styles.warnings}>
@@ -142,6 +146,7 @@ export function TransparenceScreen() {
                       {s.candidate.party}
                     </Text>
                   </View>
+                  {s.candidate.status === 'withdrawn' ? <Badge label={statusLabel('withdrawn')} /> : null}
                 </View>
                 <StatLine
                   label="Questions couvertes"

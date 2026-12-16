@@ -12,6 +12,8 @@ export interface EndCardProps {
   onNextTopic(): void;
   /** Nom du candidat suivant (null = dernier candidat de la question). */
   nextCandidateName: string | null;
+  /** La page suivante est la carte des candidats sans extrait (nextCandidateName est alors ignoré). */
+  nextIsSummary?: boolean;
   hasNextTopic: boolean;
   /** Réglage « avance automatique ». */
   autoAdvance: boolean;
@@ -28,12 +30,16 @@ export function EndCard({
   onReplay,
   onNextCandidate,
   onNextTopic,
-  nextCandidateName,
+  nextCandidateName: nextName,
+  nextIsSummary = false,
   hasNextTopic,
   autoAdvance,
   hold,
 }: EndCardProps) {
   const [cancelled, setCancelled] = useState(false);
+  const hasNext = nextIsSummary || nextName !== null;
+  const nextCandidateName = hasNext ? (nextIsSummary ? 'candidats sans extrait' : nextName) : null;
+  const nextButton = nextIsSummary ? 'Candidats sans extrait' : 'Candidat suivant';
   const canAdvance = nextCandidateName !== null || hasNextTopic;
   const counting = autoAdvance && !cancelled && canAdvance;
 
@@ -60,12 +66,12 @@ export function EndCard({
         <View style={styles.actions}>
           {nextCandidateName !== null ? (
             <Button
-              label="Candidat suivant"
+              label={nextButton}
               icon="arrow-forward"
               iconPosition="right"
               onPress={onNextCandidate}
               fullWidth
-              accessibilityLabel={`Candidat suivant : ${nextCandidateName}`}
+              accessibilityLabel={nextIsSummary ? nextButton : `Candidat suivant : ${nextCandidateName}`}
             />
           ) : null}
           {hasNextTopic ? (

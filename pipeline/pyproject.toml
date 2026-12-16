@@ -7,18 +7,21 @@ name = "contrechamp-pipeline"
 version = "0.1.0"
 description = "Pipeline de contenu de Contrechamp : extraits vidéo publics -> public/content.json"
 requires-python = ">=3.11"
+# Bornes : le code dépend d'API propres à ces versions (messages.create +
+# output_config.format, exceptions 1.x de youtube-transcript-api…). Versions exactes et
+# empreintes pour la CI : requirements.lock.
 dependencies = [
-  "anthropic",
-  "pydantic>=2",
-  "pyyaml",
-  "jsonschema",
-  "httpx",
-  "youtube-transcript-api",
-  "python-dateutil",
+  "anthropic>=2.21,<3",
+  "pydantic>=2.11,<3",
+  "pyyaml>=6,<7",
+  "jsonschema>=4.20,<5",
+  "httpx>=0.28,<1",
+  "youtube-transcript-api>=1.2,<2",
+  "python-dateutil>=2.8",
 ]
 
 [project.optional-dependencies]
-ytdlp = ["yt-dlp"]
+ytdlp = ["yt-dlp>=2025.1.1"]
 dev = ["pytest", "respx"]
 
 [project.scripts]

@@ -94,9 +94,14 @@ export function useTikTokPlayer({ clip, paused, muted, onTogglePause, onEnded, o
 
   /** L'iframe a fini de charger : révéler après un court délai, même sans API. */
   const handleFrameLoaded = useCallback(() => {
+    // Applique tout de suite son / pause demandés, sans attendre onPlayerReady
+    // (sans effet si le lecteur n'écoute pas encore).
+    const s = sendRef.current;
+    if (mutedRef.current) s('mute');
+    if (pausedRef.current) s('pause');
     if (revealTimer.current) clearTimeout(revealTimer.current);
     revealTimer.current = setTimeout(() => setStarted(true), REVEAL_FALLBACK_MS);
-  }, []);
+  }, [sendRef, mutedRef, pausedRef]);
 
   useEffect(() => {
     if (!ready) return;

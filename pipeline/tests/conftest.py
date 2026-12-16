@@ -25,11 +25,16 @@ def cfg(paths: Paths):
     return load_config(paths)
 
 
-def make_response(parsed: Any = None, stop_reason: str = "end_turn", **extra: Any) -> SimpleNamespace:
+def make_response(parsed: Any = None, stop_reason: str = "end_turn", text: str | None = None,
+                  **extra: Any) -> SimpleNamespace:
+    """Réponse brute de ``messages.create`` : le JSON est dans un bloc texte."""
     usage = SimpleNamespace(input_tokens=1000, output_tokens=200, cache_read_input_tokens=800,
                             cache_creation_input_tokens=0)
-    return SimpleNamespace(parsed_output=parsed, stop_reason=stop_reason, usage=usage,
-                           content=[], stop_details=extra.get("stop_details"))
+    if text is None and parsed is not None:
+        text = parsed.model_dump_json()
+    content = [SimpleNamespace(type="text", text=text)] if text is not None else []
+    return SimpleNamespace(stop_reason=stop_reason, usage=usage, content=content,
+                           stop_details=extra.get("stop_details"))
 
 
 class FakeMessages:
@@ -37,9 +42,12 @@ class FakeMessages:
         self.handler = handler
         self.calls: list[dict[str, Any]] = []
 
-    def parse(self, **kwargs: Any) -> SimpleNamespace:
+    def create(self, **kwargs: Any) -> SimpleNamespace:
         self.calls.append(kwargs)
         return self.handler(kwargs)
+
+    def parse(self, **kwargs: Any) -> SimpleNamespace:  # pragma: no cover - ne doit plus servir
+        raise AssertionError("messages.parse ne doit pas être utilisé (validation avant stop_reason)")
 
 
 class FakeAnthropic:

@@ -5,6 +5,7 @@ import { PlayerPoster } from './PlayerPoster';
 import { SocialEmbed } from './SocialEmbed';
 import { TextClipCard } from './TextClipCard';
 import { TikTokWeb } from './TikTokWeb';
+import { OverlayInsetsContext } from './overlayInsets';
 import type { ClipPlayerProps } from './types';
 import { YouTubeWeb } from './YouTubeWeb';
 
@@ -18,6 +19,14 @@ import { YouTubeWeb } from './YouTubeWeb';
  * de `start`.
  */
 export function ClipPlayer(props: ClipPlayerProps) {
+  return (
+    <OverlayInsetsContext.Provider value={props.overlayInsets ?? null}>
+      <PlayerSwitch {...props} />
+    </OverlayInsetsContext.Provider>
+  );
+}
+
+function PlayerSwitch(props: ClipPlayerProps) {
   const { clip, active, paused, muted, width, height } = props;
 
   if (clip.platform === 'text') {
@@ -64,6 +73,7 @@ export function ClipPlayer(props: ClipPlayerProps) {
           clip={clip}
           width={width}
           height={height}
+          suspended={props.suspended ?? false}
           onInteractiveChange={props.onInteractiveChange}
         />
       );

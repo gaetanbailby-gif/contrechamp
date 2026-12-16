@@ -4,6 +4,12 @@
  * Mesure, par candidat : couverture des questions, nombre et durée des
  * extraits, nombre de fois « en tête » dans le fil fourni. Signale les
  * déséquilibres par des phrases factuelles et neutres (jamais de jugement).
+ *
+ * Tout est calculé sur les questions PRÉSENTES dans le fil fourni (donc avec
+ * le même filtre de thèmes que l'écran du fil), pour que les chiffres
+ * décrivent exactement ce que l'utilisateur voit. Les candidats retirés
+ * (status 'withdrawn') restent listés mais n'entrent ni dans l'écart « en
+ * tête » ni dans les avertissements.
  */
 import type { Candidate, Clip, Content } from '../types/content';
 import { formatDuration } from '../lib/format';
@@ -27,9 +33,9 @@ export interface CandidateStats {
 export interface BalanceReport {
   /** Ordre alphabétique du nom (fr). */
   perCandidate: CandidateStats[];
-  /** Nb de Topics ayant au moins une Position illustrée d'un candidat connu. */
+  /** Nb de questions du fil fourni (ayant au moins une Position illustrée d'un candidat connu). */
   topicCount: number;
-  /** max(leadCount) - min(leadCount) parmi les candidats ayant ≥ 1 position. */
+  /** max(leadCount) - min(leadCount) parmi les candidats NON retirés ayant ≥ 1 position. */
   leadSpread: number;
   /** Phrases en français, neutres. */
   warnings: string[];
@@ -60,8 +66,10 @@ export function computeBalance(content: Content, feed: FeedTopic[]): BalanceRepo
   const leads = new Map<string, number>();
   let topicCount = 0;
 
+  // Questions du fil fourni (dédoublonnées) : mêmes questions que l'écran du fil.
   const seenTopicIds = new Set<string>();
-  for (const topic of content.topics ?? []) {
+  for (const ft of feed) {
+    const topic = ft?.topic;
     if (!topic || seenTopicIds.has(topic.id)) continue;
     seenTopicIds.add(topic.id);
     const positions = eligiblePositions(topic, knownIds);
@@ -101,7 +109,7 @@ export function computeBalance(content: Content, feed: FeedTopic[]): BalanceRepo
     })
     .sort((a, b) => a.candidate.name.localeCompare(b.candidate.name, 'fr') || (a.candidate.id < b.candidate.id ? -1 : 1));
 
-  const present = perCandidate.filter((s) => s.topicsCovered > 0);
+  const present = perCandidate.filter((s) => s.topicsCovered > 0 && s.candidate.status !== 'withdrawn');
   let leadSpread = 0;
   let minLead = 0;
   let maxLead = 0;
@@ -130,8 +138,9 @@ export function computeBalance(content: Content, feed: FeedTopic[]): BalanceRepo
   // 2. Répartition « en tête » éloignée de l'uniforme. Avec une couverture
   //    complète, l'équilibrage garantit un écart ≤ 1 : un écart plus grand
   //    vient d'une couverture inégale des questions.
-  if (present.length > 1 && totalLeads > 0) {
-    const expected = totalLeads / present.length;
+  const presentLeads = present.reduce((n, s) => n + s.leadCount, 0);
+  if (present.length > 1 && presentLeads > 0) {
+    const expected = presentLeads / present.length;
     if (leadSpread >= 2 && leadSpread >= expected / 2) {
       warnings.push(
         `Le nombre de questions ouvertes en tête varie de ${minLead} à ${maxLead} selon les candidats, ` +

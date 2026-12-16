@@ -11,9 +11,22 @@ export interface CompassEntry {
   neutral: number;
   disagree: number;
   total: number;
-  /** (agree - disagree) / total, null si total = 0. */
+  /** (agree - disagree) / total, null si total = 0. Ne pas afficher si !sufficient. */
   score: number | null;
+  /** total >= MIN_COMPASS_RATINGS : assez d'avis pour afficher un score et classer. */
+  sufficient: boolean;
+  /**
+   * Valeur de classement tenant compte du nombre d'avis :
+   * (agree - disagree) / (total + COMPASS_SHRINK), null si !sufficient.
+   * Un candidat noté une seule fois ne peut pas devancer un candidat noté souvent.
+   */
+  rankScore: number | null;
 }
+
+/** Nombre minimal d'avis pour afficher un score et classer le candidat. */
+export const MIN_COMPASS_RATINGS = 3;
+/** Avis « neutres » fictifs ajoutés au dénominateur du classement (prudence sur les petits échantillons). */
+export const COMPASS_SHRINK = 3;
 
 export interface CompassOptions {
   /** Ne compter que les avis donnés à l'aveugle. */
@@ -24,9 +37,16 @@ export interface CompassOptions {
 
 /**
  * Une entrée par candidat connu (y compris sans avis). Les avis portant sur un
- * candidat ou une question inconnus sont ignorés ; si plusieurs avis portent
- * sur le même couple (question, candidat), le dernier du tableau compte.
- * Tri : score décroissant, null à la fin, départage alphabétique (fr).
+ * candidat ou une question inconnus sont ignorés.
+ *
+ * Un couple (question, candidat) peut avoir un avis donné dans le fil et un
+ * avis donné à l'aveugle (stockés séparément). En mode blindOnly, seul l'avis
+ * à l'aveugle compte ; sinon, l'avis le plus récent (champ `at`, puis position
+ * dans le tableau) des deux. Un seul avis par couple est donc compté.
+ *
+ * Tri : d'abord les candidats ayant au moins MIN_COMPASS_RATINGS avis, par
+ * rankScore décroissant (puis score, puis nom) ; ensuite tous les autres
+ * (« pas assez d'avis », y compris sans avis) par ordre alphabétique (fr).
  */
 export function computeCompass(content: Content, ratings: RatingEntry[], opts: CompassOptions = {}): CompassEntry[] {
   const candidates = uniqueCandidates(content);
@@ -36,7 +56,16 @@ export function computeCompass(content: Content, ratings: RatingEntry[], opts: C
   }
   const entries = new Map<string, CompassEntry>();
   for (const candidate of candidates) {
-    entries.set(candidate.id, { candidate, agree: 0, neutral: 0, disagree: 0, total: 0, score: null });
+    entries.set(candidate.id, {
+      candidate,
+      agree: 0,
+      neutral: 0,
+      disagree: 0,
+      total: 0,
+      score: null,
+      sufficient: false,
+      rankScore: null,
+    });
   }
 
   const latest = new Map<string, RatingEntry>();
@@ -47,7 +76,11 @@ export function computeCompass(content: Content, ratings: RatingEntry[], opts: C
     if (opts.blindOnly && r.blind !== true) continue;
     if (opts.themeId && topic.themeId !== opts.themeId) continue;
     if (r.value !== 'agree' && r.value !== 'neutral' && r.value !== 'disagree') continue;
-    latest.set(`${r.topicId}\u0000${r.candidateId}`, r);
+    const key = `${r.topicId}\u0000${r.candidateId}`;
+    const prev = latest.get(key);
+    // Le plus récent gagne ; à date égale (ou absente), le dernier du tableau.
+    if (prev && typeof prev.at === 'string' && typeof r.at === 'string' && prev.at > r.at) continue;
+    latest.set(key, r);
   }
 
   for (const r of latest.values()) {
@@ -57,15 +90,25 @@ export function computeCompass(content: Content, ratings: RatingEntry[], opts: C
     e.total += 1;
   }
 
-  const out = [...entries.values()].map((e) => ({
-    ...e,
-    score: e.total > 0 ? (e.agree - e.disagree) / e.total : null,
-  }));
+  const out = [...entries.values()].map((e) => {
+    const sufficient = e.total >= MIN_COMPASS_RATINGS;
+    return {
+      ...e,
+      score: e.total > 0 ? (e.agree - e.disagree) / e.total : null,
+      sufficient,
+      rankScore: sufficient ? (e.agree - e.disagree) / (e.total + COMPASS_SHRINK) : null,
+    };
+  });
+
+  const byName = (a: CompassEntry, b: CompassEntry) =>
+    a.candidate.name.localeCompare(b.candidate.name, 'fr') || (a.candidate.id < b.candidate.id ? -1 : a.candidate.id > b.candidate.id ? 1 : 0);
 
   return out.sort((a, b) => {
-    if (a.score === null && b.score !== null) return 1;
-    if (b.score === null && a.score !== null) return -1;
-    if (a.score !== null && b.score !== null && a.score !== b.score) return b.score - a.score;
-    return a.candidate.name.localeCompare(b.candidate.name, 'fr') || (a.candidate.id < b.candidate.id ? -1 : 1);
+    if (a.sufficient !== b.sufficient) return a.sufficient ? -1 : 1;
+    if (a.sufficient && b.sufficient) {
+      if (a.rankScore !== b.rankScore) return (b.rankScore ?? 0) - (a.rankScore ?? 0);
+      if (a.score !== b.score) return (b.score ?? 0) - (a.score ?? 0);
+    }
+    return byName(a, b);
   });
 }

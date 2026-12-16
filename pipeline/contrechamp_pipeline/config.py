@@ -21,7 +21,9 @@ from pathlib import Path
 from typing import Any, Literal
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, PrivateAttr, field_validator
+
+from .util import normalize_text
 
 PIPELINE_DIR = Path(__file__).resolve().parents[1]
 REPO_ROOT = PIPELINE_DIR.parent
@@ -62,12 +64,29 @@ class CandidateConfig(BaseModel):
     socials: Socials = Field(default_factory=Socials)
     youtubeChannelId: str | None = None
     aliases: list[str] = Field(default_factory=list)
+    #: Variantes utiles au modèle de langue mais trop ambiguës pour attribuer une
+    #: vidéo (prénom courant, nom commun…). Les alias ambigus de ``aliases`` y sont
+    #: ajoutés automatiquement au chargement (voir ``compute_attribution``).
+    search_only_aliases: list[str] = Field(default_factory=list)
     sources: list[str] = Field(default_factory=list)
+
+    _attribution: list[str] | None = PrivateAttr(default=None)
+
+    @property
+    def attribution_names(self) -> list[str]:
+        """Nom complet + variantes NON ambiguës : seules utilisées pour attribuer une
+        vidéo à ce candidat (découverte, invités multiples, contrôle des positions)."""
+        return list(self._attribution) if self._attribution is not None else [self.name]
+
+    @property
+    def full_names(self) -> list[str]:
+        """Nom complet + variantes non ambiguës d'au moins deux mots."""
+        return [n for n in self.attribution_names if n == self.name or len(normalize_text(n).split()) >= 2]
 
     @property
     def search_names(self) -> list[str]:
         """Nom complet puis variantes (pour la recherche et l'attribution)."""
-        names = [self.name, *self.aliases]
+        names = [self.name, *self.aliases, *self.search_only_aliases]
         seen: set[str] = set()
         out: list[str] = []
         for n in names:
@@ -83,11 +102,75 @@ class CandidatesFile(BaseModel):
     updated: str | None = None
     notice: str | None = None
     candidates: list[CandidateConfig]
+    #: Alias écartés de l'attribution (renseigné au chargement, pour le rapport).
+    demoted_aliases: list[str] = Field(default_factory=list, exclude=True)
 
     @field_validator("updated", mode="before")
     @classmethod
     def _date_to_str(cls, v: Any) -> Any:
         return v.isoformat() if isinstance(v, date) else v
+
+
+#: Mots trop courants pour attribuer seuls une vidéo à un candidat : prénoms
+#: fréquents, noms communs ou de lieux, noms de famille partagés par plusieurs
+#: personnalités politiques. (Forme normalisée : minuscules, sans accents.)
+AMBIGUOUS_ALIAS_WORDS = frozenset({
+    # prénoms fréquents
+    "alain", "alexandre", "anne", "antoine", "bernard", "bertrand", "bruno", "catherine", "christian",
+    "christophe", "claude", "daniel", "david", "dominique", "edouard", "emmanuel", "eric", "fabien",
+    "florian", "francis", "francois", "gabriel", "gerald", "gilles", "henri", "jacques", "jean",
+    "jordan", "julien", "laurent", "louis", "manuel", "marc", "marie", "marine", "martin", "michel",
+    "nathalie", "nicolas", "olivier", "pascal", "patrick", "paul", "philippe", "pierre", "raphael",
+    "robert", "thomas", "valerie", "xavier", "yves",
+    # noms communs / lieux / noms partagés
+    "hollande", "le pen", "lepen", "france", "republique", "president", "presidente",
+})
+
+
+def _is_acronym(alias: str) -> bool:
+    letters = [ch for ch in alias if ch.isalpha()]
+    return bool(letters) and alias.strip().isupper() and len(alias.strip()) <= 6
+
+
+def compute_attribution(candidates: list[CandidateConfig]) -> list[str]:
+    """Sépare, pour chaque candidat, les variantes d'attribution des variantes de
+    recherche seule. Renvoie la liste des alias écartés de l'attribution (rapport).
+
+    Une variante est écartée si c'est un sigle (MLP, JLM, NDA…), un mot de
+    ``AMBIGUOUS_ALIAS_WORDS``, ou un mot isolé présent dans le nom ou les variantes
+    d'un AUTRE candidat (« Philippe » : Édouard Philippe / Philippe Poutou)."""
+    tokens_by_cand: dict[str, set[str]] = {}
+    for c in candidates:
+        toks: set[str] = set()
+        for n in (c.name, *c.aliases):
+            toks |= set(normalize_text(n).split())
+        tokens_by_cand[c.id] = toks
+    demoted: list[str] = []
+    for c in candidates:
+        others: set[str] = set().union(*(t for cid, t in tokens_by_cand.items() if cid != c.id)) if len(candidates) > 1 else set()
+        explicit = {normalize_text(a) for a in c.search_only_aliases}
+        keep = [c.name.strip()]
+        for alias in c.aliases:
+            a = alias.strip()
+            n = normalize_text(a)
+            if not n or n == normalize_text(c.name) or any(normalize_text(k) == n for k in keep):
+                continue
+            words = n.split()
+            reason = None
+            if n in explicit:
+                reason = "déclaré « search_only_aliases »"
+            elif _is_acronym(a):
+                reason = "sigle"
+            elif n in AMBIGUOUS_ALIAS_WORDS:
+                reason = "mot courant ou nom partagé"
+            elif len(words) == 1 and n in others:
+                reason = "mot présent dans le nom d'un autre candidat"
+            if reason:
+                demoted.append(f"{c.id} : « {a} » ({reason})")
+            else:
+                keep.append(a)
+        c._attribution = keep
+    return demoted
 
 
 class MediaConfig(BaseModel):
@@ -126,19 +209,29 @@ class Settings(BaseModel):
     max_videos_per_candidate: int = 8
     max_official_per_candidate: int = 4
     max_media_per_candidate: int = 4
-    #: "global" : une recherche YouTube par candidat (toutes chaînes), filtrée sur la
-    #: liste de médias (≈100 unités de quota par page et par candidat).
-    #: "per_channel" : une recherche par (média, candidat) — beaucoup plus coûteux.
-    media_search_mode: Literal["global", "per_channel"] = "global"
-    global_search_pages: int = 2
+    #: "uploads" (défaut) : on parcourt les mises en ligne de CHAQUE chaîne média
+    #: jusqu'au début de la fenêtre (≈1 unité de quota par page de 50 vidéos), puis
+    #: chaque candidat retient les vidéos qui le nomment. Profondeur identique pour
+    #: tous, indépendante de la notoriété.
+    #: "per_channel" : repli explicite, une recherche par (média, candidat) — très coûteux.
+    #: (L'ancienne valeur "global" est lue comme "uploads" : la recherche globale
+    #: favorisait les candidats peu cités en ligne.)
+    media_search_mode: Literal["uploads", "per_channel"] = "uploads"
+    media_uploads_max_pages: int = 60
+    official_uploads_max_pages: int = 4
     max_results_per_media_search: int = 3
     discover_statuses: list[CandidateStatus] = ["official", "declared", "potential"]
     min_video_seconds: int = 20
     max_video_seconds: int = 4 * 3600
     youtube_quota_budget: int = 9000
+    #: Durée de validité du cache disque des réponses YouTube (heures).
+    youtube_list_cache_hours: float = 12      # playlistItems, search
+    youtube_videos_cache_hours: float = 24    # videos (statut, intégrable…)
 
     # Transcriptions
     languages: list[str] = Field(default_factory=lambda: ["fr"])
+    #: « Pas de transcription » (pas encore générée ?) : nouvel essai après ce délai.
+    transcript_retry_hours: float = 24
 
     # Segmentation
     max_segments_per_video: int = 6
@@ -147,6 +240,8 @@ class Settings(BaseModel):
     chunk_seconds: int = 1200
     chunk_overlap_seconds: int = 120
     quote_match_threshold: float = 0.75
+    #: Plafond de morceaux analysés par (vidéo, candidat) : ~1 h 50 avec 1200/120 s.
+    max_chunks_per_video: int = 6
 
     # Rapprochement / contrechamps
     max_clips_per_position: int = 3
@@ -165,11 +260,23 @@ class Settings(BaseModel):
     max_tokens: int = 16000
     server_side_fallbacks: bool = True
     concurrency: int = 4
+    #: Plafonds de dépense par passage (appels hors cache disque). Atteints : arrêt
+    #: (code de sortie 6), rien n'est publié ; la relance reprend grâce au cache.
+    max_llm_calls: int = 2000
+    max_cost_usd: float = 150.0
+    #: Au-delà de ce nombre d'erreurs d'API, le passage est considéré comme dégradé
+    #: (code de sortie 7, rien n'est publié).
+    max_llm_errors: int = 25
 
     # Construction
     keep_previous: bool = True
     oembed: bool = True
     title: str = "Présidentielle 2027"
+
+    @field_validator("media_search_mode", mode="before")
+    @classmethod
+    def _legacy_mode(cls, v: Any) -> Any:
+        return "uploads" if v == "global" else v
 
 
 class ManualClip(BaseModel):
@@ -248,8 +355,10 @@ def load_candidates(path: Path) -> CandidatesFile:
     dupes = {i for i in ids if ids.count(i) > 1}
     if dupes:
         raise ConfigError(f"{path} : identifiants de candidats en double : {sorted(dupes)}")
-    # Équité : traitement toujours dans l'ordre alphabétique des identifiants.
+    # Ordre de référence : alphabétique des identifiants (les étapes soumises à un
+    # plafond font tourner le point de départ à chaque passage).
     parsed.candidates.sort(key=lambda c: c.id)
+    parsed.demoted_aliases = compute_attribution(parsed.candidates)
     return parsed
 
 

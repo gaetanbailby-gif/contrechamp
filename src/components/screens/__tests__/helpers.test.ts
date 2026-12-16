@@ -1,9 +1,7 @@
 import { formatScore, matchesSearch, normalizeSearch, toggleThemeFilter, isThemeEnabled, isHttpsUrl } from '../helpers';
 import { parseMarkdownBlocks } from '../Markdown';
-import { validateTimeRange } from '../logic';
-import { buildBlindItems, propositionLetter } from '../logic';
+import { buildBlindItems, propositionLetter, validateTimeRange } from '../logic';
 import type { Candidate, Topic } from '@/types/content';
-
 
 describe('helpers', () => {
   it('recherche insensible aux accents', () => {

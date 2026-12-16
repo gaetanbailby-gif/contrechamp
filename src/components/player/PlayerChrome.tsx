@@ -5,10 +5,11 @@ import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors, HIT, radius, space, type } from '@/theme/tokens';
 
 import { clamp01 } from './layout';
+import { DEFAULT_OVERLAY_TOP, useMuteTop } from './overlayInsets';
 
-/** Hauteur réservée en haut du slide à l'overlay de la question. */
-export const TOP_OVERLAY_SPACE = 140;
-/** Position verticale du bouton son (sous l'overlay de la question). */
+/** Hauteur réservée par défaut en haut du slide à l'overlay de la question (avant mesure). */
+export const TOP_OVERLAY_SPACE = DEFAULT_OVERLAY_TOP;
+/** Position verticale par défaut du bouton son ; la valeur réelle suit l'overlay mesuré. */
 export const MUTE_TOP = TOP_OVERLAY_SPACE + space.sm;
 export const PROGRESS_HEIGHT = 3;
 
@@ -55,6 +56,7 @@ export function PlayerChrome({
   children,
 }: PlayerChromeProps) {
   const centerIcon = showCenterIcon ?? (paused || ended);
+  const muteTop = useMuteTop();
 
   return (
     <View style={[StyleSheet.absoluteFill, styles.boxNone]}>
@@ -83,7 +85,7 @@ export function PlayerChrome({
       {children}
 
       {onToggleMute && (
-        <View style={[styles.muteWrap, styles.boxNone]}>
+        <View style={[styles.muteWrap, { top: muteTop }, styles.boxNone]}>
           {emphasizeUnmute && muted ? (
             <Pressable
               onPress={onToggleMute}
@@ -147,7 +149,6 @@ const styles = StyleSheet.create({
   playGlyph: { marginLeft: 4 },
   muteWrap: {
     position: 'absolute',
-    top: MUTE_TOP,
     right: space.md,
     alignItems: 'flex-end',
   },

@@ -12,6 +12,8 @@ import { PlayerChrome } from './PlayerChrome';
 import { PlayerPoster } from './PlayerPoster';
 import type { InnerPlayerProps } from './types';
 
+const ERROR_MESSAGE = 'Impossible de lire ce fichier vidéo.';
+
 /**
  * Fichier vidéo direct (MP4 / HLS) via expo-video (natif et web) : seek à
  * `start` au chargement, arrêt à `end`, sans contrôles natifs.
@@ -48,20 +50,25 @@ export function DirectVideo({
   const seekedRef = useRef(start === 0);
   const { ended, endedRef, fire, reset } = useEndOnce(onEnded);
   const onErrorRef = useLatest(onError);
+  // Le lecteur est un objet natif mutable : on écrit ses propriétés (position, son) via
+  // une référence, jamais sur la valeur rendue par le hook (gelée pour React Compiler).
+  const playerRef = useLatest(player);
 
   const { status } = useEvent(player, 'statusChange', { status: player.status });
+
+  // Erreur de lecture : état dérivé pendant le rendu (définitif), signalée une fois au parent.
+  if (status === 'error' && !failed) setFailed(ERROR_MESSAGE);
+  useEffect(() => {
+    if (failed) onErrorRef.current?.(failed);
+  }, [failed, onErrorRef]);
 
   useEffect(() => {
     if (status === 'readyToPlay' && !seekedRef.current) {
       seekedRef.current = true;
-      if (Math.abs(player.currentTime - start) > 0.5) player.currentTime = start;
+      const p = playerRef.current;
+      if (Math.abs(p.currentTime - start) > 0.5) p.currentTime = start;
     }
-    if (status === 'error' && !failed) {
-      const message = 'Impossible de lire ce fichier vidéo.';
-      setFailed(message);
-      onErrorRef.current?.(message);
-    }
-  }, [status, player, start, failed, onErrorRef]);
+  }, [status, start, playerRef]);
 
   useEffect(() => {
     if (paused || ended) player.pause();
@@ -69,8 +76,8 @@ export function DirectVideo({
   }, [paused, ended, player]);
 
   useEffect(() => {
-    player.muted = muted;
-  }, [muted, player]);
+    playerRef.current.muted = muted;
+  }, [muted, player, playerRef]);
 
   useEventListener(player, 'timeUpdate', ({ currentTime }) => {
     if (currentTime > start + 0.05) setStarted(true);
@@ -90,14 +97,14 @@ export function DirectVideo({
 
   const handleTap = useCallback(() => {
     if (endedRef.current) {
-      player.currentTime = start;
+      playerRef.current.currentTime = start;
       setProgress(0);
       reset();
       if (paused) onTogglePause();
       return;
     }
     onTogglePause();
-  }, [endedRef, player, start, reset, paused, onTogglePause]);
+  }, [endedRef, playerRef, start, reset, paused, onTogglePause]);
 
   if (!uri) {
     return (

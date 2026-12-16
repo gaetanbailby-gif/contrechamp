@@ -16,6 +16,7 @@ jest.mock('react-native-youtube-iframe', () => {
     }));
     return React.createElement('YoutubeIframeMock', props);
   });
+  Mock.displayName = 'YoutubeIframeMock';
   return { __esModule: true, default: Mock };
 });
 
@@ -25,6 +26,7 @@ jest.mock('react-native-webview', () => {
     React.useImperativeHandle(ref, () => ({ injectJavaScript: jest.fn() }));
     return React.createElement('WebViewMock', props);
   });
+  WebView.displayName = 'WebViewMock';
   return { __esModule: true, WebView, default: WebView };
 });
 
@@ -231,7 +233,8 @@ describe('ClipPlayer (natif)', () => {
       ),
     );
     expect(texts(root)).toContain('Nous proposons une mesure fictive.');
-    expect(texts(root)).toContain('Média');
+    // La source n'est plus répétée sur la carte (l'overlay du slide l'affiche déjà).
+    expect(texts(root)).not.toContain('Média');
     await act(async () => {
       jest.advanceTimersByTime(2500);
     });

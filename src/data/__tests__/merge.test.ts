@@ -1,4 +1,3 @@
-/// <reference types="jest" />
 import type { UserClip } from '../../types/content';
 import { makeCandidate, makeClip, makeContent, makeTopic } from '../../neutrality/__tests__/factory';
 import { DEFAULT_USER_STANCE, isUserClip, mergeUserClips, userTopicId } from '../merge';
@@ -81,6 +80,18 @@ describe('mergeUserClips', () => {
     const t = out.topics[1];
     expect(t.positions.map((p) => p.candidateId)).toEqual(['a', 'b']);
     expect(t.positions[0].clips.map((x) => x.id)).toEqual(['user-new', 'user-old']);
+  });
+
+  it('keeps a clip added to a user-created question when the clip that created it is deleted', () => {
+    // Second ajout sur une question créée par un ajout personnel : AddClipScreen enregistre
+    // topicId ET newTopic, pour pouvoir recréer la question.
+    const question = 'Faut-il tester la fusion ?';
+    const id = userTopicId(question);
+    const second = uc('user-2', { candidateId: 'b', topicId: id, newTopic: { question, themeId: 'sante' }, stance: 'Position b.' });
+    const merged = mergeUserClips(content(), [second]);
+    const topic = merged.topics.find((t) => t.id === id);
+    expect(topic?.question).toBe(question);
+    expect(topic?.positions.map((p) => p.candidateId)).toEqual(['b']);
   });
 
   it('skips unknown candidates and unknown themes', () => {

@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { useEffect, useState } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { aspectValue, embedUrl, platformLabel, resolveAspect } from '@/lib/platforms';
@@ -9,13 +9,14 @@ import type { Clip } from '@/types/content';
 import { ActionButton } from './ActionButton';
 import { EmbedFrame } from './EmbedFrame';
 import { openInApp } from './external';
-import { useLatest } from './hooks';
 import { PlayerPoster } from './PlayerPoster';
 
 export interface SocialEmbedProps {
   clip: Clip;
   width: number;
   height: number;
+  /** Écran masqué / app en arrière-plan / navigateur ouvert : le cadre intégré est fermé (son coupé). */
+  suspended?: boolean;
   onInteractiveChange?(interactive: boolean): void;
 }
 
@@ -46,18 +47,20 @@ function frameSize(clip: Clip, width: number, height: number) {
  * actifs dans le cadre uniquement, marges libres pour swiper) + « Ouvrir
  * dans Instagram / Facebook ».
  */
-export function SocialEmbed({ clip, width, height, onInteractiveChange }: SocialEmbedProps) {
+export function SocialEmbed({ clip, width, height, suspended = false, onInteractiveChange }: SocialEmbedProps) {
   const [interactive, setInteractive] = useState(false);
+  // Pas d'API de pause : quitter le mode interactif démonte la WebView et arrête le son.
+  if (suspended && interactive) setInteractive(false);
   const label = platformLabel(clip.platform);
   const uri = embedUrl(clip, { autoplay: true, muted: false });
   const aspect = resolveAspect(clip);
 
-  const onInteractiveChangeRef = useLatest(onInteractiveChange);
+  const notifyInteractive = useEffectEvent((value: boolean) => onInteractiveChange?.(value));
   useEffect(() => {
     if (!interactive) return;
-    onInteractiveChangeRef.current?.(true);
-    return () => onInteractiveChangeRef.current?.(false);
-  }, [interactive, onInteractiveChangeRef]);
+    notifyInteractive(true);
+    return () => notifyInteractive(false);
+  }, [interactive]);
 
   const frame = frameSize(clip, width, height);
   const frameUri =

@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import re
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
@@ -15,8 +16,9 @@ from jsonschema import Draft202012Validator
 
 from .config import CandidateConfig, Config, ManualClip, Review
 from .models import Segment, Video, WorkState
+from .segment import overlap_ratio
 from .urls import parse_video_url
-from .util import contains_name, dump_json, parse_timestamp, round_sec, slugify, stable_hash
+from .util import dump_json, normalize_text, parse_timestamp, round_sec, slugify, stable_hash
 
 log = logging.getLogger("contrechamp.build")
 
@@ -37,8 +39,10 @@ privés, presse de différentes lignes éditoriales). Les vidéos TikTok, Instag
 sont ajoutées à la main, faute d'outil de recherche public sur ces plateformes.
 
 **Équité de la collecte.** Même période de recherche, même nombre maximal de vidéos et mêmes \
-règles pour chaque candidat ; recherches triées par date de publication. Le nombre de vues, \
-de mentions « j'aime » ou toute autre mesure de popularité n'est jamais collecté ni utilisé.
+règles pour chaque candidat. Toutes les vidéos publiées par les médias de la liste pendant \
+cette période sont parcourues, puis chaque candidat retient celles qui le nomment : la \
+profondeur de recherche ne dépend pas de sa notoriété. Le nombre de vues, de mentions \
+« j'aime » ou toute autre mesure de popularité n'est jamais collecté ni utilisé.
 
 **Découpage.** Les transcriptions publiques des vidéos sont analysées par un modèle de langue \
 (Claude, Anthropic) qui repère les passages où le candidat exprime lui-même une idée précise \
@@ -69,6 +73,13 @@ class BuildStats:
     manual_skipped: list[str] = field(default_factory=list)
     carried_over: int = 0
     rejected_by_review: int = 0
+    #: Erreurs bloquantes (rien n'est publié) : ex. position manuelle non anonyme.
+    errors: list[str] = field(default_factory=list)
+    #: Positions écartées car leur « stance » n'est pas anonyme (à corriger à la main).
+    blocked_stances: list[str] = field(default_factory=list)
+    #: Extraits repris du fichier précédent mais remplacés par une nouvelle
+    #: segmentation du même passage (chevauchement > 50 %).
+    superseded: int = 0
 
 
 # ---------------------------------------------------------------------------
@@ -270,6 +281,82 @@ def apply_review(clip: dict[str, Any], review: Review | None) -> dict[str, Any] 
 
 
 # ---------------------------------------------------------------------------
+# Anonymat des positions (test à l'aveugle)
+# ---------------------------------------------------------------------------
+
+_NON_PARTY = {"sans etiquette", "se", "divers", "independant", "independante"}
+
+
+def _party_parts(party: str) -> list[str]:
+    """« Place publique – Parti socialiste » -> deux noms ; « (sans étiquette) » retiré."""
+    base = re.sub(r"\([^)]*\)", " ", party)
+    parts = re.split(r"\s+[–—-]\s+|/", base)
+    return [p.strip(" !?.,;:") for p in parts if p.strip(" !?.,;:")]
+
+
+class StanceChecker:
+    """Repère, dans une « stance », le nom d'un candidat ou d'un parti (TOUS les
+    candidats, pas seulement l'auteur) :
+
+    - noms de candidats (nom complet, variantes non ambiguës) : sans casse ni accents ;
+    - noms de partis de plusieurs mots : sans casse ni accents ;
+    - noms de partis d'un seul mot (Renaissance, Horizons, Reconquête…) : avec la
+      majuscule et hors début de phrase (« renaissance industrielle » n'est pas visé) ;
+    - sigles (RN, PS, LR, LO, LFI…) : mot entier, en majuscules, casse exacte.
+    """
+
+    def __init__(self, cfg: Config):
+        names: list[str] = []
+        single: set[str] = set()
+        acronyms: set[str] = set()
+        for c in cfg.candidates:
+            names += c.attribution_names
+            # Variantes ambiguës (« Philippe », « Hollande », « MLP »…) : non utilisées
+            # pour attribuer une vidéo, mais un nom propre dans une position reste
+            # interdit -> casse exacte, hors début de phrase (ou sigle exact).
+            attr = {normalize_text(n) for n in c.attribution_names}
+            for alias in c.search_names:
+                if normalize_text(alias) in attr:
+                    continue
+                if alias.isupper() and len(alias) >= 2:
+                    acronyms.add(alias.strip())
+                elif len(normalize_text(alias)) >= 3:
+                    single.add(alias.strip())
+            for part in _party_parts(c.party):
+                n = normalize_text(part)
+                if not n or n in _NON_PARTY:
+                    continue
+                if len(n.split()) >= 2:
+                    names.append(part)
+                elif len(n) >= 3:
+                    single.add(part)
+            for tok in re.split(r"[\s/]+", c.partyShort.split("#")[0]):
+                tok = tok.strip()
+                if len(tok) >= 2 and tok.upper() == tok and normalize_text(tok) not in _NON_PARTY:
+                    acronyms.add(tok)
+        self.names = list(dict.fromkeys(names))
+        self._single_words = sorted(single)
+        self._acronyms = re.compile(
+            r"(?<![\w-])(" + "|".join(re.escape(a) for a in sorted(acronyms, key=len, reverse=True)) + r")(?![\w-])"
+        ) if acronyms else None
+
+    def hits(self, text: str) -> list[str]:
+        found: list[str] = []
+        norm = f" {normalize_text(text)} "
+        for n in self.names:
+            k = normalize_text(n)
+            if len(k) >= 3 and f" {k} " in norm:
+                found.append(n)
+        for w in self._single_words:
+            # Mot capitalisé précédé d'un mot (donc pas en tête de phrase).
+            if re.search(rf"(?<=[^\s.!?…:])\s+{re.escape(w)}(?![\w-])", text):
+                found.append(w)
+        if self._acronyms:
+            found += self._acronyms.findall(text)
+        return list(dict.fromkeys(found))
+
+
+# ---------------------------------------------------------------------------
 # Assemblage
 # ---------------------------------------------------------------------------
 
@@ -279,6 +366,10 @@ class _Pos:
     stance: str
     clips: dict[str, dict[str, Any]] = field(default_factory=dict)
     fresh: bool = False
+    #: Origine de ``stance`` : "auto" (ce passage), "previous" (fichier précédent), "manual".
+    source: str = "auto"
+    #: Autres formulations possibles (positions des autres extraits, version précédente).
+    alternatives: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -295,6 +386,23 @@ def _clip_sort_key(c: dict[str, Any]) -> tuple[str, str]:
     return (str(c.get("publishedAt", "")), c["id"])
 
 
+def _overlapping_fresh(clip: dict[str, Any], candidate_id: str,
+                       fresh_spans: dict[tuple[str, str], list[tuple[float, float, str]]]) -> str | None:
+    """Id de l'extrait de ce passage qui recouvre ``clip`` (même vidéo, même candidat)
+    à plus de 50 %, sinon None."""
+    if clip.get("platform") != "youtube" or not clip.get("videoId"):
+        return None
+    a, b = clip.get("start"), clip.get("end")
+    if not isinstance(a, (int, float)) or not isinstance(b, (int, float)):
+        return None
+    best: tuple[float, str] | None = None
+    for fa, fb, fid in fresh_spans.get((clip["videoId"], candidate_id), []):
+        r = overlap_ratio((float(a), float(b)), (fa, fb))
+        if r > 0.5 and (best is None or r > best[0]):
+            best = (r, fid)
+    return best[1] if best else None
+
+
 def build_content(
     cfg: Config, state: WorkState, previous: dict[str, Any] | None, *,
     manual_only: bool = False, http: httpx.Client | None = None, generated_at: str | None = None,
@@ -305,6 +413,11 @@ def build_content(
     theme_ids = cfg.theme_ids
     topics: dict[str, _Topic] = {}
     used_clip_ids: set[str] = set()
+    checker = StanceChecker(cfg)
+    #: (videoId, candidat) -> [(début, fin, id)] des extraits produits par CE passage.
+    fresh_spans: dict[tuple[str, str], list[tuple[float, float, str]]] = {}
+    #: ancien id -> nouvel id quand une nouvelle segmentation remplace un extrait repris.
+    superseded_by: dict[str, str] = {}
 
     # 1. Résultats de ce passage (automatiques).
     if not manual_only:
@@ -324,7 +437,9 @@ def build_content(
                     if sg is None or sg.videoId not in videos or sid in used_clip_ids:
                         continue
                     pos.clips[sid] = clip_from_segment(sg, videos[sg.videoId])
+                    pos.alternatives.append(sg.stance)
                     used_clip_ids.add(sid)
+                    fresh_spans.setdefault((sg.videoId, pd.candidateId), []).append((sg.start, sg.end, sid))
 
     # 2. Contenu précédent (continuité : on cumule d'une semaine à l'autre).
     if s.keep_previous and previous and not (previous.get("meta") or {}).get("demo"):
@@ -336,10 +451,23 @@ def build_content(
             for pp in pt.get("positions", []):
                 if pp.get("candidateId") not in cand_ids:
                     continue
-                pos = t.positions.setdefault(pp["candidateId"], _Pos(stance=pp.get("stance", "")))
+                if pp["candidateId"] in t.positions:
+                    pos = t.positions[pp["candidateId"]]
+                    if pp.get("stance"):
+                        pos.alternatives.append(pp["stance"])
+                else:
+                    pos = t.positions[pp["candidateId"]] = _Pos(stance=pp.get("stance", ""), source="previous")
                 for clip in pp.get("clips", []):
                     cid = clip.get("id")
                     if not cid or cid in used_clip_ids:
+                        continue
+                    # Même passage re-segmenté avec des bornes un peu différentes : la
+                    # version de ce passage remplace l'ancienne (pas de doublon) et
+                    # hérite de sa relecture.
+                    newer = _overlapping_fresh(clip, pp["candidateId"], fresh_spans)
+                    if newer is not None:
+                        superseded_by.setdefault(cid, newer)
+                        stats.superseded += 1
                         continue
                     pos.clips[cid] = clip
                     used_clip_ids.add(cid)
@@ -373,16 +501,26 @@ def build_content(
                 for pp in tt.positions.values():
                     pp.clips.pop(clip["id"], None)
         existing = t.positions.get(mc.candidate)
+        if existing is not None and mc.stance:
+            existing.alternatives.append(mc.stance.strip())
         if existing is None:
             if not mc.stance:
                 stats.manual_skipped.append(f"{label} : stance requise (première position sur cette question)")
                 continue
-            existing = t.positions[mc.candidate] = _Pos(stance=mc.stance.strip())
+            existing = t.positions[mc.candidate] = _Pos(stance=mc.stance.strip(), source="manual")
         existing.clips[clip["id"]] = clip
         used_clip_ids.add(clip["id"])
         stats.manual_added += 1
 
     # 4. Relectures, plafonds, tri, sérialisation.
+    inherited_review: dict[str, Review] = {}
+    for old_id, new_id in sorted(superseded_by.items()):
+        if old_id in cfg.reviews and new_id not in cfg.reviews and new_id not in inherited_review:
+            inherited_review[new_id] = cfg.reviews[old_id]
+
+    def review_for(clip_id: str) -> Review | None:
+        return cfg.reviews.get(clip_id) or inherited_review.get(clip_id)
+
     out_topics: list[dict[str, Any]] = []
     for tid in sorted(topics):
         t = topics[tid]
@@ -391,7 +529,7 @@ def build_content(
             pos = t.positions[cid]
             clips: list[dict[str, Any]] = []
             for clip in pos.clips.values():
-                reviewed = apply_review(clip, cfg.reviews.get(clip["id"]))
+                reviewed = apply_review(clip, review_for(clip["id"]))
                 if reviewed is None:
                     stats.rejected_by_review += 1
                     continue
@@ -401,17 +539,38 @@ def build_content(
             if not clips:
                 continue
             stance = pos.stance.strip()
+            source = pos.source
             for clip in clips:  # une relecture peut corriger la position
-                rv = cfg.reviews.get(clip["id"])
+                rv = review_for(clip["id"])
                 if rv and rv.stance:
-                    stance = rv.stance.strip()
+                    stance, source = rv.stance.strip(), "review"
                     break
             if not stance:
                 stats.warnings.append(f"Position sans « stance » ignorée : {cid} / {tid}.")
                 continue
-            cand = cfg.candidate_by_id[cid]
-            if contains_name(stance, [*cand.search_names, cand.party]):
-                stats.warnings.append(f"La position de {cid} sur « {tid} » contient un nom propre (à relire).")
+            # Anonymat (test à l'aveugle) : contrôle BLOQUANT sur toutes les sources.
+            hits = checker.hits(stance)
+            if hits:
+                label = f"{cid} / « {tid} » : « {stance} » (contient : {', '.join(hits)})"
+                if source in ("manual", "review"):
+                    stats.errors.append(
+                        f"Position {'manuelle' if source == 'manual' else 'relue'} non anonyme — {label}. "
+                        f"Corriger {'manual_clips.yaml' if source == 'manual' else 'reviews.yaml'}."
+                    )
+                    continue
+                clean = next((a.strip() for a in pos.alternatives if a.strip() and not checker.hits(a)), None)
+                if clean is None:
+                    stats.blocked_stances.append(label)
+                    stats.warnings.append(
+                        f"La position de {cid} sur « {tid} » contient un nom propre : écartée (à relire, "
+                        "voir « Positions écartées »)."
+                    )
+                    continue
+                stats.warnings.append(
+                    f"La position de {cid} sur « {tid} » contenait un nom propre : remplacée par la formulation "
+                    "anonyme d'un autre extrait."
+                )
+                stance = clean
             positions.append({"candidateId": cid, "stance": stance, "clips": clips})
         if not positions:
             continue

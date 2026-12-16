@@ -55,11 +55,11 @@ def test_run_match_with_fill(cfg, make_llm):
 
     def handler(kw):
         user = kw["messages"][0]["content"]
-        if kw["output_format"] is TopicsOut:
+        if "QUESTIONS EXISTANTES" in user:
             return make_response(TopicsOut(topics=[TopicOut(
                 id="age-legal-retraite", reuse_existing=False, question="Quel âge légal de départ à la retraite ?",
                 context="", keywords=["retraite", "âge légal", "pension"], segment_ids=["s1"])]))
-        assert kw["output_format"] is FillOut and "CANDIDAT : Alain Durand" in user
+        assert "--- PASSAGE" in user and "CANDIDAT : Alain Durand" in user
         return make_response(FillOut(segments=[FillSegmentOut(
             video_id="VidAlain001", start=100, end=125, speaker_is_candidate=True,
             summary="Il propose un âge légal à 62 ans.", quote="je propose un âge légal à soixante-deux ans pour tous",

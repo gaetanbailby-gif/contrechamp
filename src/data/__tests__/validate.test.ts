@@ -1,4 +1,3 @@
-/// <reference types="jest" />
 import demoJson from '../../../assets/data/demo.json';
 import { validateContent, validateUserClip } from '../validate';
 

@@ -7,6 +7,7 @@ import json
 import logging
 import re
 import threading
+import time
 import unicodedata
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -141,31 +142,74 @@ def stable_hash(*parts: Any) -> str:
 
 
 class DiskCache:
-    """Cache JSON clé -> valeur, un fichier par entrée, sous ``root/namespace``."""
+    """Cache JSON clé -> valeur, un fichier par entrée, sous ``root/namespace``.
 
-    def __init__(self, root: Path, namespace: str, enabled: bool = True):
+    Chaque entrée garde l'heure d'écriture (``ts``, secondes epoch). ``get(key,
+    max_age=...)`` considère une entrée plus ancienne que ``max_age`` secondes
+    comme absente (les entrées sans ``ts`` écrites par une ancienne version sont
+    alors considérées comme périmées). ``max_age=None`` : pas d'expiration.
+    """
+
+    def __init__(self, root: Path, namespace: str, enabled: bool = True,
+                 clock: Callable[[], float] | None = None):
         self.dir = root / namespace
         self.enabled = enabled
         self._lock = threading.Lock()
+        self._clock = clock or time.time
 
     def _path(self, key: str) -> Path:
         digest = hashlib.sha256(key.encode()).hexdigest()
         return self.dir / digest[:2] / f"{digest}.json"
 
-    def get(self, key: str) -> Any | None:
+    def entry(self, key: str) -> dict[str, Any] | None:
+        """Entrée brute ``{"key", "value", "ts"?}`` (sans contrôle d'âge)."""
         if not self.enabled:
             return None
-        path = self._path(key)
-        data = read_json(path)
+        data = read_json(self._path(key))
         if isinstance(data, dict) and "value" in data:
-            return data["value"]
+            return data
         return None
+
+    def age(self, key: str) -> float | None:
+        """Âge de l'entrée en secondes (None si absente ou sans horodatage)."""
+        e = self.entry(key)
+        if e is None or not isinstance(e.get("ts"), (int, float)):
+            return None
+        return max(self._clock() - float(e["ts"]), 0.0)
+
+    def get(self, key: str, max_age: float | None = None) -> Any | None:
+        e = self.entry(key)
+        if e is None:
+            return None
+        if max_age is not None:
+            ts = e.get("ts")
+            if not isinstance(ts, (int, float)) or self._clock() - float(ts) > max_age:
+                return None
+        return e["value"]
+
+    def get_stale(self, key: str) -> Any | None:
+        """Valeur même périmée (repli quand le réseau ou le quota fait défaut)."""
+        e = self.entry(key)
+        return None if e is None else e["value"]
 
     def set(self, key: str, value: Any) -> None:
         if not self.enabled:
             return
         with self._lock:
-            write_json(self._path(key), {"key": key, "value": value})
+            write_json(self._path(key), {"key": key, "value": value, "ts": round(self._clock(), 3)})
+
+
+def seeded_int(*parts: Any) -> int:
+    """Entier déterministe (32 bits) dérivé de ``parts`` : rotations équitables."""
+    return int(stable_hash(*parts)[:8], 16)
+
+
+def rotate(items: list[T], seed: Any) -> list[T]:
+    """Rotation déterministe de ``items`` (point de départ dérivé de ``seed``)."""
+    if not items:
+        return []
+    k = seeded_int("rotate", seed) % len(items)
+    return items[k:] + items[:k]
 
 
 # ---------------------------------------------------------------------------

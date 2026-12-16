@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState, type ComponentRef } from 'react';
+import { useCallback, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { WebView, type WebViewMessageEvent } from 'react-native-webview';
 import type { ShouldStartLoadRequest } from 'react-native-webview/lib/WebViewTypes';
@@ -28,7 +28,10 @@ export function TikTokNative({
   onEnded,
   onError,
 }: InnerPlayerProps) {
-  const src = embedUrl(clip, { autoplay: true, muted });
+  // Pas de lecture automatique (donc pas de son) si le slide démarre en pause. TikTok ne
+  // documente pas de paramètre d'URL « muet » : le son est coupé via le pont dès le chargement.
+  const [autoplay, setAutoplay] = useState(!paused);
+  const src = useMemo(() => embedUrl(clip, { autoplay, muted }), [clip, autoplay]); // eslint-disable-line react-hooks/exhaustive-deps
   const aspect = resolveAspect(clip) ?? '9:16';
   const webRef = useRef<ComponentRef<typeof WebView>>(null);
 
@@ -42,9 +45,15 @@ export function TikTokNative({
   const player = useTikTokPlayer({ clip, paused, muted, onTogglePause, onEnded, onError, send });
   const { handleEvent, handleFrameLoaded } = player;
 
-  // HTML figé au montage : le recharger relancerait la vidéo.
-  const [source] = useState(() =>
-    src ? { html: tiktokWrapperHtml(src, aspect === '9:16' ? 'cover' : 'contain'), baseUrl: EMBED_BASE_URL } : null,
+  // Lecture demandée avant que l'API réponde : on recharge une fois avec autoplay=1
+  // (sinon, sans pont fonctionnel, la vidéo ne pourrait jamais démarrer).
+  if (!paused && !autoplay && !player.ready) setAutoplay(true);
+
+  // HTML figé (hors bascule autoplay ci-dessus) : le recharger relancerait la vidéo.
+  const source = useMemo(
+    () =>
+      src ? { html: tiktokWrapperHtml(src, aspect === '9:16' ? 'cover' : 'contain'), baseUrl: EMBED_BASE_URL } : null,
+    [src, aspect],
   );
 
   const onMessage = useCallback(

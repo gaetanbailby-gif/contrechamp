@@ -91,6 +91,14 @@ class WorkState(BaseModel):
     warnings: list[str] = Field(default_factory=list)
     transcriptStatus: dict[str, str] = Field(default_factory=dict)
     youtubeQuotaUsed: int = 0
+    #: Graine des rotations équitables de ce passage (date de début de fenêtre).
+    runSeed: str = ""
+    #: Ordre de traitement des candidats à la découverte (rotation).
+    discoveryOrder: list[str] = Field(default_factory=list)
+    #: Découverte interrompue faute de quota (passage dégradé).
+    discoveryDegraded: bool = False
+    #: Textes que l'audit n'a pas pu relire (erreur d'API, refus, réponse tronquée).
+    auditFailed: list[str] = Field(default_factory=list)
 
 
 def load_state(work_dir: Path) -> WorkState:

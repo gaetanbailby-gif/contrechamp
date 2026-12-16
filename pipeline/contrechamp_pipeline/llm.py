@@ -4,8 +4,10 @@
   OMIS (réflexion adaptative par défaut sur ce modèle ; ``budget_tokens`` ou
   ``disabled`` renvoient une erreur 400) ; l'effort est fixé explicitement via
   ``output_config={"effort": ...}`` ;
-- sortie structurée Pydantic : ``messages.parse(..., output_format=Model)`` (le SDK
-  fusionne le format JSON et l'effort dans ``output_config``) ;
+- sortie structurée : ``messages.create(output_config={"format": json_schema, "effort": ...})``
+  puis validation Pydantic faite ICI, après lecture de ``stop_reason`` (``messages.parse``
+  validerait le texte avant : une sortie tronquée ou un refus lèverait une
+  ``ValidationError`` au lieu d'être traités) ;
 - repli côté serveur en cas de refus (``betas=["server-side-fallback-2026-07-01"]``,
   ``fallbacks="default"``) si activé ;
 - cache de prompt : consignes stables + taxonomie dans ``system`` avec
@@ -13,7 +15,10 @@
 - ``stop_reason`` toujours vérifié : ``refusal`` -> élément ignoré et journalisé ;
   ``max_tokens`` -> ``OutputTruncated`` (l'appelant réessaie avec un morceau plus petit) ;
 - cache disque des réponses (relances gratuites ; ``--dry-run`` rejoue le cache) ;
-- consommation de jetons journalisée pour chaque appel (rapport + estimation du coût).
+- consommation de jetons journalisée pour chaque appel (rapport + estimation du coût) ;
+- plafonds de dépense (``max_llm_calls``, ``max_cost_usd``) vérifiés AVANT chaque appel
+  hors cache : ``BudgetExceeded`` arrête le passage (rien n'est publié ; la relance
+  reprend là où le cache s'arrête).
 """
 
 from __future__ import annotations
@@ -46,6 +51,10 @@ class LLMUnavailable(Exception):
     """Identifiants absents ou invalides : arrêt de l'étape."""
 
 
+class BudgetExceeded(Exception):
+    """Plafond d'appels ou de coût atteint pour ce passage."""
+
+
 @dataclass
 class UsageLog:
     calls: int = 0
@@ -56,6 +65,8 @@ class UsageLog:
     cache_write_tokens: int = 0
     refusals: list[str] = field(default_factory=list)
     errors: list[str] = field(default_factory=list)
+    truncations: int = 0
+    budget_exhausted: str | None = None
     by_task: dict[str, dict[str, int]] = field(default_factory=dict)
     _lock: threading.Lock = field(default_factory=threading.Lock, repr=False)
 
@@ -90,7 +101,8 @@ class UsageLog:
             "inputTokens": self.input_tokens, "outputTokens": self.output_tokens,
             "cacheReadTokens": self.cache_read_tokens, "cacheWriteTokens": self.cache_write_tokens,
             "costUsd": round(self.cost_usd(), 4), "byTask": self.by_task,
-            "refusals": self.refusals, "errors": self.errors,
+            "refusals": self.refusals, "errors": self.errors, "truncations": self.truncations,
+            "budgetExhausted": self.budget_exhausted,
         }
 
 
@@ -140,28 +152,42 @@ class ClaudeClient:
 
         import anthropic
 
+        with self._lock:
+            reason = None
+            if s.max_llm_calls and self.usage.calls + len(self.usage.errors) >= s.max_llm_calls:
+                reason = f"plafond de {s.max_llm_calls} appels atteint"
+            elif s.max_cost_usd and self.usage.cost_usd() >= s.max_cost_usd:
+                reason = f"plafond de coût atteint ({self.usage.cost_usd():.2f} $ ≥ {s.max_cost_usd:.2f} $)"
+            if reason:
+                self.usage.budget_exhausted = reason
+                raise BudgetExceeded(reason)
+
+        from anthropic import transform_schema
+
         kwargs: dict[str, Any] = {
             "model": s.model,
             "max_tokens": max_tokens or s.max_tokens,
             "system": [{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}],
             "messages": [{"role": "user", "content": user}],
-            "output_format": output,
-            "output_config": {"effort": s.effort},
+            "output_config": {
+                "format": {"type": "json_schema", "schema": transform_schema(output)},
+                "effort": s.effort,
+            },
         }
         sdk = self._sdk()
         try:
             try:
                 if self._fallbacks:
-                    resp = sdk.beta.messages.parse(**kwargs, betas=[FALLBACK_BETA], fallbacks="default")
+                    resp = sdk.beta.messages.create(**kwargs, betas=[FALLBACK_BETA], fallbacks="default")
                 else:
-                    resp = sdk.messages.parse(**kwargs)
+                    resp = sdk.messages.create(**kwargs)
             except anthropic.BadRequestError as exc:
                 if not self._fallbacks:
                     raise
                 # Repli serveur non accepté pour ce modèle/compte : on le désactive une fois.
                 log.warning("Repli côté serveur refusé (%s) : désactivé pour la suite.", exc.message)
                 self._fallbacks = False
-                resp = sdk.messages.parse(**kwargs)
+                resp = sdk.messages.create(**kwargs)
         except anthropic.AuthenticationError as exc:
             raise LLMUnavailable(f"Authentification Anthropic refusée : {exc.message}") from exc
         except anthropic.RateLimitError as exc:
@@ -180,6 +206,8 @@ class ClaudeClient:
         if getattr(resp, "usage", None) is not None:
             self.usage.add(task, resp.usage)
 
+        # stop_reason d'abord : le texte d'un refus ou d'une sortie tronquée n'est pas
+        # un JSON valide et ne doit jamais être validé ni mis en cache.
         stop = getattr(resp, "stop_reason", None)
         if stop == "refusal":
             details = getattr(resp, "stop_details", None)
@@ -189,21 +217,25 @@ class ClaudeClient:
             log.warning("[%s] refus du modèle (%s) : élément ignoré.", task, cat)
             return None
         if stop == "max_tokens":
+            with self._lock:
+                self.usage.truncations += 1
             raise OutputTruncated(task)
 
-        parsed = getattr(resp, "parsed_output", None)
-        if parsed is None:
-            text = next((b.text for b in getattr(resp, "content", []) if getattr(b, "type", "") == "text"), None)
-            if text:
-                try:
-                    parsed = output.model_validate_json(text)
-                except ValidationError as exc:
-                    self.usage.errors.append(f"{task}: sortie invalide ({exc.error_count()} erreurs)")
-                    return None
-        if parsed is None:
+        texts = [b.text for b in getattr(resp, "content", None) or []
+                 if getattr(b, "type", "") == "text" and getattr(b, "text", None)]
+        if not texts:
             self.usage.errors.append(f"{task}: réponse vide")
             return None
-        if not isinstance(parsed, output):
-            parsed = output.model_validate(parsed if isinstance(parsed, dict) else parsed.model_dump())
+        parsed: M | None = None
+        error_count = 0
+        for text in reversed(texts):  # avec repli serveur, le dernier bloc fait foi
+            try:
+                parsed = output.model_validate_json(text)
+                break
+            except ValidationError as exc:
+                error_count = exc.error_count()
+        if parsed is None:
+            self.usage.errors.append(f"{task}: sortie invalide ({error_count} erreurs)")
+            return None
         self.cache.set(key, parsed.model_dump(mode="json"))
         return parsed

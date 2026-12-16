@@ -9,7 +9,7 @@ from pydantic import BaseModel
 from .config import Config
 from .llm import ClaudeClient, OutputTruncated
 from .models import AuditChange, Segment, TopicDraft
-from .prompts import AUDIT_SYSTEM
+from .prompts import AUDIT_SYSTEM, tag
 from .util import contains_name, ordered_map
 
 log = logging.getLogger("contrechamp.audit")
@@ -28,7 +28,7 @@ class AuditOut(BaseModel):
 def all_party_names(cfg: Config) -> list[str]:
     names: list[str] = []
     for c in cfg.candidates:
-        names += [*c.search_names, c.party]
+        names += [*c.attribution_names, c.party]
         if len(c.partyShort) >= 2:
             names.append(c.partyShort)
     return names
@@ -80,15 +80,20 @@ def apply_change(topics: list[TopicDraft], segments: list[Segment], item_id: str
     return None
 
 
-def run_audit(cfg: Config, llm: ClaudeClient, topics: list[TopicDraft], segments: list[Segment]) -> list[AuditChange]:
+def run_audit(cfg: Config, llm: ClaudeClient, topics: list[TopicDraft], segments: list[Segment],
+              failed_out: list[str] | None = None) -> list[AuditChange]:
+    """Relit tous les textes. Les textes qu'aucune réponse valide n'a couverts (erreur
+    d'API, refus, sortie tronquée même en petit lot) sont ajoutés à ``failed_out`` :
+    l'audit ne doit jamais être présenté comme fait pour eux."""
     names = all_party_names(cfg)
     items = collect_items(cfg, topics, segments)
     size = max(cfg.settings.audit_batch_size, 5)
     batches = [items[i:i + size] for i in range(0, len(items), size)]
 
-    def work(batch: list[tuple[str, str, str]]) -> list[FlaggedOut]:
+    def work(batch: list[tuple[str, str, str]]) -> tuple[list[FlaggedOut], list[str]]:
         pending = [batch]
         out: list[FlaggedOut] = []
+        failed: list[str] = []
         while pending:
             b = pending.pop(0)
             lines = []
@@ -97,19 +102,28 @@ def run_audit(cfg: Config, llm: ClaudeClient, topics: list[TopicDraft], segments
                 lines.append(f"- {iid} ({kind}){hint} : {text}")
             try:
                 res = llm.structured(task="audit", system=AUDIT_SYSTEM,
-                                     user="TEXTES À AUDITER :\n" + "\n".join(lines), output=AuditOut)
+                                     user="TEXTES À AUDITER :\n" + tag("textes", "\n".join(lines)), output=AuditOut)
             except OutputTruncated:
+                res = None
+            if res is None:
+                # Erreur, refus ou troncature : on redécoupe ; un petit lot qui échoue
+                # encore est consigné comme NON audité (jamais ignoré en silence).
                 if len(b) > 5:
                     pending[:0] = [b[: len(b) // 2], b[len(b) // 2:]]
+                else:
+                    failed.extend(iid for iid, _, _ in b)
                 continue
-            if res:
-                out.extend(res.flagged)
-        return out
+            out.extend(res.flagged)
+        return out, failed
 
     results = ordered_map(work, batches, workers=cfg.settings.concurrency)
     valid_ids = {iid for iid, _, _ in items}
     changes: list[AuditChange] = []
-    for flagged in results:
+    n_failed = 0
+    for flagged, failed in results:
+        n_failed += len(failed)
+        if failed_out is not None:
+            failed_out.extend(failed)
         for f in flagged:
             corrected = f.corrected.strip()
             if f.item_id not in valid_ids or not corrected:
@@ -120,5 +134,6 @@ def run_audit(cfg: Config, llm: ClaudeClient, topics: list[TopicDraft], segments
             field_name = f.item_id.rsplit(":", 1)[-1]
             changes.append(AuditChange(itemId=f.item_id, field=field_name, before=before,
                                        after=corrected, reason=f.reason.strip()))
-    log.info("Audit : %d texte(s) examiné(s), %d correction(s).", len(items), len(changes))
+    log.info("Audit : %d texte(s) examiné(s), %d correction(s), %d non audité(s).",
+             len(items), len(changes), n_failed)
     return changes

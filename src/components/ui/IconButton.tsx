@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { colors, HIT, space, type } from '@/theme/tokens';
 
@@ -55,6 +55,8 @@ export function IconButton({
       accessibilityLabel={accessibilityLabel}
       accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled, selected }}
+      // react-native-web ignore accessibilityState : bouton bascule → aria-pressed.
+      {...(Platform.OS === 'web' && selected !== undefined ? ({ 'aria-pressed': selected } as object) : null)}
       style={[styles.hit, disabled && styles.disabled, style]}
     >
       {({ pressed }) => (

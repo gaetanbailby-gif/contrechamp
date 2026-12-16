@@ -3,12 +3,19 @@
 Règles d'équité (ARCHITECTURE §1.1 et §8) :
 
 - même fenêtre temporelle (``lookback_days`` ou ``--since``) pour tous les candidats ;
-- mêmes plafonds par candidat (``max_videos_per_candidate``…) ;
-- même liste de médias pour tous (``media.yaml``) ;
-- les recherches sont triées par DATE (``order=date``), jamais par pertinence ou
-  popularité ; les statistiques (vues, likes) ne sont jamais demandées ni utilisées ;
-- candidats traités dans l'ordre alphabétique de leur identifiant ; si le quota ne
-  suffit pas, la profondeur de recherche est réduite de la même façon pour tous.
+- mêmes plafonds par candidat (``max_videos_per_candidate``…), y compris pour les
+  émissions à plusieurs invités (aucune attribution hors plafond) ;
+- même liste de médias pour tous (``media.yaml``) ; en mode ``uploads`` (défaut),
+  les mises en ligne de chaque média sont parcourues jusqu'au début de la fenêtre,
+  une seule fois pour tous : la profondeur de recherche ne dépend ni de la notoriété
+  ni du volume de vidéos qui citent un candidat ailleurs sur YouTube ;
+- attribution d'une vidéo à un candidat : nom complet ou variante NON ambiguë
+  (``CandidateConfig.attribution_names``), jamais un prénom ou un sigle seul ;
+- tri par DATE uniquement ; les statistiques (vues, likes) ne sont jamais demandées ;
+- ordre de traitement des candidats : rotation déterministe dont le point de départ
+  change à chaque fenêtre (graine = date de début) ; si le quota ne suffit pas, le
+  passage est marqué « dégradé » et l'étape échoue plutôt que de publier une
+  découverte partielle qui pénaliserait toujours les mêmes candidats.
 """
 
 from __future__ import annotations
@@ -25,7 +32,7 @@ from dateutil import parser as dateparser
 
 from ..config import CandidateConfig, Config
 from ..models import Video
-from ..util import DiskCache, contains_name, parse_iso_duration
+from ..util import DiskCache, contains_name, parse_iso_duration, rotate
 
 log = logging.getLogger("contrechamp.discover")
 
@@ -51,6 +58,15 @@ class YouTubeClient:
     dry_run: bool = False
     quota_used: int = 0
     calls: int = 0
+    #: Plafond d'unités pour ce passage (None : pas de plafond local).
+    budget: int | None = None
+    #: Validité du cache par point d'entrée, en secondes (None : sans expiration).
+    #: Les listes (mises en ligne, recherches) et les statuts de vidéos changent :
+    #: une réponse ancienne figerait les vidéos découvertes. Seule la résolution
+    #: handle -> identifiant de chaîne est stable.
+    max_age: dict[str, float | None] = field(default_factory=lambda: {
+        "channels": None, "playlistItems": 12 * 3600, "search": 12 * 3600, "videos": 24 * 3600,
+    })
 
     def __post_init__(self) -> None:
         if self.http is None:
@@ -60,16 +76,22 @@ class YouTubeClient:
         """GET avec cache disque (la clé d'API ne fait pas partie de la clé de cache)."""
         clean = {k: v for k, v in sorted(params.items()) if v is not None}
         key = f"{endpoint}?{httpx.QueryParams(clean)}"
-        cached = self.cache.get(key)
+        cached = self.cache.get(key, max_age=self.max_age.get(endpoint, 24 * 3600))
         if cached is not None:
             return cached
         if self.dry_run or not self.api_key:
-            log.debug("Cache absent (pas d'appel réseau) : %s", key)
-            return None
+            stale = self.cache.get_stale(key) if self.dry_run else None
+            log.debug("Cache absent ou périmé (pas d'appel réseau) : %s", key)
+            return stale
+        cost = COSTS.get(endpoint, 1)
+        if self.budget is not None and self.quota_used + cost > self.budget:
+            raise QuotaExceeded(
+                f"Budget de quota YouTube du passage atteint ({self.quota_used}/{self.budget} unités)."
+            )
         assert self.http is not None
         resp = self.http.get(f"{API_BASE}/{endpoint}", params={**clean, "key": self.api_key})
         self.calls += 1
-        self.quota_used += COSTS.get(endpoint, 1)
+        self.quota_used += cost
         if resp.status_code == 403 and "quota" in resp.text.lower():
             raise QuotaExceeded("Quota YouTube Data API épuisé pour aujourd'hui.")
         if resp.status_code >= 400:
@@ -117,11 +139,17 @@ def uploads_playlist_id(channel_id: str) -> str:
     return "UU" + channel_id[2:]
 
 
-def list_recent_uploads(client: YouTubeClient, channel_id: str, since: date, limit: int) -> list[str]:
+def _since_dt(since: date) -> datetime:
+    return datetime(since.year, since.month, since.day, tzinfo=timezone.utc)
+
+
+def list_recent_uploads(client: YouTubeClient, channel_id: str, since: date, limit: int,
+                        max_pages: int = 4) -> list[str]:
+    """Identifiants des mises en ligne d'une chaîne officielle depuis ``since``."""
     ids: list[str] = []
     page: str | None = None
-    since_dt = datetime(since.year, since.month, since.day, tzinfo=timezone.utc)
-    for _ in range(4):  # au plus 200 vidéos parcourues
+    since_dt = _since_dt(since)
+    for _ in range(max(max_pages, 1)):
         data = client.get(
             "playlistItems",
             {"part": "contentDetails", "playlistId": uploads_playlist_id(channel_id),
@@ -142,6 +170,41 @@ def list_recent_uploads(client: YouTubeClient, channel_id: str, since: date, lim
         if stop or not page or len(ids) >= limit * 4:
             break
     return ids
+
+
+def list_channel_uploads(client: YouTubeClient, channel_id: str, since: date,
+                         max_pages: int) -> tuple[list[dict[str, Any]], bool]:
+    """Toutes les mises en ligne d'une chaîne (média) depuis ``since``, avec titre et
+    description (``snippet`` : même coût). Renvoie (éléments, fenêtre_complète)."""
+    out: list[dict[str, Any]] = []
+    page: str | None = None
+    since_dt = _since_dt(since)
+    complete = False
+    for _ in range(max(max_pages, 1)):
+        data = client.get(
+            "playlistItems",
+            {"part": "snippet,contentDetails", "playlistId": uploads_playlist_id(channel_id),
+             "maxResults": 50, "pageToken": page},
+        )
+        if not data:
+            complete = True
+            break
+        stop = False
+        for item in data.get("items", []):
+            cd = item.get("contentDetails", {})
+            sn = item.get("snippet", {})
+            published = cd.get("videoPublishedAt") or sn.get("publishedAt")
+            if published and dateparser.isoparse(published) < since_dt:
+                stop = True
+                continue
+            if cd.get("videoId"):
+                out.append({"id": cd["videoId"], "title": sn.get("title", ""),
+                            "description": sn.get("description", "") or ""})
+        page = data.get("nextPageToken")
+        if stop or not page:
+            complete = True
+            break
+    return out, complete
 
 
 def search_videos(
@@ -195,6 +258,10 @@ class DiscoveryResult:
     videos: list[Video] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
     quota_used: int = 0
+    #: True si le quota a manqué : découverte partielle, à ne pas publier.
+    degraded: bool = False
+    #: Ordre de traitement des candidats (rotation) : consigné dans le rapport.
+    order: list[str] = field(default_factory=list)
 
 
 def _to_video(item: dict[str, Any], origin: str, source_name: str) -> Video | None:
@@ -230,9 +297,10 @@ def _usable(item: dict[str, Any], cfg: Config, since: date) -> bool:
 
 
 def _mentions(item: dict[str, Any], cand: CandidateConfig) -> bool:
-    snippet = item.get("snippet", {})
+    """Vrai si la vidéo nomme le candidat (nom complet ou variante non ambiguë)."""
+    snippet = item.get("snippet", item)
     text = f"{snippet.get('title', '')}\n{snippet.get('description', '')}"
-    return contains_name(text, cand.search_names)
+    return contains_name(text, cand.attribution_names)
 
 
 def _recent_first(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -241,6 +309,7 @@ def _recent_first(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 def discover(
     cfg: Config, client: YouTubeClient, since: date, candidate_ids: list[str] | None = None,
+    seed: str | None = None,
 ) -> DiscoveryResult:
     s = cfg.settings
     res = DiscoveryResult()
@@ -251,14 +320,25 @@ def discover(
     if not cands:
         res.warnings.append("Aucun candidat à traiter pour la découverte.")
         return res
+    if client.budget is None:
+        client.budget = s.youtube_quota_budget
+    client.max_age.update({
+        "playlistItems": s.youtube_list_cache_hours * 3600, "search": s.youtube_list_cache_hours * 3600,
+        "videos": s.youtube_videos_cache_hours * 3600,
+    })
+    # Rotation : le point de départ change à chaque fenêtre ; un éventuel manque de
+    # quota ne retombe donc pas toujours sur la fin de l'alphabet.
+    ordered = rotate(cands, seed or since.isoformat())
+    res.order = [c.id for c in ordered]
 
     per_candidate: dict[str, list[str]] = {}
     all_items: dict[str, dict[str, Any]] = {}
     origin_of: dict[str, tuple[str, str]] = {}
+    media_ids: dict[str, str] = {}
+    pool: list[str] = []  # vidéos médias candidates (communes à tous)
 
     try:
         # --- Chaînes médias (identiques pour tous) -------------------------------
-        media_ids: dict[str, str] = {}
         for m in cfg.media.media:
             cid = resolve_channel_id(client, m.youtube, m.youtubeChannelId)
             if cid:
@@ -266,52 +346,64 @@ def discover(
             else:
                 res.warnings.append(f"Chaîne média non résolue : {m.name} ({m.youtube}).")
 
-        # --- Budget de quota réparti à parts égales ------------------------------
         mode = s.media_search_mode
-        budget = max(s.youtube_quota_budget - 200, 0)
-        pages = s.global_search_pages
-        if mode == "per_channel" and len(cands) * len(media_ids) * 100 > budget:
+        if mode == "per_channel" and len(cands) * len(media_ids) * 100 > max(s.youtube_quota_budget - 500, 0):
             res.warnings.append(
-                "Quota insuffisant pour la recherche par chaîne média : passage en recherche globale filtrée."
+                "Quota insuffisant pour la recherche par (média, candidat) : passage au parcours des "
+                "mises en ligne des médias (identique pour tous)."
             )
-            mode = "global"
-        if mode == "global":
-            affordable = budget // (100 * len(cands)) if cands else 0
-            if affordable < pages:
-                pages = int(affordable)
-                res.warnings.append(
-                    f"Quota YouTube limité : {pages} page(s) de recherche par candidat (identique pour tous)."
-                )
+            mode = "uploads"
 
-        for cand in cands:  # ordre alphabétique des identifiants
-            # Chaîne officielle
-            official_ids: list[str] = []
+        # --- Vivier commun de vidéos médias --------------------------------------
+        if media_ids and mode == "uploads":
+            seen: set[str] = set()
+            for mch in sorted(media_ids):
+                items, complete = list_channel_uploads(client, mch, since, s.media_uploads_max_pages)
+                if not complete:
+                    res.warnings.append(
+                        f"{media_ids[mch]} : plus de {s.media_uploads_max_pages * 50} vidéos depuis le "
+                        f"{since.isoformat()} ; seules les plus récentes ont été parcourues (même limite pour "
+                        "tous les candidats)."
+                    )
+                for it in items:
+                    if it["id"] in seen:
+                        continue
+                    seen.add(it["id"])
+                    if any(_mentions(it, c) for c in cands):
+                        pool.append(it["id"])
+        elif media_ids:  # per_channel : en largeur (média par média, tous les candidats)
+            seen = set()
+            for mch in sorted(media_ids):
+                for cand in ordered:
+                    for vid, _ in search_videos(
+                        client, f'"{cand.name}"', since, channel_id=mch,
+                        max_results=s.max_results_per_media_search, languages=s.languages,
+                    ):
+                        if vid not in seen:
+                            seen.add(vid)
+                            pool.append(vid)
+        details = video_details(client, pool)
+        all_items.update(details)
+        usable_media = [
+            details[v] for v in pool
+            if v in details and details[v].get("snippet", {}).get("channelId", "") in media_ids
+            and _usable(details[v], cfg, since)
+        ]
+
+        # --- Chaînes officielles --------------------------------------------------
+        official: dict[str, list[str]] = {}
+        for cand in ordered:
             ch = resolve_channel_id(client, cand.socials.youtube, cand.youtubeChannelId)
             if ch:
-                official_ids = list_recent_uploads(client, ch, since, s.max_videos_per_candidate)
-            # Médias
-            media_found: list[str] = []
-            if media_ids and pages > 0:
-                query = f'"{cand.name}"'
-                if mode == "global":
-                    for vid, vch in search_videos(client, query, since, pages=pages, languages=s.languages):
-                        if vch in media_ids:
-                            media_found.append(vid)
-                else:
-                    for mch in sorted(media_ids):
-                        for vid, _ in search_videos(
-                            client, query, since, channel_id=mch,
-                            max_results=s.max_results_per_media_search, languages=s.languages,
-                        ):
-                            media_found.append(vid)
+                official[cand.id] = list_recent_uploads(client, ch, since, s.max_videos_per_candidate,
+                                                        s.official_uploads_max_pages)
+        all_items.update(video_details(client, [v for ids in official.values() for v in ids]))
 
-            details = video_details(client, official_ids + media_found)
-            all_items.update(details)
-            off = _recent_first([details[v] for v in dict.fromkeys(official_ids)
-                                 if v in details and _usable(details[v], cfg, since)])
-            med = _recent_first([details[v] for v in dict.fromkeys(media_found)
-                                 if v in details and _usable(details[v], cfg, since)
-                                 and _mentions(details[v], cand)])
+        # --- Sélection plafonnée, identique pour tous -----------------------------
+        for cand in ordered:
+            off = _recent_first([all_items[v] for v in dict.fromkeys(official.get(cand.id, []))
+                                 if v in all_items and _usable(all_items[v], cfg, since)])
+            med = _recent_first([it for it in usable_media if _mentions(it, cand)])
             off = off[: s.max_official_per_candidate]
             med = med[: s.max_media_per_candidate]
             chosen: list[str] = []
@@ -329,15 +421,20 @@ def discover(
                      cand.id, len(chosen), len(off), len(med))
 
     except QuotaExceeded as exc:
+        res.degraded = True
+        hours = s.youtube_list_cache_hours
         res.warnings.append(
-            f"{exc} Découverte interrompue : les candidats suivants dans l'ordre alphabétique "
-            "n'ont pas été traités. Relancer demain (les réponses déjà obtenues sont en cache)."
+            f"{exc} Découverte INCOMPLÈTE : passage dégradé, la découverte n'est pas publiée (elle "
+            "désavantagerait les candidats non traités). Relancer après la remise à zéro du quota "
+            f"(minuit, heure du Pacifique) ; les réponses déjà obtenues restent en cache {hours:g} h."
         )
 
     # --- Fusion / déduplication ----------------------------------------------
+    # Une émission à plusieurs invités est rattachée à chaque candidat qui l'a
+    # retenue dans SA sélection plafonnée (vivier commun) : pas d'ajout hors plafond.
     videos: dict[str, Video] = {}
-    for cid, ids in per_candidate.items():
-        for vid in ids:
+    for cid in sorted(per_candidate):
+        for vid in per_candidate[cid]:
             item = all_items[vid]
             if vid not in videos:
                 origin, name = origin_of.get(vid, ("media", ""))
@@ -347,12 +444,7 @@ def discover(
                 videos[vid] = v
             if cid not in videos[vid].candidateIds:
                 videos[vid].candidateIds.append(cid)
-    # Débats / émissions multi-invités : autres candidats nommés dans un média.
     for v in videos.values():
-        if v.origin == "media":
-            for cand in cands:
-                if cand.id not in v.candidateIds and _mentions(all_items[v.id], cand):
-                    v.candidateIds.append(cand.id)
         v.candidateIds.sort()
 
     res.videos = sorted(videos.values(), key=lambda v: v.id)

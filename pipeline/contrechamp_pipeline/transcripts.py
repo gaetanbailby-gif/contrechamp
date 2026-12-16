@@ -78,23 +78,42 @@ def parse_json3(data: dict[str, Any]) -> list[dict[str, Any]]:
     return out
 
 
+#: Absence définitive (sous-titres désactivés, vidéo indisponible…) : mise en cache durable.
+FINAL_NONE = "none-final"
+#: Pas de sous-titres pour l'instant (ex. sous-titres automatiques pas encore générés
+#: pour une vidéo toute récente) : mise en cache courte, nouvel essai ensuite.
+RETRY_NONE = "none"
+#: Erreur passagère (réseau, HTTP 429/5xx, réponse illisible) : jamais mise en cache.
+TRANSIENT = "error"
+
+
 class TranscriptFetcher:
     def __init__(self, cache: DiskCache, languages: list[str], dry_run: bool = False,
-                 proxy: str | None = None):
+                 proxy: str | None = None, retry_hours: float = 24.0):
         self.cache = cache
         self.languages = languages
         self.dry_run = dry_run
         self.proxy = proxy if proxy is not None else (os.environ.get(PROXY_ENV) or None)
+        self.retry_hours = retry_hours
         self.blocked = 0
+        self.errors = 0
 
     def get(self, video_id: str) -> tuple[list[Cue] | None, str]:
-        """Renvoie (cues | None, statut). Statut : cache, api, yt-dlp, none, blocked, dry-run."""
+        """Renvoie (cues | None, statut). Statut : cache, api, yt-dlp, none, none-final,
+        error, blocked, dry-run (``cache:<statut>`` pour une absence mise en cache)."""
         key = f"{video_id}|{','.join(self.languages)}"
-        cached = self.cache.get(key)
-        if cached is not None:
+        entry = self.cache.entry(key)
+        if entry is not None:
+            cached = entry["value"] or {}
             if cached.get("cues"):
                 return [Cue.model_validate(c) for c in cached["cues"]], "cache"
-            return None, f"cache:{cached.get('status', 'none')}"
+            status = cached.get("status", RETRY_NONE)
+            age = self.cache.age(key)
+            fresh = age is not None and age <= self.retry_hours * 3600
+            # Absence définitive : gardée. « Pas encore de sous-titres » : gardée
+            # ``retry_hours`` puis retentée. En --dry-run, on relit tel quel.
+            if status == FINAL_NONE or fresh or self.dry_run:
+                return None, f"cache:{status}"
         if self.dry_run:
             return None, "dry-run"
         cues, status = self._fetch_api(video_id)
@@ -104,10 +123,18 @@ class TranscriptFetcher:
                 cues, status = alt, alt_status
             elif status == "blocked" or alt_status == "blocked":
                 status = "blocked"
+            elif status == FINAL_NONE:
+                pass
+            elif TRANSIENT in (status, alt_status):
+                status = TRANSIENT
         if status.startswith("blocked"):
             self.blocked += 1
             # Pas de mise en cache d'un blocage : on retentera (ex. en local).
             return None, "blocked"
+        if status == TRANSIENT:
+            self.errors += 1
+            # Pas de mise en cache d'une erreur passagère : on retentera au prochain passage.
+            return None, TRANSIENT
         self.cache.set(key, {"status": status, "cues": [c.model_dump() for c in cues] if cues else []})
         return cues, status
 
@@ -127,15 +154,21 @@ class TranscriptFetcher:
         except (yte.RequestBlocked, yte.PoTokenRequired) as exc:
             log.warning("Transcription bloquée par YouTube pour %s (%s).", video_id, type(exc).__name__)
             return None, "blocked"
-        except (yte.TranscriptsDisabled, yte.NoTranscriptFound, yte.VideoUnavailable,
-                yte.VideoUnplayable, yte.AgeRestricted, yte.InvalidVideoId):
-            return None, "none"
+        except (yte.TranscriptsDisabled, yte.VideoUnavailable, yte.VideoUnplayable,
+                yte.AgeRestricted, yte.InvalidVideoId):
+            return None, FINAL_NONE
+        except yte.NoTranscriptFound:
+            # Peut-être pas encore générés (vidéo récente) : nouvel essai plus tard.
+            return None, RETRY_NONE
+        except (yte.YouTubeRequestFailed, yte.YouTubeDataUnparsable) as exc:
+            log.warning("Erreur passagère de transcription pour %s : %s", video_id, type(exc).__name__)
+            return None, TRANSIENT
         except yte.CouldNotRetrieveTranscript as exc:
             log.warning("Transcription indisponible pour %s : %s", video_id, type(exc).__name__)
-            return None, "none"
+            return None, RETRY_NONE
         except Exception as exc:  # réseau, parsing…
             log.warning("Erreur transcription %s : %s", video_id, exc)
-            return None, "error"
+            return None, TRANSIENT
 
     # -- yt-dlp ------------------------------------------------------------------
     def _fetch_ytdlp(self, video_id: str) -> tuple[list[Cue] | None, str]:
@@ -159,7 +192,8 @@ class TranscriptFetcher:
                 if "sign in" in msg or "bot" in msg or "429" in msg:
                     return None, "blocked"
                 log.debug("yt-dlp %s : %s", video_id, exc)
-                return None, "none"
+                # Échec générique (réseau, extracteur…) : passager, jamais mis en cache.
+                return None, TRANSIENT
             for lang in self.languages:
                 files = sorted(Path(tmp).glob(f"{video_id}.{lang}*.json3"))
                 if files:

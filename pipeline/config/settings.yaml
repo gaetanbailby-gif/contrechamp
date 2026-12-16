@@ -7,15 +7,19 @@ lookback_days: 30                 # fenêtre de recherche (ou --since YYYY-MM-DD
 max_videos_per_candidate: 8       # plafond total par candidat
 max_official_per_candidate: 6     # vidéos de la chaîne officielle (plus récentes d'abord)
 max_media_per_candidate: 6        # vidéos de médias (plus récentes d'abord)
-media_search_mode: global         # global (≈100 unités/page/candidat) | per_channel (très coûteux)
-global_search_pages: 2
+media_search_mode: uploads        # uploads (mises en ligne des médias, ≈1 unité/page) | per_channel (très coûteux)
+media_uploads_max_pages: 60       # pages de 50 vidéos par média (même limite pour tous)
+official_uploads_max_pages: 4
 max_results_per_media_search: 3   # mode per_channel uniquement
 discover_statuses: [official, declared, potential]
 youtube_quota_budget: 9000        # quota gratuit : 10 000 unités / jour
+youtube_list_cache_hours: 12      # validité du cache : mises en ligne, recherches
+youtube_videos_cache_hours: 24    # validité du cache : statut des vidéos
 min_video_seconds: 20
 
 # --- Transcriptions ---
 languages: [fr]
+transcript_retry_hours: 24        # « pas encore de sous-titres » : nouvel essai après ce délai
 
 # --- Segmentation ---
 max_segments_per_video: 6
@@ -23,6 +27,7 @@ min_segment_seconds: 20
 max_segment_seconds: 150
 chunk_seconds: 1200
 chunk_overlap_seconds: 120
+max_chunks_per_video: 6           # ≈ 1 h 50 analysées par vidéo et par candidat
 
 # --- Rapprochement / contrechamps ---
 max_clips_per_position: 3
@@ -34,6 +39,9 @@ model: claude-opus-5-5
 effort: medium                    # low | medium | high | xhigh | max
 server_side_fallbacks: true
 concurrency: 4
+max_llm_calls: 2000               # plafonds par passage (appels hors cache) ; au-delà : arrêt, rien publié
+max_cost_usd: 150
+max_llm_errors: 25                # au-delà : passage dégradé, rien publié
 
 # --- Construction ---
 keep_previous: true               # cumuler avec le public/content.json précédent

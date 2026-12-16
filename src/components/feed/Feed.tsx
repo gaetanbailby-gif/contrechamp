@@ -18,6 +18,7 @@ import { colors, space } from '@/theme/tokens';
 
 import { feedColumnWidth } from './layout';
 import { Onboarding } from './Onboarding';
+import { pageCount, pageIndexOf, pageKeyAt, SUMMARY_KEY } from './pages';
 import { TopicRow } from './TopicRow';
 
 const SETTLE_MS = 140;
@@ -44,18 +45,18 @@ export interface FeedProps {
   jump?: FeedJump | null;
   showOnboarding: boolean;
   onOnboardingDone(): void;
-  /** Appelé quand la question / le candidat affichés changent. */
+  /**
+   * Appelé quand la question / la page affichées changent. `candidateId` est
+   * l'id du candidat du slide, ou, sur la carte récapitulative, l'id du
+   * candidat sans extrait visé par un lien direct, sinon SUMMARY_KEY. Ces
+   * valeurs sont acceptées en retour par initialCandidateId.
+   */
   onPositionChange?(topicId: string, candidateId: string): void;
 }
 
 function topicIndexOf(feed: FeedTopic[], topicId: string | undefined): number {
   if (!topicId) return -1;
   return feed.findIndex((t) => t.topic.id === topicId);
-}
-
-function slideIndexOf(topic: FeedTopic | undefined, candidateId: string | undefined): number {
-  if (!topic || !candidateId) return -1;
-  return topic.slides.findIndex((s) => s.candidate.id === candidateId);
 }
 
 function clampIndex(i: number, length: number): number {
@@ -99,15 +100,17 @@ export function Feed({
     const topicId = initialTopicId ?? jump?.topicId;
     const candidateId = initialCandidateId ?? jump?.candidateId;
     const topicIndex = Math.max(0, topicIndexOf(feed, topicId));
-    const slides: Record<string, number> = {};
+    // Position horizontale mémorisée par CLÉ (id du candidat / SUMMARY_KEY), pas
+    // par index : si le fil est reconstruit et l'ordre des candidats change, on
+    // reste sur le même candidat.
+    const slides: Record<string, string> = {};
     const target = feed[topicIndex];
-    const slide = slideIndexOf(target, candidateId);
-    if (target && slide > 0) slides[target.topic.id] = slide;
+    if (target && candidateId && pageIndexOf(target, candidateId) >= 0) slides[target.topic.id] = candidateId;
     return { topicIndex, slides, nonce: jump?.nonce ?? 0 };
   });
 
   const [activeTopic, setActiveTopic] = useState(init.topicIndex);
-  const [slideMemory, setSlideMemory] = useState<Record<string, number>>(init.slides);
+  const [slideMemory, setSlideMemory] = useState<Record<string, string>>(init.slides);
   const [vScrolling, setVScrolling] = useState(false);
   const [hScrolling, setHScrolling] = useState(false);
   const [pauseState, setPauseState] = useState<{ key: string; paused: boolean } | null>(null);
@@ -120,22 +123,33 @@ export function Feed({
     if (ti >= 0) {
       setActiveTopic(ti);
       const target = feed[ti];
-      const si = slideIndexOf(target, jump.candidateId);
-      if (target && si >= 0) setSlideMemory((m) => ({ ...m, [target.topic.id]: si }));
+      const key = jump.candidateId;
+      if (target && key && pageIndexOf(target, key) >= 0) setSlideMemory((m) => ({ ...m, [target.topic.id]: key }));
     }
   }
 
   const topicIndex = clampIndex(activeTopic, feed.length);
   const current = feed[topicIndex];
-  const slideOf = (t: FeedTopic) => clampIndex(slideMemory[t.topic.id] ?? 0, t.slides.length);
+  const slideOf = (t: FeedTopic) => Math.max(0, pageIndexOf(t, slideMemory[t.topic.id]));
+  /** Candidat sans extrait visé par un lien direct (mis en évidence sur la carte récapitulative). */
+  const highlightOf = (t: FeedTopic) => {
+    const key = slideMemory[t.topic.id];
+    return key && t.missing.some((c) => c.id === key) ? key : undefined;
+  };
   const currentSlide = current ? slideOf(current) : 0;
+  const currentPages = current ? pageCount(current) : 0;
   const currentTopicId = current?.topic.id ?? '';
-  const currentCandidateId = current?.slides[currentSlide]?.candidate.id ?? '';
+  const currentCandidateId = current
+    ? currentSlide < current.slides.length
+      ? current.slides[currentSlide].candidate.id
+      : (highlightOf(current) ?? SUMMARY_KEY)
+    : '';
   const activeKey = `${currentTopicId}|${currentSlide}`;
 
   // Pause choisie par l'utilisateur, propre au slide actif (remise à zéro à chaque slide).
   const userPaused = pauseState?.key === activeKey ? pauseState.paused : !autoplay;
-  const paused = userPaused || vScrolling || hScrolling || !isFocused || !appActive || showOnboarding;
+  const suspended = !isFocused || !appActive;
+  const paused = userPaused || vScrolling || hScrolling || suspended || showOnboarding;
   const togglePause = () => setPauseState({ key: activeKey, paused: !userPaused });
 
   const goTopic = (index: number) => {
@@ -144,11 +158,17 @@ export function Feed({
   };
   const goSlide = (topicId: string, index: number) => {
     const t = feed.find((f) => f.topic.id === topicId);
-    if (!t || index < 0 || index >= t.slides.length) return;
-    setSlideMemory((m) => (m[topicId] === index ? m : { ...m, [topicId]: index }));
+    const key = t ? pageKeyAt(t, index) : undefined;
+    if (!t || !key) return;
+    // Déjà sur cette page (ex. carte récapitulative avec un candidat mis en évidence) : inchangé.
+    setSlideMemory((m) => (pageIndexOf(t, m[topicId]) === index ? m : { ...m, [topicId]: key }));
   };
-  const onSlideSettle = (topicId: string, index: number) =>
-    setSlideMemory((m) => ((m[topicId] ?? 0) === index ? m : { ...m, [topicId]: index }));
+  const onSlideSettle = (topicId: string, index: number) => {
+    const t = feed.find((f) => f.topic.id === topicId);
+    const key = t ? pageKeyAt(t, index) : undefined;
+    if (!t || !key) return;
+    setSlideMemory((m) => (Math.max(0, pageIndexOf(t, m[topicId])) === index ? m : { ...m, [topicId]: key }));
+  };
 
   useEffect(() => {
     if (currentTopicId && currentCandidateId) onPositionChange?.(currentTopicId, currentCandidateId);
@@ -263,8 +283,10 @@ export function Feed({
       height={height}
       topInset={topInset}
       slideIndex={slideOf(item)}
+      highlightCandidateId={highlightOf(item)}
       isActiveTopic={index === topicIndex}
       paused={paused}
+      suspended={suspended}
       hasNextTopic={index < feed.length - 1}
       autoAdvance={autoAdvance}
       onTogglePause={togglePause}
@@ -277,6 +299,44 @@ export function Feed({
 
   const ready = size.width > 0 && height > 0 && feed.length > 0;
 
+  // --- Molette / pavé tactile (web) ----------------------------------------
+  // L'accrochage CSS seul ramène un cran de molette (≈ 120 px) à la même page :
+  // un geste de molette vertical = une question, sans compter l'inertie.
+  const goTopicRef = useRef((_delta: number) => {});
+  useEffect(() => {
+    goTopicRef.current = (delta: number) => goTopic(topicIndex + delta);
+  });
+  const wheel = useRef({ lastEvent: 0, lastMove: 0 });
+  useEffect(() => {
+    if (!IS_WEB || !ready || !isFocused || showOnboarding) return;
+    const list = listRef.current as unknown as { getScrollableNode?(): unknown } | null;
+    const node = list?.getScrollableNode?.() as HTMLElement | undefined;
+    if (!node || typeof node.addEventListener !== 'function') return;
+    const onWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX) || e.ctrlKey) return;
+      // Zone défilante imbriquée (liste de la carte récapitulative…) : on la laisse défiler.
+      for (let el = e.target as HTMLElement | null; el && el !== node; el = el.parentElement) {
+        const oy = getComputedStyle(el).overflowY;
+        if ((oy === 'auto' || oy === 'scroll') && el.scrollHeight > el.clientHeight + 1) {
+          const canScroll = e.deltaY > 0 ? el.scrollTop + el.clientHeight < el.scrollHeight - 1 : el.scrollTop > 0;
+          if (canScroll) return;
+        }
+      }
+      e.preventDefault();
+      const now = Date.now();
+      const st = wheel.current;
+      const gap = now - st.lastEvent;
+      st.lastEvent = now;
+      // Même geste (événements rapprochés, inertie) : une seule question par geste.
+      if (gap < 250 && now - st.lastMove < 1200) return;
+      if (now - st.lastMove < 350) return;
+      st.lastMove = now;
+      goTopicRef.current(e.deltaY > 0 ? 1 : -1);
+    };
+    node.addEventListener('wheel', onWheel, { passive: false });
+    return () => node.removeEventListener('wheel', onWheel);
+  }, [ready, isFocused, showOnboarding]);
+
   return (
     <View style={styles.root} onLayout={onLayout}>
       {ready ? (
@@ -286,7 +346,7 @@ export function Feed({
             data={feed}
             keyExtractor={(t) => t.topic.id}
             renderItem={renderItem}
-            extraData={{ topicIndex, slideMemory, paused, columnWidth, height, topInset, autoAdvance }}
+            extraData={{ topicIndex, slideMemory, paused, suspended, columnWidth, height, topInset, autoAdvance }}
             pagingEnabled
             showsVerticalScrollIndicator={false}
             getItemLayout={(_, index) => ({ length: height, offset: height * index, index })}
@@ -327,7 +387,7 @@ export function Feed({
               icon="chevron-forward"
               variant="surface"
               accessibilityLabel="Candidat suivant"
-              disabled={currentSlide >= current.slides.length - 1}
+              disabled={currentSlide >= currentPages - 1}
               onPress={() => goSlide(current.topic.id, currentSlide + 1)}
             />
           </View>

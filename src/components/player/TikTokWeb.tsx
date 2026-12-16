@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { embedUrl, resolveAspect } from '@/lib/platforms';
@@ -25,7 +25,9 @@ export function TikTokWeb({
 }: InnerPlayerProps) {
   const aspect = resolveAspect(clip) ?? '9:16';
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
-  const [src] = useState(() => embedUrl(clip, { autoplay: true, muted }));
+  // Pas de lecture automatique si le slide démarre en pause (voir TikTokNative).
+  const [autoplay, setAutoplay] = useState(!paused);
+  const src = useMemo(() => embedUrl(clip, { autoplay, muted }), [clip, autoplay]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const send = useCallback((type: TikTokCommand, value?: unknown) => {
     try {
@@ -37,6 +39,7 @@ export function TikTokWeb({
 
   const player = useTikTokPlayer({ clip, paused, muted, onTogglePause, onEnded, onError, send });
   const { handleEvent } = player;
+  if (!paused && !autoplay && !player.ready) setAutoplay(true);
 
   useEffect(() => {
     const onMessage = (e: MessageEvent) => {

@@ -12,10 +12,15 @@
  *  - ordre des questions : 'recent' | 'theme' | 'shuffle' ;
  *  - candidat « en tête » : équilibrage glouton (celui qui a ouvert le moins
  *    de questions jusque-là), départage par le plus petit
- *    hashString(seed|topic.id|candidate.id) ;
- *  - contrechamps : candidats avec extrait mélangés (seed|topic.id), puis,
- *    si showEmptyPositions, candidats sans extrait (hors 'withdrawn') mélangés
- *    avec la même graine.
+ *    hashString(seed|topic.id|candidate.id). Il est choisi parmi les candidats
+ *    NON retirés ayant un extrait ; un candidat retiré n'ouvre une question que
+ *    si aucun candidat actif n'y a d'extrait ;
+ *  - slides = uniquement les candidats ayant un extrait : la tête, puis les
+ *    autres candidats actifs mélangés (seed|topic.id), puis les candidats
+ *    retirés mélangés avec la même graine ;
+ *  - missing = candidats non retirés sans extrait, par ordre alphabétique du
+ *    nom (fr) — vide si showEmptyPositions vaut false. Le fil les présente
+ *    groupés sur une seule carte neutre (pas un slide chacun).
  *
  * Fonction pure et déterministe : ne mute jamais son entrée.
  */
@@ -26,15 +31,20 @@ export type TopicOrder = 'recent' | 'theme' | 'shuffle';
 
 export interface FeedSlide {
   candidate: Candidate;
-  /** null = aucun extrait trouvé pour ce candidat sur cette question. */
-  position: Position | null;
+  /** Toujours une position avec au moins un extrait. */
+  position: Position;
 }
 
 export interface FeedTopic {
   topic: Topic;
   theme: Theme | undefined;
-  /** slides[0] = candidat en tête. */
+  /** Candidats ayant un extrait sur cette question ; slides[0] = candidat en tête. */
   slides: FeedSlide[];
+  /**
+   * Candidats non retirés SANS extrait sur cette question, par ordre
+   * alphabétique du nom (fr). Vide si showEmptyPositions vaut false.
+   */
+  missing: Candidate[];
   leadCandidateId: string;
 }
 
@@ -63,6 +73,11 @@ function compareStrings(a: string, b: string): number {
 function compareRecent(a: Topic, b: Topic): number {
   const byDate = compareStrings(b.updatedAt ?? '', a.updatedAt ?? '');
   return byDate !== 0 ? byDate : compareStrings(a.id, b.id);
+}
+
+/** Nom (localeCompare 'fr'), puis id : ordre alphabétique déterministe. */
+export function compareByName(a: Candidate, b: Candidate): number {
+  return a.name.localeCompare(b.name, 'fr') || compareStrings(a.id, b.id);
 }
 
 /** Candidats connus, dédoublonnés par id (premier gardé), dans l'ordre du fichier. */
@@ -144,11 +159,15 @@ export function buildFeed(content: Content, options: BuildFeedOptions): FeedTopi
 
   for (const { topic, theme, positions } of ordered) {
     const withClip = candidates.filter((c) => positions.has(c.id));
+    const active = withClip.filter((c) => c.status !== 'withdrawn');
+    const withdrawn = withClip.filter((c) => c.status === 'withdrawn');
+    // Un candidat retiré n'ouvre une question que si aucun candidat actif n'y a d'extrait.
+    const leadPool = active.length > 0 ? active : withdrawn;
 
-    let lead = withClip[0];
+    let lead = leadPool[0];
     let leadCount = Infinity;
     let leadHash = Infinity;
-    for (const c of withClip) {
+    for (const c of leadPool) {
       const count = leadCounts.get(c.id) ?? 0;
       const h = hashString(`${seed}|${topic.id}|${c.id}`);
       if (count < leadCount || (count === leadCount && (h < leadHash || (h === leadHash && c.id < lead.id)))) {
@@ -160,25 +179,26 @@ export function buildFeed(content: Content, options: BuildFeedOptions): FeedTopi
     leadCounts.set(lead.id, (leadCounts.get(lead.id) ?? 0) + 1);
 
     const shuffleSeed = `${seed}|${topic.id}`;
-    const others = seededShuffle(
-      withClip.filter((c) => c.id !== lead.id),
-      shuffleSeed,
-    );
-
-    const slides: FeedSlide[] = [
-      { candidate: lead, position: positions.get(lead.id) ?? null },
-      ...others.map((c) => ({ candidate: c, position: positions.get(c.id) ?? null })),
+    const others = [
+      ...seededShuffle(
+        active.filter((c) => c.id !== lead.id),
+        shuffleSeed,
+      ),
+      ...seededShuffle(
+        withdrawn.filter((c) => c.id !== lead.id),
+        shuffleSeed,
+      ),
     ];
 
-    if (showEmpty) {
-      const empty = seededShuffle(
-        candidates.filter((c) => !positions.has(c.id) && c.status !== 'withdrawn'),
-        shuffleSeed,
-      );
-      for (const c of empty) slides.push({ candidate: c, position: null });
-    }
+    const slides: FeedSlide[] = [lead, ...others].map((c) => ({ candidate: c, position: positions.get(c.id)! }));
 
-    feed.push({ topic, theme, slides, leadCandidateId: lead.id });
+    const missing = showEmpty
+      ? candidates
+          .filter((c) => !positions.has(c.id) && c.status !== 'withdrawn')
+          .sort(compareByName)
+      : [];
+
+    feed.push({ topic, theme, slides, missing, leadCandidateId: lead.id });
   }
 
   return feed;

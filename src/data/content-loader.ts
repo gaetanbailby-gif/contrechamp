@@ -2,11 +2,14 @@
  * Chargement du contenu : URL distante → cache local → démo embarquée.
  *
  * - settings.dataMode === 'demo' → démo embarquée (assets/data/demo.json).
- * - URL = settings.contentUrl ?? EXPO_PUBLIC_CONTENT_URL ?? (web : <baseUrl>/content.json ; natif : aucune).
- *   Aucune URL → démo.
+ * - URL = settings.contentUrl ?? EXPO_PUBLIC_CONTENT_URL ?? (web : <baseUrl>/content.json
+ *   SEULEMENT si le build a été fait avec EXPO_PUBLIC_HAS_CONTENT=1, c.-à-d. avec un
+ *   public/content.json ; natif : aucune). Aucune URL → démo (et aucune requête 404
+ *   inutile dans la console du navigateur).
  * - fetch (timeout 10 s) → validateContent → écrit le cache (clé "contentCache").
  * - Échec (réseau, HTTP, JSON ou contenu invalide) → cache (source 'cache', error)
- *   sinon démo (source 'demo', error). Un contenu invalide n'écrase jamais le cache.
+ *   s'il provient de la MÊME URL, sinon démo (source 'demo', error). Un contenu
+ *   invalide n'écrase jamais le cache.
  * - Web sans URL explicite et /content.json absent (404, ou page HTML renvoyée par
  *   le serveur de dev) : cas normal « pas encore de données réelles » → démo sans erreur.
  */
@@ -58,6 +61,18 @@ export function joinUrl(base: string, path: string): string {
   return `${b}/${p}`;
 }
 
+/** Configuration de build (variables d'environnement inlinées). */
+export interface ContentEnv {
+  publicContentUrl?: string;
+  baseUrl?: string;
+  /** true si le build web embarque un content.json (EXPO_PUBLIC_HAS_CONTENT=1). */
+  hasBundledContent?: boolean;
+}
+
+function isTruthyFlag(v: string | undefined): boolean {
+  return !!v && v !== '0' && v.toLowerCase() !== 'false';
+}
+
 export interface ResolveUrlInput {
   contentUrl: string | null;
   dataMode: 'auto' | 'demo';
@@ -70,9 +85,11 @@ export interface ResolveUrlInput {
 export function resolveContentUrl(
   input: ResolveUrlInput,
   os: string = Platform.OS,
-  env: { publicContentUrl?: string; baseUrl?: string } = {
+  env: ContentEnv = {
     publicContentUrl: process.env.EXPO_PUBLIC_CONTENT_URL,
     baseUrl: process.env.EXPO_BASE_URL,
+    // Accès littéral obligatoire : la variable est inlinée au build.
+    hasBundledContent: isTruthyFlag(process.env.EXPO_PUBLIC_HAS_CONTENT),
   },
 ): { url: string | null; explicit: boolean } {
   if (input.dataMode === 'demo') return { url: null, explicit: false };
@@ -80,7 +97,7 @@ export function resolveContentUrl(
   if (fromSettings) return { url: fromSettings, explicit: true };
   const fromEnv = env.publicContentUrl?.trim();
   if (fromEnv) return { url: fromEnv, explicit: true };
-  if (os === 'web') return { url: joinUrl(env.baseUrl ?? '', 'content.json'), explicit: false };
+  if (os === 'web' && env.hasBundledContent) return { url: joinUrl(env.baseUrl ?? '', 'content.json'), explicit: false };
   return { url: null, explicit: false };
 }
 
@@ -139,10 +156,15 @@ interface CacheRecord {
   content: unknown;
 }
 
-/** Contenu en cache (revalidé), ou null. */
-export async function readCachedContent(): Promise<Content | null> {
+/**
+ * Contenu en cache (revalidé), ou null. Avec `url`, ne renvoie le cache que
+ * s'il a été téléchargé depuis cette même URL (sinon ce serait présenter le
+ * contenu d'une ancienne source comme une copie de la nouvelle).
+ */
+export async function readCachedContent(url?: string): Promise<Content | null> {
   const rec = await getJSON<CacheRecord | null>('contentCache', null);
   if (!rec || typeof rec !== 'object') return null;
+  if (url !== undefined && rec.url !== url) return null;
   const { content } = validateContent(rec.content);
   return content;
 }
@@ -154,7 +176,7 @@ export async function writeCachedContent(content: Content, url: string): Promise
 
 export interface LoadOptions extends ResolveUrlInput {
   os?: string;
-  env?: { publicContentUrl?: string; baseUrl?: string };
+  env?: ContentEnv;
   fetchImpl?: FetchLike;
   timeoutMs?: number;
 }
@@ -184,7 +206,7 @@ export async function loadContent(options: LoadOptions): Promise<LoadResult> {
     return { content: getDemoContent(), source: 'demo', url };
   }
 
-  const cached = await readCachedContent();
+  const cached = await readCachedContent(url);
   if (cached) return { content: cached, source: 'cache', error: outcome.error, url };
   return { content: getDemoContent(), source: 'demo', error: outcome.error, url };
 }

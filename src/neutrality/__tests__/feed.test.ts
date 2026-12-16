@@ -1,4 +1,3 @@
-/// <reference types="jest" />
 import type { Content } from '../../types/content';
 import { buildFeed, type FeedTopic } from '../feed';
 import { hashString, seededShuffle } from '../random';
@@ -71,22 +70,39 @@ describe('buildFeed — topic order', () => {
 });
 
 describe('buildFeed — slides', () => {
-  it('shows empty positions by default, hides them when disabled', () => {
+  it('lists candidates without clip in `missing` (alphabetical), never as slides; empty when disabled', () => {
     const content = makeContent({
-      candidates: [makeCandidate('a'), makeCandidate('b'), makeCandidate('c')],
+      candidates: [
+        makeCandidate('a', 'declared', 'Zoé Z'),
+        makeCandidate('b', 'declared', 'Élise E'),
+        makeCandidate('c', 'declared', 'Anne A'),
+        makeCandidate('d', 'declared', 'Bruno B'),
+      ],
       topics: [makeTopic('t1', 'theme-a', ['a'])],
     });
     const withEmpty = buildFeed(content, { order: 'recent', seed: 's' });
-    expect(withEmpty[0].slides).toHaveLength(3);
+    expect(withEmpty[0].slides).toHaveLength(1);
     expect(withEmpty[0].slides[0].candidate.id).toBe('a');
-    expect(withEmpty[0].slides[0].position).not.toBeNull();
-    expect(withEmpty[0].slides.slice(1).every((s) => s.position === null)).toBe(true);
+    expect(withEmpty[0].slides.every((s) => s.position.clips.length > 0)).toBe(true);
+    // Ordre alphabétique français : Anne < Bruno < Élise.
+    expect(withEmpty[0].missing.map((c) => c.name)).toEqual(['Anne A', 'Bruno B', 'Élise E']);
 
     const without = buildFeed(content, { order: 'recent', seed: 's', showEmptyPositions: false });
     expect(without[0].slides).toHaveLength(1);
+    expect(without[0].missing).toEqual([]);
   });
 
-  it('excludes withdrawn candidates from empty slides but keeps their positions', () => {
+  it('`missing` does not depend on the seed', () => {
+    const content = makeContent({
+      candidates: ['a', 'b', 'c', 'd', 'e'].map((id) => makeCandidate(id)),
+      topics: [makeTopic('t1', 'theme-a', ['a'])],
+    });
+    const ids = (seed: string) => buildFeed(content, { order: 'recent', seed })[0].missing.map((c) => c.id);
+    expect(ids('x')).toEqual(['b', 'c', 'd', 'e']);
+    expect(ids('y')).toEqual(ids('x'));
+  });
+
+  it('excludes withdrawn candidates from `missing` but keeps their positions (after active ones)', () => {
     const content = makeContent({
       candidates: [makeCandidate('a'), makeCandidate('w', 'withdrawn'), makeCandidate('x', 'withdrawn')],
       topics: [makeTopic('t1', 'theme-a', ['a']), makeTopic('t2', 'theme-a', ['w'], '2026-01-01')],
@@ -94,9 +110,35 @@ describe('buildFeed — slides', () => {
     const feed = buildFeed(content, { order: 'recent', seed: 's' });
     const t1 = feed.find((f) => f.topic.id === 't1')!;
     expect(t1.slides.map((s) => s.candidate.id)).toEqual(['a']);
+    expect(t1.missing).toEqual([]);
+    // Seul candidat ayant un extrait : un candidat retiré peut ouvrir la question.
     const t2 = feed.find((f) => f.topic.id === 't2')!;
     expect(t2.leadCandidateId).toBe('w');
-    expect(t2.slides.map((s) => s.candidate.id)).toEqual(['w', 'a']);
+    expect(t2.slides.map((s) => s.candidate.id)).toEqual(['w']);
+    expect(t2.missing.map((c) => c.id)).toEqual(['a']);
+  });
+
+  it('never gives the lead to a withdrawn candidate when an active one has a clip', () => {
+    const ids = ['a', 'b', 'c', 'w1', 'w2'];
+    const content = makeContent({
+      candidates: [makeCandidate('a'), makeCandidate('b'), makeCandidate('c'), makeCandidate('w1', 'withdrawn'), makeCandidate('w2', 'withdrawn')],
+      topics: Array.from({ length: 12 }, (_, i) =>
+        // Les retirés ne couvrent que quelques questions : sans la règle, ils ouvriraient chacune d'elles.
+        makeTopic(`t${String(i).padStart(2, '0')}`, 'theme-a', i % 4 === 0 ? ids : ['a', 'b', 'c']),
+      ),
+    });
+    for (const seed of ['a', 'b', 'c', 'd']) {
+      const feed = buildFeed(content, { order: 'recent', seed });
+      for (const ft of feed) {
+        expect(['a', 'b', 'c']).toContain(ft.leadCandidateId);
+        const slideIds = ft.slides.map((s) => s.candidate.id);
+        const firstWithdrawn = slideIds.findIndex((id) => id.startsWith('w'));
+        if (firstWithdrawn >= 0) {
+          // Les candidats retirés viennent après tous les candidats actifs.
+          expect(slideIds.slice(firstWithdrawn).every((id) => id.startsWith('w'))).toBe(true);
+        }
+      }
+    }
   });
 
   it('ignores positions of unknown candidates and topics without illustrated positions', () => {
@@ -111,7 +153,8 @@ describe('buildFeed — slides', () => {
     const feed = buildFeed(content, { order: 'recent', seed: 's' });
     expect(feed.map((f) => f.topic.id)).toEqual(['t1']);
     expect(feed[0].leadCandidateId).toBe('b');
-    expect(feed[0].slides.map((s) => s.candidate.id)).toEqual(['b', 'a']);
+    expect(feed[0].slides.map((s) => s.candidate.id)).toEqual(['b']);
+    expect(feed[0].missing.map((c) => c.id)).toEqual(['a']);
     expect(feed[0].slides.some((s) => s.candidate.id === 'ghost')).toBe(false);
   });
 
@@ -123,10 +166,10 @@ describe('buildFeed — slides', () => {
     const feed = buildFeed(content, { order: 'recent', seed: 's' });
     expect(feed[0].slides).toHaveLength(2);
     const slideA = feed[0].slides.find((s) => s.candidate.id === 'a')!;
-    expect(slideA.position?.clips).toHaveLength(3);
+    expect(slideA.position.clips).toHaveLength(3);
   });
 
-  it('orders slides: lead, then others with clip (shuffled), then empty ones (shuffled)', () => {
+  it('orders slides: lead, then others with clip (shuffled); candidates without clip go to `missing`', () => {
     const ids = ['a', 'b', 'c', 'd', 'e', 'f'];
     const content = makeContent({
       candidates: ids.map((id) => makeCandidate(id)),
@@ -142,15 +185,9 @@ describe('buildFeed — slides', () => {
     expect(ft.slides[0].candidate.id).toBe(expectedLead);
 
     const others = content.candidates.filter((c) => ['a', 'b', 'c'].includes(c.id) && c.id !== expectedLead);
-    const empties = content.candidates.filter((c) => ['d', 'e', 'f'].includes(c.id));
-    expect(ft.slides.slice(1, 3).map((s) => s.candidate.id)).toEqual(
-      seededShuffle(others, `${seed}|t1`).map((c) => c.id),
-    );
-    expect(ft.slides.slice(3).map((s) => s.candidate.id)).toEqual(
-      seededShuffle(empties, `${seed}|t1`).map((c) => c.id),
-    );
-    expect(ft.slides.slice(1, 3).every((s) => s.position !== null)).toBe(true);
-    expect(ft.slides.slice(3).every((s) => s.position === null)).toBe(true);
+    expect(ft.slides).toHaveLength(3);
+    expect(ft.slides.slice(1).map((s) => s.candidate.id)).toEqual(seededShuffle(others, `${seed}|t1`).map((c) => c.id));
+    expect(ft.missing.map((c) => c.id)).toEqual(['d', 'e', 'f']);
   });
 
   it('does not depend on the order of the positions array', () => {
@@ -221,9 +258,9 @@ describe('buildFeed — purity', () => {
     const opts = { order: 'shuffle' as const, seed: '2026-12-16' };
     const a = buildFeed(content, opts);
     const b = buildFeed(content, opts);
-    expect(a.map((f) => [f.topic.id, f.slides.map((s) => s.candidate.id)])).toEqual(
-      b.map((f) => [f.topic.id, f.slides.map((s) => s.candidate.id)]),
-    );
+    const shape = (feed: FeedTopic[]) =>
+      feed.map((f) => [f.topic.id, f.slides.map((s) => s.candidate.id), f.missing.map((c) => c.id)]);
+    expect(shape(a)).toEqual(shape(b));
   });
 
   it('never mutates its input', () => {

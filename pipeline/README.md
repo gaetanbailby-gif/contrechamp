@@ -13,7 +13,7 @@ règles publiques de `docs/ARCHITECTURE.md` §1.1.
 
 | Étape | Commande | Ce qu'elle fait |
 |---|---|---|
-| Découverte | `discover` | YouTube Data API v3 : vidéos récentes des chaînes officielles des candidats et des chaînes de `config/media.yaml` qui citent le candidat. |
+| Découverte | `discover` | YouTube Data API v3 : vidéos récentes des chaînes officielles des candidats, et toutes les mises en ligne des chaînes de `config/media.yaml` depuis le début de la fenêtre, dont chaque candidat retient celles qui le nomment. |
 | Transcriptions | `transcripts` | Sous-titres français horodatés (`youtube-transcript-api`, repli `yt-dlp`). |
 | Segmentation | `segment` | Claude repère les passages (20 s à 2 min 30) où **le candidat lui-même** exprime une idée précise : bornes, résumé attribué, citation verbatim, thème, question, position. |
 | Rapprochement | `match` | Claude regroupe les extraits de tous les candidats sous des questions neutres communes (identifiants stables d'une semaine à l'autre), puis cherche activement la réponse des autres candidats dans leurs transcriptions (contrechamps). |
@@ -26,23 +26,50 @@ règles publiques de `docs/ARCHITECTURE.md` §1.1.
 ## Garde-fous de neutralité
 
 - **Mêmes règles pour tous** : même fenêtre de recherche, mêmes plafonds de vidéos et
-  d'extraits, même liste de médias, mêmes consignes données au modèle. Les candidats sont
-  traités dans l'ordre alphabétique de leur identifiant. Si le quota YouTube est limité,
-  la profondeur de recherche est réduite de la même façon pour tous.
-- **Aucune mesure de popularité** : les recherches YouTube sont triées par date
-  (`order=date`). Le pipeline ne demande jamais les vues, les likes ni les commentaires.
+  d'extraits (émissions à plusieurs invités comprises), même liste de médias, mêmes
+  consignes données au modèle.
+- **Même profondeur de recherche pour tous** : les mises en ligne de chaque média sont
+  parcourues une seule fois jusqu'au début de la fenêtre (≈ 1 unité de quota par page de
+  50 vidéos), puis chaque candidat retient les vidéos qui le nomment. La couverture ne
+  dépend donc ni de la notoriété ni du volume de vidéos qui citent un candidat ailleurs
+  sur YouTube (ce que faisait l'ancienne recherche « globale »).
+- **Attribution par nom complet ou variante non ambiguë** : un prénom courant
+  (« Philippe », « Bertrand »), un nom commun (« Hollande ») ou un sigle (« MLP ») n'attribue
+  jamais une vidéo à un candidat ; ces variantes restent transmises au modèle. Le
+  rapport liste les variantes écartées. On peut aussi les déclarer dans
+  `search_only_aliases` (`candidates.yaml`).
+- **Rotations équitables** : quand un plafond s'applique (quota YouTube, budget Claude,
+  `fill_max_calls`), le travail est réparti tour par tour entre candidats avec un point
+  de départ qui change à chaque fenêtre (graine = date de début, consignée dans le
+  rapport) : ce ne sont jamais toujours les mêmes identifiants qui perdent.
+- **Pas de publication partielle** : si le quota YouTube manque (découverte
+  incomplète), si l'audit n'a pas pu relire tous les textes, si le plafond de dépense est
+  atteint ou si l'API Claude est en panne, le passage s'arrête avec un code non nul et
+  rien n'est publié (voir « Codes de sortie »).
+- **Aucune mesure de popularité** : tri par date uniquement. Le pipeline ne demande
+  jamais les vues, les likes ni les commentaires.
 - **Une position par candidat et par question**, avec au plus 3 extraits, les plus
-  récents d'abord. Le budget de recherche des contrechamps est réparti tour par tour
-  entre les candidats.
+  récents d'abord. Un passage re-segmenté avec des bornes un peu différentes garde son
+  identifiant (et donc sa relecture) au lieu de créer un doublon.
 - **Attribution vérifiée** : le modèle doit confirmer que c'est le candidat qui parle, et
   non un journaliste ou un autre invité. La citation doit se retrouver dans la
   transcription à l'intérieur des bornes. Les bornes sont alignées sur les sous-titres et
   la durée est contrôlée. Un extrait qui ne passe pas ces contrôles est écarté (voir
   `out/work/segments_rejected.json`).
 - **Résumés factuels**, à la 3e personne et attribués, sans adjectif évaluatif ni
-  vérification des faits. Les positions (`stance`) ne contiennent pas de nom propre, pour
-  que le test à l'aveugle reste possible.
-- **Audit de neutralité** systématique, journalisé dans le rapport.
+  vérification des faits.
+- **Positions anonymes (contrôle bloquant)** : une `stance` qui contient le nom d'un
+  candidat (n'importe lequel), d'un parti ou un sigle (RN, PS, LR, LO…) n'est jamais
+  publiée. Pour une position automatique, une formulation anonyme d'un autre extrait est
+  reprise si elle existe ; sinon la position est écartée et listée dans le rapport
+  (« Positions écartées »), à corriger dans `reviews.yaml`. Une position manuelle ou
+  relue non anonyme fait échouer la construction.
+- **Données non fiables balisées** : titres, chaînes et transcriptions sont transmis au
+  modèle entre balises, avec la consigne de n'y voir que du matériau source et d'ignorer
+  toute instruction qu'ils contiendraient. La description des vidéos n'est plus envoyée.
+- **Audit de neutralité** systématique, journalisé dans le rapport. Un texte que l'audit
+  n'a pas pu relire (erreur d'API, refus, réponse tronquée) est listé et bloque la
+  publication.
 - **Transparence** : les extraits automatiques portent `verified: false` (badge « non
   vérifié » dans l'app) jusqu'à leur relecture par une personne.
 - Le rapport présente la couverture de chaque candidat (questions, extraits, durée, part
@@ -109,9 +136,37 @@ Notes :
 - Sans `--allow-empty`, un résultat sans aucune question n'écrase jamais
   `public/content.json`, pour que l'app garde son contenu de démonstration.
 
+- `--allow-partial-discovery`, `--allow-unaudited`, `--allow-degraded` : publier malgré
+  une découverte incomplète, un audit incomplet ou de nombreuses erreurs d'API (à
+  réserver aux relances manuelles, en connaissance de cause).
+
 Les réponses YouTube, les transcriptions et les réponses de Claude sont mises en cache
-dans `pipeline/.cache/` (non versionné). Une relance sur les mêmes données ne coûte donc
-rien.
+dans `pipeline/.cache/` (non versionné) :
+
+- YouTube : les listes de mises en ligne et les recherches expirent après 12 h
+  (`youtube_list_cache_hours`), les statuts de vidéos après 24 h
+  (`youtube_videos_cache_hours`) ; seule la résolution des chaînes est permanente ;
+- transcriptions : une absence définitive (sous-titres désactivés, vidéo indisponible)
+  est gardée ; « pas encore de sous-titres » est retenté après 24 h
+  (`transcript_retry_hours`) ; une erreur passagère (réseau, HTTP 429/5xx) n'est jamais
+  mise en cache ;
+- Claude : réponses validées seulement (jamais un refus, une erreur ou une réponse
+  tronquée).
+
+### Codes de sortie
+
+| Code | Signification (rien n'est publié) |
+|---:|---|
+| 1 | Fichier non conforme au schéma, ou position manuelle / relue non anonyme |
+| 2 | Configuration invalide |
+| 3 | Identifiants Anthropic absents ou refusés |
+| 4 | Découverte incomplète (quota YouTube) |
+| 5 | Audit de neutralité incomplet |
+| 6 | Plafond de dépense Claude atteint (`max_llm_calls`, `max_cost_usd`) |
+| 7 | Passage dégradé (trop d'erreurs d'API, aucun appel réussi) |
+
+Quand le contenu produit est identique au précédent (date de génération exceptée),
+`public/content.json` n'est pas réécrit : pas de commit ni de redéploiement inutile.
 
 Réglages : `config/settings.yaml` (fenêtre, plafonds, modèle, effort, concurrence…).
 Formats documentés : `config/candidates.example.yaml`, `config/media.example.yaml`.
@@ -121,7 +176,9 @@ Formats documentés : `config/candidates.example.yaml`, `config/media.example.ya
 - Modèle : `claude-opus-5-5`, réglable. Le paramètre `thinking` n'est pas envoyé : la
   réflexion est adaptative par défaut sur ce modèle. L'effort est fixé explicitement
   (`output_config.effort`, `medium` par défaut).
-- Sorties structurées validées par Pydantic : `messages.parse(..., output_format=...)`.
+- Sorties structurées : `messages.create(output_config={"format": {"type": "json_schema", …}})`,
+  puis validation Pydantic dans le pipeline APRÈS lecture de `stop_reason` (avec
+  `messages.parse`, une sortie tronquée levait une `ValidationError` avant tout contrôle).
 - Cache de prompt : les consignes et la taxonomie des thèmes sont mises en cache ; la
   transcription est envoyée dans le message utilisateur.
 - Un refus du modèle (`stop_reason: refusal`) fait ignorer l'élément, avec une trace dans
@@ -146,17 +203,26 @@ Hypothèse : environ 30 candidats actifs, 8 vidéos par candidat, effort `medium
 | Audit | ~25 | ~2 $ |
 | **Total** | | **≈ 25 à 45 $** |
 
-Le coût réel de chaque passage (jetons et dollars) figure dans `out/report.md`. Pour
-réduire la facture :
+Le coût réel de chaque passage (jetons et dollars) figure dans `out/report.md`.
+Plafonds par passage (appels hors cache) : `max_llm_calls` (2 000) et `max_cost_usd`
+(150 $), vérifiés avant chaque appel ; au-delà, arrêt avec le code 6, la relance
+reprend grâce au cache. Toute modification des consignes (`prompts.py`), de la taxonomie
+ou des variantes de noms invalide le cache et relance la segmentation de toute la
+fenêtre : c'est le cas visé par ces plafonds. La segmentation analyse au plus
+`max_chunks_per_video` (6) morceaux de 20 min par vidéo et par candidat. Pour réduire la
+facture :
 
 - `effort: low` ;
 - `fill_max_calls` plus bas ;
 - `max_videos_per_candidate` plus bas ;
 - `--candidates` pour un passage partiel.
 
-Quota YouTube en mode `global` : environ 100 unités par page de recherche et par
-candidat. Avec 2 pages, cela fait environ 6 500 unités par passage, sous le quota gratuit
-quotidien.
+Quota YouTube en mode `uploads` (défaut) : environ 1 unité par page de 50 mises en ligne
+de média (une chaîne d'information en continu publie quelques milliers de vidéos par
+mois, soit quelques dizaines de pages), plus 1 unité par lot de 50 vidéos détaillées et
+par page des chaînes officielles : de l'ordre de 1 000 à 2 000 unités par passage. Le mode
+`per_channel` (repli explicite, 100 unités par recherche et par couple média × candidat)
+coûte beaucoup plus. `youtube_quota_budget` plafonne le passage.
 
 ## Limites connues
 
@@ -167,8 +233,8 @@ quotidien.
   `python -m contrechamp_pipeline transcripts` en local : le cache est ensuite réutilisé.
   Vous pouvez aussi définir `CONTRECHAMP_TRANSCRIPT_PROXY`. Une vidéo sans sous-titres
   français n'est pas analysée.
-- La recherche par nom peut manquer des vidéos (titre sans le nom) ou en trouver
-  d'autres (homonymes). Les extraits restent « non vérifiés » tant qu'une personne ne les
+- L'attribution par nom peut manquer des vidéos (titre et description sans le nom
+  complet) ou en trouver d'autres (homonymes). Les extraits restent « non vérifiés » tant qu'une personne ne les
   a pas relus.
 - La liste des candidats n'est pas officielle tant que le Conseil constitutionnel n'a pas
   publié la sienne. Le fichier produit l'indique dans `meta.notices`.

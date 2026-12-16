@@ -96,7 +96,7 @@ export function SettingsScreen() {
         <Card flush>
           <SettingRow
             label="Afficher les candidats sans extrait"
-            description="Carte neutre « Aucune intervention trouvée » pour les candidats sans extrait sur la question."
+            description="En fin de question, une carte neutre « Aucune intervention trouvée » nomme, par ordre alphabétique, les candidats sans extrait."
             right={
               <Toggle
                 value={settings.showEmptyPositions}

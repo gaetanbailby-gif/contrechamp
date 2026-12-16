@@ -45,6 +45,9 @@ jobs:
       - name: Installer les dépendances
         run: npm ci
 
+      - name: Lint
+        run: npm run lint
+
       - name: Tests
         run: npm test -- --ci
 
@@ -57,7 +60,10 @@ jobs:
           EXPO_BASE_URL: /${{ github.event.repository.name }}
           # Facultatif : URL de contenu imposée (variable de dépôt, Settings > Variables).
           EXPO_PUBLIC_CONTENT_URL: ${{ vars.EXPO_PUBLIC_CONTENT_URL }}
-        run: npx expo export -p web
+        # content.json n'est lu sur le web que si le build porte EXPO_PUBLIC_HAS_CONTENT=1.
+        run: |
+          if [ -f public/content.json ]; then export EXPO_PUBLIC_HAS_CONTENT=1; fi
+          npx expo export -p web
 
       - name: Repli SPA et vérifications
         run: |

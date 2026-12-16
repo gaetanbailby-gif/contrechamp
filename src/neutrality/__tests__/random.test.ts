@@ -1,4 +1,3 @@
-/// <reference types="jest" />
 import { dailySeed, hashString, mulberry32, seededShuffle } from '../random';
 
 describe('hashString', () => {

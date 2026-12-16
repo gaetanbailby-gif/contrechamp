@@ -168,7 +168,8 @@ L'app lit un fichier unique, `content.json` (format décrit dans
 L'app native trouve le fichier grâce à la variable `EXPO_PUBLIC_CONTENT_URL` (voir
 `eas.json` et [docs/INSTALL-IPHONE.md](docs/INSTALL-IPHONE.md)) ou à l'adresse saisie dans
 **Réglages > Adresse des données**. La version web le trouve toute seule à côté de ses
-fichiers.
+fichiers, à condition d'avoir été exportée avec `EXPO_PUBLIC_HAS_CONTENT=1` (le workflow
+`web.yml` le fait dès que `public/content.json` existe ; sans ce drapeau, démo).
 
 ## Structure du projet
 
@@ -201,7 +202,7 @@ npm install            # installer les dépendances
 npx expo start         # serveur de développement (QR code pour Expo Go ; touche w : navigateur)
 npm test               # tests (Jest)
 npm run typecheck      # vérification des types TypeScript
-npm run lint           # ESLint (au premier lancement, Expo propose d'installer sa configuration)
+npm run lint           # ESLint (eslint-config-expo, configuration dans eslint.config.js)
 npm run export:web     # export web dans dist/
 ```
 
@@ -210,6 +211,9 @@ Export web servi sous un sous-dossier (comme sur GitHub Pages) :
 ```bash
 EXPO_BASE_URL=/contrechamp npx expo export -p web
 ```
+
+Avec un `public/content.json` (contenu réel), ajoutez `EXPO_PUBLIC_HAS_CONTENT=1` à
+l'export ou à `npx expo start` : sans ce drapeau, la version web affiche la démo.
 
 **Identifiant de l'app.** L'identifiant iOS est `app.contrechamp.ios` et le paquet
 Android `app.contrechamp` (dans `app.json`, clés `ios.bundleIdentifier` et

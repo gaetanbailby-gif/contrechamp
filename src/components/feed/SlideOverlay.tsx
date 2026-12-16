@@ -1,7 +1,8 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
 
+import { statusLabel } from '@/components/screens/helpers';
 import { Avatar, Badge, Chip } from '@/components/ui';
 import { formatDateFr, formatDuration } from '@/lib/format';
 import { clipDuration, platformLabel } from '@/lib/platforms';
@@ -15,6 +16,8 @@ import { OVERLAY_PAD } from './layout';
 export function frenchSpacing(text: string): string {
   return text.replace(/ ([?!:;»])/g, '\u00A0$1').replace(/« /g, '«\u00A0');
 }
+
+const BOTTOM_PAD = space.lg;
 
 const SHADOW = { textShadowColor: 'rgba(0,0,0,0.55)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 6 };
 
@@ -31,6 +34,16 @@ export interface SlideOverlayProps {
   info?: ReactNode;
   /** Colonne d'actions en bas à droite. */
   rail?: ReactNode;
+  /** La dernière page de la question est la carte récapitulative (indicateur). */
+  lastIsSummary?: boolean;
+  /** Bloc du bas (dégradé + infos) ; false pour la carte récapitulative. Défaut true. */
+  showBottom?: boolean;
+  /** Bas du bloc question, mesuré depuis le haut du slide. */
+  onTopLayout?(bottom: number): void;
+  /** Hauteur du bloc du bas (candidat, résumé, actions), mesurée. */
+  onBottomLayout?(height: number): void;
+  /** Hauteur occupée par la seule colonne d'infos (gauche) depuis le bas du slide, mesurée. */
+  onInfoLayout?(height: number): void;
 }
 
 /**
@@ -47,17 +60,40 @@ export function SlideOverlay({
   onSelectCandidate,
   info,
   rail,
+  lastIsSummary = false,
+  showBottom = true,
+  onTopLayout,
+  onBottomLayout,
+  onInfoLayout,
 }: SlideOverlayProps) {
+  const [rowWidth, setRowWidth] = useState<number | undefined>(undefined);
+  const onRowLayout = (e: LayoutChangeEvent) => {
+    const w = Math.round(e.nativeEvent.layout.width);
+    if (w > 0 && w !== rowWidth) setRowWidth(w);
+  };
   return (
     <View style={[StyleSheet.absoluteFill, styles.boxNone]}>
       <View style={[styles.top, styles.boxNone]}>
         <LinearGradient colors={colors.scrimTop} style={[StyleSheet.absoluteFill, styles.none]} />
-        <View style={[{ paddingTop: topInset + space.md, paddingHorizontal: OVERLAY_PAD }, styles.boxNone]}>
-          <View style={[styles.topRow, styles.boxNone]}>
+        <View
+          style={[{ paddingTop: topInset + space.md, paddingHorizontal: OVERLAY_PAD }, styles.boxNone]}
+          onLayout={
+            onTopLayout
+              ? (e) => onTopLayout(Math.ceil(e.nativeEvent.layout.y + e.nativeEvent.layout.height))
+              : undefined
+          }
+        >
+          <View style={[styles.topRow, styles.boxNone]} onLayout={onRowLayout}>
             <View style={[styles.themeWrap, styles.none]}>
               <Chip label={themeLabel} variant="overlay" size="sm" />
             </View>
-            <CandidateDots names={names} index={slideIndex} onSelect={onSelectCandidate} />
+            <CandidateDots
+              names={names}
+              index={slideIndex}
+              onSelect={onSelectCandidate}
+              lastIsSummary={lastIsSummary}
+              availableWidth={rowWidth}
+            />
           </View>
           <Text style={[styles.question, styles.none]} numberOfLines={3} accessibilityRole="header">
             {frenchSpacing(question)}
@@ -65,13 +101,25 @@ export function SlideOverlay({
         </View>
       </View>
 
-      <View style={[styles.bottom, styles.boxNone]}>
-        <LinearGradient colors={colors.scrimBottom} style={[styles.bottomScrim, styles.none]} />
-        <View style={[styles.bottomRow, styles.boxNone]}>
-          <View style={[styles.info, styles.boxNone]}>{info}</View>
-          {rail}
+      {showBottom ? (
+        <View
+          style={[styles.bottom, styles.boxNone]}
+          onLayout={onBottomLayout ? (e) => onBottomLayout(Math.ceil(e.nativeEvent.layout.height)) : undefined}
+        >
+          <LinearGradient colors={colors.scrimBottom} style={[styles.bottomScrim, styles.none]} />
+          <View style={[styles.bottomRow, styles.boxNone]}>
+            <View
+              style={[styles.info, styles.boxNone]}
+              onLayout={
+                onInfoLayout ? (e) => onInfoLayout(Math.ceil(e.nativeEvent.layout.height) + BOTTOM_PAD) : undefined
+              }
+            >
+              {info}
+            </View>
+            {rail}
+          </View>
         </View>
-      </View>
+      ) : null}
     </View>
   );
 }
@@ -82,15 +130,19 @@ export interface CandidateLineProps {
   size?: number;
 }
 
-/** Avatar neutre + nom + parti (identique pour tous les candidats). */
+/** Avatar neutre + nom + parti (identique pour tous les candidats ; « Retiré(e) » si retrait). */
 export function CandidateLine({ candidate, onPress, size = 40 }: CandidateLineProps) {
+  const withdrawn = candidate.status === 'withdrawn';
   const body = (
     <>
       <Avatar name={candidate.name} size={size} />
       <View style={styles.candidateTexts}>
-        <Text style={styles.name} numberOfLines={1}>
-          {candidate.name}
-        </Text>
+        <View style={styles.nameRow}>
+          <Text style={[styles.name, styles.nameText]} numberOfLines={1}>
+            {candidate.name}
+          </Text>
+          {withdrawn ? <Badge label={statusLabel(candidate.status)} /> : null}
+        </View>
         <Text style={styles.party} numberOfLines={1}>
           {candidate.party}
         </Text>
@@ -102,7 +154,7 @@ export function CandidateLine({ candidate, onPress, size = 40 }: CandidateLinePr
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`${candidate.name}, ${candidate.party}`}
+      accessibilityLabel={`${candidate.name}, ${candidate.party}${withdrawn ? `, ${statusLabel(candidate.status)}` : ''}`}
       accessibilityHint="Ouvre la fiche du candidat"
       style={({ pressed }) => [styles.candidate, pressed && styles.pressed]}
     >
@@ -218,13 +270,15 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
     paddingLeft: OVERLAY_PAD,
     paddingRight: space.xs,
-    paddingBottom: space.lg,
+    paddingBottom: BOTTOM_PAD,
     gap: space.sm,
   },
   info: { flex: 1, minWidth: 0 },
   infoInner: { gap: space.sm },
   candidate: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: HIT, alignSelf: 'flex-start', maxWidth: '100%' },
   candidateTexts: { flexShrink: 1 },
+  nameRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  nameText: { flexShrink: 1 },
   name: { ...type.headline, color: colors.text, ...SHADOW },
   party: { ...type.caption, color: colors.textDim, ...SHADOW },
   pressed: { opacity: 0.7 },

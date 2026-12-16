@@ -1,6 +1,5 @@
-/// <reference types="jest" />
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { act } from 'react';
+import { act, useEffect } from 'react';
 import { createRoot } from 'test-renderer';
 
 import { useContent } from '../../data/ContentProvider';
@@ -25,7 +24,11 @@ type Captured = {
 let captured: Captured | null = null;
 
 function Probe() {
-  captured = { settings: useSettings(), content: useContent(), ratings: useRatings(), userClips: useUserClips() };
+  const value = { settings: useSettings(), content: useContent(), ratings: useRatings(), userClips: useUserClips() };
+  // Copié après chaque rendu validé (le rendu lui-même reste pur).
+  useEffect(() => {
+    captured = value;
+  });
   return null;
 }
 
@@ -105,17 +108,26 @@ describe('AppProviders', () => {
     await act(async () => root.unmount());
   });
 
-  it('stores, replaces and clears ratings', async () => {
+  it('stores, replaces and clears ratings; feed and blind ratings are independent', async () => {
     const root = await mount();
     await act(async () => captured!.ratings.rate('t1', 'a', 'agree'));
     await act(async () => captured!.ratings.rate('t1', 'a', 'disagree', true));
     await flush();
-    expect(captured!.ratings.ratings).toHaveLength(1);
-    expect(captured!.ratings.getRating('t1', 'a')).toMatchObject({ value: 'disagree', blind: true });
-    expect(await stored('ratings')).toHaveLength(1);
+    // L'avis à l'aveugle ne remplace pas l'avis du fil (et inversement).
+    expect(captured!.ratings.ratings).toHaveLength(2);
+    expect(captured!.ratings.getRating('t1', 'a')).toMatchObject({ value: 'agree', blind: false });
+    expect(captured!.ratings.getRating('t1', 'a', true)).toMatchObject({ value: 'disagree', blind: true });
+    expect(await stored('ratings')).toHaveLength(2);
+
+    await act(async () => captured!.ratings.rate('t1', 'a', 'neutral'));
+    expect(captured!.ratings.getRating('t1', 'a')).toMatchObject({ value: 'neutral', blind: false });
+    expect(captured!.ratings.ratings).toHaveLength(2);
 
     await act(async () => captured!.ratings.rate('t1', 'a', null));
     expect(captured!.ratings.getRating('t1', 'a')).toBeUndefined();
+    expect(captured!.ratings.getRating('t1', 'a', true)).toMatchObject({ value: 'disagree' });
+    await act(async () => captured!.ratings.rate('t1', 'a', null, true));
+    expect(captured!.ratings.getRating('t1', 'a', true)).toBeUndefined();
     await act(async () => captured!.ratings.rate('t2', 'b', 'neutral'));
     await act(async () => captured!.ratings.clearAll());
     await flush();

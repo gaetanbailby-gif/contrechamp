@@ -101,6 +101,15 @@ def render_report(
             out.append("- Transcriptions : " + ", ".join(f"{k} {v}" for k, v in sorted(counts.items())))
     out.append(f"- Extraits manuels intégrés : {stats.manual_added} ; repris du fichier précédent : {stats.carried_over} ; "
                f"retirés après relecture : {stats.rejected_by_review}")
+    if stats.superseded:
+        out.append(f"- Extraits repris remplacés par une nouvelle segmentation du même passage : {stats.superseded}")
+    if state is not None and mode != "manual-only":
+        if state.runSeed:
+            out.append(f"- Graine des rotations équitables (découverte, segmentation, contrechamps) : {state.runSeed}")
+        if state.discoveryOrder:
+            out.append(f"- Ordre de traitement à la découverte : {', '.join(state.discoveryOrder)}")
+        if state.discoveryDegraded:
+            out.append("- **Découverte dégradée** (quota YouTube insuffisant) : certains candidats n'ont pas été traités.")
     out.append("")
 
     out.append("## Équilibre par candidat")
@@ -127,11 +136,30 @@ def render_report(
         out += [f"- {m}" for m in stats.manual_skipped]
     out.append("")
 
+    if stats.errors or stats.blocked_stances:
+        out.append("## Positions écartées (nom de candidat ou de parti)")
+        out.append("")
+        out.append("Une position (« stance ») doit pouvoir être lue de façon anonyme (test à l'aveugle). "
+                   "Corriger la formulation dans `config/reviews.yaml` (champ `stance`) ou `config/manual_clips.yaml`.")
+        out.append("")
+        out += [f"- {e}" for e in stats.errors]
+        out += [f"- {b}" for b in stats.blocked_stances]
+        out.append("")
+
     out.append("## Audit de neutralité")
     out.append("")
+    if state is not None and state.auditFailed:
+        out.append(f"**Audit INCOMPLET** : {len(state.auditFailed)} texte(s) n'ont reçu aucune relecture valide "
+                   "(erreur d'API, refus ou réponse tronquée). Ils ne doivent pas être publiés comme audités.")
+        out.append("")
+        out += [f"- `{iid}`" for iid in state.auditFailed[:100]]
+        out.append("")
     if state is None or not state.audit:
-        out.append("Aucune correction appliquée lors de ce passage." if state and state.audited
-                   else "Audit non exécuté lors de ce passage.")
+        if state is not None and state.auditFailed:
+            out.append("Aucune correction appliquée sur les textes relus.")
+        else:
+            out.append("Aucune correction appliquée lors de ce passage." if state and state.audited
+                       else "Audit non exécuté lors de ce passage.")
     else:
         out.append(f"{len(state.audit)} correction(s) appliquée(s) :")
         out.append("")
@@ -157,6 +185,10 @@ def render_report(
             out.append("|---|---:|---:|---:|---:|")
             for task, v in sorted(usage.by_task.items()):
                 out.append(f"| {task} | {v['calls']} | {v['input']} | {v['output']} | {v['cache_read']} |")
+        if usage.truncations:
+            out.append(f"- Réponses tronquées (redécoupées) : {usage.truncations}")
+        if usage.budget_exhausted:
+            out.append(f"- **Plafond de dépense atteint** : {usage.budget_exhausted}")
         if usage.refusals:
             out.append("")
             out.append("Refus du modèle (éléments ignorés) :")

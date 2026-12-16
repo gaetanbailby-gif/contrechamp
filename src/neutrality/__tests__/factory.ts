@@ -1,4 +1,3 @@
-/// <reference types="jest" />
 /**
  * Fabriques de contenu pour les tests (fichier placé dans __tests__ : il
  * contient donc aussi un test de cohérence minimal).

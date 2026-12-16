@@ -1,4 +1,3 @@
-/// <reference types="jest" />
 import { buildFeed } from '../feed';
 import { clipSeconds, computeBalance } from '../stats';
 import { fullCoverage, makeCandidate, makeClip, makeContent, makePosition, makeTopic } from './factory';
@@ -94,5 +93,43 @@ describe('computeBalance', () => {
     expect(report.perCandidate[0].totalSeconds).toBe(90);
     expect(report.perCandidate[0].leadCount).toBe(1);
     expect(report.perCandidate[0].shareOfLeads).toBe(1);
+  });
+});
+
+describe('computeBalance — scope and withdrawn candidates', () => {
+  it('computes counts over the topics of the provided (theme-filtered) feed only', () => {
+    const themes = [
+      { id: 'eco', label: 'Écologie' },
+      { id: 'sante', label: 'Santé' },
+    ];
+    const candidates = [makeCandidate('a', 'declared', 'Alice A'), makeCandidate('b', 'declared', 'Bruno B'), makeCandidate('c', 'declared', 'Chloé C')];
+    const topics = [
+      makeTopic('e1', 'eco', ['a', 'b']),
+      makeTopic('e2', 'eco', ['a', 'b']),
+      ...Array.from({ length: 6 }, (_, i) => makeTopic(`s${i}`, 'sante', ['a', 'b', 'c'])),
+    ];
+    const content = makeContent({ candidates, themes, topics });
+    const feed = buildFeed(content, { order: 'recent', seed: 's', themeFilter: ['eco'] });
+    const report = computeBalance(content, feed);
+    expect(report.topicCount).toBe(2);
+    const c = report.perCandidate.find((s) => s.candidate.id === 'c')!;
+    expect(c.topicsCovered).toBe(0);
+    expect(c.leadCount).toBe(0);
+    // c n'a aucune question dans ce fil : pas d'écart « en tête » signalé à tort.
+    expect(report.leadSpread).toBeLessThanOrEqual(1);
+    expect(report.warnings.some((w) => w.startsWith('Le nombre de questions ouvertes en tête'))).toBe(false);
+  });
+
+  it('excludes withdrawn candidates from the lead spread', () => {
+    const candidates = [makeCandidate('a'), makeCandidate('b'), makeCandidate('w', 'withdrawn')];
+    // w n'est présent que sur une question, sans jamais y être en tête.
+    const topics = Array.from({ length: 8 }, (_, i) => makeTopic(`t${i}`, 'theme-a', i === 0 ? ['a', 'b', 'w'] : ['a', 'b']));
+    const content = makeContent({ candidates, topics });
+    const feed = buildFeed(content, { order: 'recent', seed: 's' });
+    expect(feed.every((f) => f.leadCandidateId !== 'w')).toBe(true);
+    const report = computeBalance(content, feed);
+    expect(report.perCandidate.find((s) => s.candidate.id === 'w')!.topicsCovered).toBe(1);
+    expect(report.leadSpread).toBeLessThanOrEqual(1);
+    expect(report.warnings).toEqual([]);
   });
 });

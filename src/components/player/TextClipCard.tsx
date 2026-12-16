@@ -1,13 +1,16 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
 
 import { colors, space, type } from '@/theme/tokens';
 import type { Clip } from '@/types/content';
 
 import { useEndOnce } from './hooks';
-import { PlayerChrome, PROGRESS_HEIGHT, TOP_OVERLAY_SPACE } from './PlayerChrome';
+import { useOverlayInsets } from './overlayInsets';
+import { PlayerChrome, PROGRESS_HEIGHT } from './PlayerChrome';
 
 export const DEFAULT_TEXT_DURATION_SEC = 12;
+/** Filet vertical (2) + retrait du texte. */
+const RULE_PAD = 2 + space.lg;
 
 export interface TextClipCardProps {
   clip: Clip;
@@ -21,25 +24,18 @@ export interface TextClipCardProps {
   onEnded?(): void;
 }
 
-function sourceDate(iso: string): string {
-  // Aide locale minimale (format.ts appartient à un autre module) : '2026-12-12' → '12/12/2026'.
-  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
-  return m ? `${m[3]}/${m[2]}/${m[1]}` : '';
-}
+const FONT_STEPS = [30, 26, 23, 20, 18, 16, 15, 13];
+const lineHeightOf = (fontSize: number) => Math.round(fontSize * 1.28);
 
-/** Taille de police adaptée à la longueur du texte et à la place disponible. */
-function pickFont(text: string, width: number, availableHeight: number) {
-  const sizes = [30, 26, 23, 20, 18, 16];
-  const textWidth = Math.max(160, width - space.xl * 2);
-  for (const fontSize of sizes) {
-    const lineHeight = Math.round(fontSize * 1.28);
-    const charsPerLine = Math.max(8, Math.floor(textWidth / (fontSize * 0.53)));
+/** Première taille estimée (affinée ensuite par la mesure réelle du texte). */
+function estimateStep(text: string, textWidth: number, availableHeight: number): number {
+  for (let i = 0; i < FONT_STEPS.length; i++) {
+    const fontSize = FONT_STEPS[i];
+    const charsPerLine = Math.max(8, Math.floor(textWidth / (fontSize * 0.55)));
     const lines = Math.ceil((text.length / charsPerLine) * 1.12) + 1;
-    if (lines * lineHeight <= availableHeight) return { fontSize, lineHeight, numberOfLines: undefined };
+    if (lines * lineHeightOf(fontSize) <= availableHeight) return i;
   }
-  const fontSize = 15;
-  const lineHeight = 20;
-  return { fontSize, lineHeight, numberOfLines: Math.max(3, Math.floor(availableHeight / lineHeight)) };
+  return FONT_STEPS.length - 1;
 }
 
 /**
@@ -97,38 +93,55 @@ export function TextClipCard({
     onTogglePause?.();
   }, [endedRef, progress, reset, paused, running, onTogglePause]);
 
-  // Zone de texte : sous l'overlay de la question, au-dessus du bas (~35 %) réservé.
-  const top = TOP_OVERLAY_SPACE + space.xl;
-  const bottomReserved = Math.round(height * 0.35);
-  const available = Math.max(120, height - top - bottomReserved - 72);
-  const font = pickFont(text, width, available);
-  const date = sourceDate(clip.publishedAt);
+  // Zone de texte : entre le bloc question (haut) et le bloc candidat (bas) de
+  // l'overlay, mesurés par le slide. La source n'est pas répétée ici : l'overlay
+  // l'affiche déjà sous le nom du candidat.
+  const insets = useOverlayInsets(height);
+  const top = insets.top + space.lg;
+  // Deux zones possibles : pleine largeur au-dessus de tout le bloc du bas, ou
+  // plus haute mais à gauche de la colonne d'actions ; on garde la plus grande.
+  const fullWidth = Math.max(120, width - space.xl * 2 - RULE_PAD);
+  const fullHeight = height - top - (insets.bottom + space.lg);
+  const sideRight = insets.railWidth ?? 0;
+  const sideWidth = Math.max(120, width - space.xl - sideRight - RULE_PAD);
+  const sideHeight = insets.infoBottom != null ? height - top - (insets.infoBottom + space.lg) : -1;
+  const useSide = sideHeight > 0 && sideWidth * sideHeight > fullWidth * Math.max(0, fullHeight) * 1.1;
+  const bottom = useSide ? insets.infoBottom! + space.lg : insets.bottom + space.lg;
+  const right = useSide ? sideRight : space.xl;
+  const available = Math.max(40, height - top - bottom);
+  const textWidth = useSide ? sideWidth : fullWidth;
+  const fitKey = `${text.length}|${available}|${textWidth}`;
+  const [fit, setFit] = useState(() => ({ key: fitKey, step: estimateStep(text, textWidth, available) }));
+  if (fit.key !== fitKey) setFit({ key: fitKey, step: estimateStep(text, textWidth, available) });
+  const step = fit.key === fitKey ? fit.step : estimateStep(text, textWidth, available);
+  const fontSize = FONT_STEPS[step];
+  const lineHeight = lineHeightOf(fontSize);
+  const last = step === FONT_STEPS.length - 1;
+  const numberOfLines = last ? Math.max(1, Math.floor(available / lineHeight)) : undefined;
+
+  // Texte mesuré plus haut que la zone : taille inférieure (jusqu'à la plus petite, puis coupe « … »).
+  const onQuoteLayout = (e: LayoutChangeEvent) => {
+    if (last) return;
+    if (e.nativeEvent.layout.height > available + 1) {
+      setFit((f) => (f.key === fitKey && f.step === step ? { key: fitKey, step: step + 1 } : f));
+    }
+  };
 
   const barWidth = progress.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] });
 
   return (
     <View style={[styles.root, { width, height }]}>
-      <View style={[styles.content, { top, bottom: bottomReserved }]}>
-        <Text style={styles.quoteMark} accessible={false}>
-          «
-        </Text>
-        <Text
-          style={[styles.quote, { fontSize: font.fontSize, lineHeight: font.lineHeight }]}
-          numberOfLines={font.numberOfLines}
-          accessibilityRole="text"
-        >
-          {text}
-        </Text>
-        <View style={styles.rule} />
-        <Text style={styles.source} numberOfLines={2}>
-          {clip.sourceName}
-          {date ? ` · ${date}` : ''}
-        </Text>
-        {clip.sourceTitle ? (
-          <Text style={styles.sourceTitle} numberOfLines={1}>
-            {clip.sourceTitle}
+      <View style={[styles.content, { top, bottom, right }]}>
+        <View style={styles.quoteBlock}>
+          <Text
+            style={[styles.quote, { fontSize, lineHeight }]}
+            numberOfLines={numberOfLines}
+            onLayout={onQuoteLayout}
+            accessibilityRole="text"
+          >
+            {text}
           </Text>
-        ) : null}
+        </View>
       </View>
 
       {onTogglePause ? (
@@ -153,17 +166,16 @@ const styles = StyleSheet.create({
   content: {
     position: 'absolute',
     left: space.xl,
-    right: space.xl + space.xxxl,
     justifyContent: 'center',
+    overflow: 'hidden',
     pointerEvents: 'none',
   },
-  quoteMark: {
-    fontSize: 72,
-    lineHeight: 72,
-    fontWeight: '800',
-    color: colors.textFaint,
-    marginBottom: -space.md,
-    marginLeft: -space.xs,
+  // Filet fin à gauche de la citation (plutôt qu'un guillemet géant, qui
+  // ressemblait à un chevron « précédent »).
+  quoteBlock: {
+    borderLeftWidth: 2,
+    borderLeftColor: colors.borderStrong,
+    paddingLeft: space.lg,
   },
   quote: {
     ...type.display,
@@ -171,15 +183,6 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     letterSpacing: -0.3,
   },
-  rule: {
-    width: 32,
-    height: 2,
-    backgroundColor: colors.borderStrong,
-    marginTop: space.xl,
-    marginBottom: space.md,
-  },
-  source: { ...type.bodyStrong, color: colors.textDim },
-  sourceTitle: { ...type.caption, color: colors.textFaint, marginTop: space.xxs },
   track: {
     position: 'absolute',
     left: 0,

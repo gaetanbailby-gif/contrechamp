@@ -7,9 +7,18 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Feed, type FeedJump } from '@/components/feed';
 import { EmptyState } from '@/components/ui';
 import { useContent } from '@/data/ContentProvider';
-import { buildFeed, dailySeed } from '@/neutrality';
+import { buildFeed } from '@/neutrality';
+import { useDailySeed } from '@/state/session';
 import { useSettings } from '@/state/SettingsProvider';
 import { colors, HIT, space, type } from '@/theme/tokens';
+
+interface JumpNotice {
+  topicId: string;
+  candidateId?: string;
+  /** Thème masqué par le filtre (sinon : la question n'a pas d'extrait). */
+  themeId?: string;
+  themeLabel?: string;
+}
 
 function firstParam(v: string | string[] | undefined): string | undefined {
   const s = Array.isArray(v) ? v[0] : v;
@@ -27,7 +36,9 @@ export default function FilScreen() {
   const { settings, ready, update } = useSettings();
   const params = useLocalSearchParams<{ topic?: string; candidate?: string }>();
   const insets = useSafeAreaInsets();
-  const [seed] = useState(() => dailySeed());
+  // Graine du jour partagée avec Transparence ; change à minuit / au retour au premier plan.
+  // Le fil est alors reconstruit (feedKey) et rouvert sur `position`, conservée ici.
+  const seed = useDailySeed();
 
   const { topicOrder, themeFilter, showEmptyPositions } = settings;
   const feed = useMemo(
@@ -43,15 +54,41 @@ export default function FilScreen() {
   const [jump, setJump] = useState<FeedJump | null>(null);
   // Dernière position affichée : conservée si le fil est reconstruit (réglages modifiés).
   const [position, setPosition] = useState<{ topicId?: string; candidateId?: string } | null>(null);
-  if (paramKey !== lastParamKey) {
+  // Question demandée absente du fil (thème masqué, pas d'extrait) : signalée, jamais ignorée en silence.
+  const [notice, setNotice] = useState<JumpNotice | null>(null);
+  const contentReady = status !== 'loading' && ready;
+  // Traités une fois le contenu et les réglages chargés (sinon la question semblerait absente).
+  if (contentReady && paramKey !== lastParamKey) {
     setLastParamKey(paramKey);
     if (paramKey) {
-      setJump({ topicId: topicParam, candidateId: candidateParam, nonce: (jump?.nonce ?? 0) + 1 });
-      setPosition((p) => ({ topicId: topicParam ?? p?.topicId, candidateId: candidateParam }));
+      const inFeed = !topicParam || feed.some((t) => t.topic.id === topicParam);
+      if (inFeed) {
+        setNotice(null);
+        setJump({ topicId: topicParam, candidateId: candidateParam, nonce: (jump?.nonce ?? 0) + 1 });
+        setPosition((p) => ({ topicId: topicParam ?? p?.topicId, candidateId: candidateParam }));
+      } else {
+        const topic = content.topics.find((t) => t.id === topicParam);
+        const hiddenTheme =
+          topic && themeFilter.length > 0 && !themeFilter.includes(topic.themeId) ? topic.themeId : undefined;
+        setNotice({
+          topicId: topicParam!,
+          candidateId: candidateParam,
+          themeId: hiddenTheme,
+          themeLabel: hiddenTheme ? (content.themes.find((t) => t.id === hiddenTheme)?.label ?? hiddenTheme) : undefined,
+        });
+      }
     }
   }
+  const includeNoticeTheme = () => {
+    if (!notice?.themeId) return;
+    // themeFilter est une liste d'inclusion ([] = tous) : on y ajoute le thème.
+    update({ themeFilter: [...themeFilter, notice.themeId] });
+    setJump({ topicId: notice.topicId, candidateId: notice.candidateId, nonce: (jump?.nonce ?? 0) + 1 });
+    setPosition({ topicId: notice.topicId, candidateId: notice.candidateId });
+    setNotice(null);
+  };
   // Paramètres consommés : retirés de l'URL (une fois le navigateur monté et le fil affiché).
-  const canClearParams = status !== 'loading' && ready;
+  const canClearParams = contentReady;
   useEffect(() => {
     if (!paramKey || !canClearParams) return;
     const t = setTimeout(() => {
@@ -67,11 +104,16 @@ export default function FilScreen() {
   const onPositionChange = useCallback((topicId: string, candidateId: string) => {
     setPosition((p) => (p && p.topicId === topicId && p.candidateId === candidateId ? p : { topicId, candidateId }));
   }, []);
-  const feedKey = useMemo(() => feed.map((t) => `${t.topic.id}:${t.slides.length}`).join(','), [feed]);
+  // La position horizontale est mémorisée par candidat (Feed) : un changement d'ordre des
+  // candidats ne la fausse pas ; on ne remonte le fil que si la structure change.
+  const feedKey = useMemo(
+    () => feed.map((t) => `${t.topic.id}:${t.slides.length}:${t.missing.length > 0 ? 1 : 0}`).join(','),
+    [feed],
+  );
 
   const demo = status !== 'loading' && content.meta.demo;
   const stale = status === 'ready' && source === 'cache';
-  const hasBanner = demo || stale;
+  const hasBanner = demo || stale || notice !== null;
   // iOS (onglets natifs) : la zone sûre basse de l'écran inclut la barre d'onglets.
   const bottomPad = Platform.OS === 'ios' ? insets.bottom : 0;
 
@@ -151,6 +193,36 @@ export default function FilScreen() {
               </Text>
               <Ionicons name="chevron-forward" size={16} color={colors.textFaint} />
             </Pressable>
+          ) : null}
+          {notice ? (
+            <View style={styles.banner} accessibilityLiveRegion="polite">
+              <Ionicons name="eye-off-outline" size={16} color={colors.textDim} />
+              <Text style={styles.bannerText} numberOfLines={3}>
+                {notice.themeLabel
+                  ? `Cette question appartient au thème « ${notice.themeLabel} », masqué de votre fil.`
+                  : 'Cette question n’a pas encore d’extrait à afficher dans le fil.'}
+              </Text>
+              {notice.themeId ? (
+                <Pressable
+                  onPress={includeNoticeTheme}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Inclure le thème ${notice.themeLabel ?? ''} dans le fil et ouvrir la question`}
+                  hitSlop={8}
+                  style={({ pressed }) => pressed && styles.pressed}
+                >
+                  <Text style={styles.bannerAction}>Inclure ce thème</Text>
+                </Pressable>
+              ) : null}
+              <Pressable
+                onPress={() => setNotice(null)}
+                accessibilityRole="button"
+                accessibilityLabel="Fermer le message"
+                hitSlop={10}
+                style={({ pressed }) => pressed && styles.pressed}
+              >
+                <Ionicons name="close" size={18} color={colors.textDim} />
+              </Pressable>
+            </View>
           ) : null}
           {stale ? (
             <Pressable

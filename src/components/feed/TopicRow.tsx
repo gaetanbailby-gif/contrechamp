@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useEffectEvent, useMemo, useRef } from 'react';
 import {
   FlatList,
   Platform,
@@ -9,11 +9,12 @@ import {
   type NativeSyntheticEvent,
 } from 'react-native';
 
-import type { FeedSlide, FeedTopic } from '@/neutrality';
+import type { FeedTopic } from '@/neutrality';
 import { colors } from '@/theme/tokens';
 
+import { ABSENT_SUMMARY_LABEL, AbsentSummarySlide } from './AbsentSummarySlide';
 import { ClipSlide } from './ClipSlide';
-import { EmptyPositionSlide } from './EmptyPositionSlide';
+import { topicPages, type FeedPage } from './pages';
 
 /** Délai sans événement de défilement au-delà duquel le défilement est « au repos ». */
 const SETTLE_MS = 140;
@@ -28,6 +29,10 @@ export interface TopicRowProps {
   /** Question visible ET au repos verticalement. */
   isActiveTopic: boolean;
   paused: boolean;
+  /** Écran masqué / app en arrière-plan. */
+  suspended: boolean;
+  /** Candidat sans extrait visé par un lien direct (mis en évidence sur la carte récapitulative). */
+  highlightCandidateId?: string;
   hasNextTopic: boolean;
   autoAdvance: boolean;
   onTogglePause(): void;
@@ -41,7 +46,8 @@ export interface TopicRowProps {
 }
 
 /**
- * Une question = une ligne du fil = pager horizontal (un slide par candidat).
+ * Une question = une ligne du fil = pager horizontal : un slide par candidat
+ * ayant un extrait, puis une carte récapitulative des candidats sans extrait.
  * L'index affiché est piloté par le parent (`slideIndex`) : un changement
  * externe fait défiler la liste ; un swipe de l'utilisateur remonte l'index
  * au parent via onSlideSettle.
@@ -54,6 +60,8 @@ export function TopicRow({
   slideIndex,
   isActiveTopic,
   paused,
+  suspended,
+  highlightCandidateId,
   hasNextTopic,
   autoAdvance,
   onTogglePause,
@@ -62,15 +70,18 @@ export function TopicRow({
   onRequestSlide,
   onNextTopic,
 }: TopicRowProps) {
-  const listRef = useRef<FlatList<FeedSlide>>(null);
+  const listRef = useRef<FlatList<FeedPage>>(null);
   const shownIndex = useRef(0);
   const shownWidth = useRef(0);
   const scrolling = useRef(false);
   const settleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const topicId = item.topic.id;
-  const count = item.slides.length;
-  const names = item.slides.map((s) => s.candidate.name);
+  const pages = useMemo(() => topicPages(item), [item]);
+  const count = pages.length;
+  const clipCount = item.slides.length;
+  const hasSummary = count > clipCount;
+  const names = pages.map((p) => (p.kind === 'clip' ? p.slide.candidate.name : ABSENT_SUMMARY_LABEL));
   const themeLabel = item.theme?.label ?? 'Sans thème';
 
   // Synchronise la position de la liste avec l'index demandé par le parent.
@@ -84,13 +95,12 @@ export function TopicRow({
     list.scrollToOffset({ offset: slideIndex * width, animated });
   }, [slideIndex, width]);
 
-  useEffect(
-    () => () => {
-      if (settleTimer.current) clearTimeout(settleTimer.current);
-      if (scrolling.current) onScrollingChange(false);
-    },
-    [],
-  );
+  // Démontage : version à jour du callback du parent (sans relancer l'effet).
+  const onUnmount = useEffectEvent(() => {
+    if (settleTimer.current) clearTimeout(settleTimer.current);
+    if (scrolling.current) onScrollingChange(false);
+  });
+  useEffect(() => () => onUnmount(), []);
 
   const settle = (x: number) => {
     if (settleTimer.current) {
@@ -123,13 +133,13 @@ export function TopicRow({
 
   const onMomentumScrollEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) => settle(e.nativeEvent.contentOffset.x);
 
-  const renderItem = ({ item: slide, index }: ListRenderItemInfo<FeedSlide>) => {
+  const renderItem = ({ item: page, index }: ListRenderItemInfo<FeedPage>) => {
     const selectCandidate = (i: number) => onRequestSlide(topicId, i);
-    const next = index + 1 < count ? item.slides[index + 1] : null;
-    if (!slide.position || slide.position.clips.length === 0) {
+    const active = isActiveTopic && index === slideIndex;
+    if (page.kind === 'absent') {
       return (
-        <EmptyPositionSlide
-          candidate={slide.candidate}
+        <AbsentSummarySlide
+          candidates={page.candidates}
           width={width}
           height={height}
           topInset={topInset}
@@ -138,27 +148,39 @@ export function TopicRow({
           names={names}
           slideIndex={index}
           onSelectCandidate={selectCandidate}
+          highlightCandidateId={highlightCandidateId}
+          active={active}
+          paused={paused}
+          autoAdvance={autoAdvance}
+          hasNextTopic={hasNextTopic}
+          onNextTopic={onNextTopic}
         />
       );
     }
+    // Page suivante : slide du candidat suivant, ou la carte récapitulative, ou rien.
+    const nextClip = index + 1 < clipCount ? item.slides[index + 1] : null;
+    const nextIsSummary = !nextClip && hasSummary;
     return (
       <ClipSlide
         topic={item.topic}
         themeLabel={themeLabel}
-        candidate={slide.candidate}
-        position={slide.position}
+        candidate={page.slide.candidate}
+        position={page.slide.position}
         width={width}
         height={height}
         topInset={topInset}
         names={names}
         slideIndex={index}
-        active={isActiveTopic && index === slideIndex}
+        active={active}
         paused={paused}
+        suspended={suspended}
         onTogglePause={onTogglePause}
         onSelectCandidate={selectCandidate}
-        onNextCandidate={() => (next ? onRequestSlide(topicId, index + 1) : onNextTopic())}
+        onNextCandidate={() => (nextClip || nextIsSummary ? onRequestSlide(topicId, index + 1) : onNextTopic())}
         onNextTopic={onNextTopic}
-        nextCandidateName={next ? next.candidate.name : null}
+        nextCandidateName={nextClip ? nextClip.candidate.name : null}
+        nextIsSummary={nextIsSummary}
+        lastIsSummary={hasSummary}
         hasNextTopic={hasNextTopic}
         autoAdvance={autoAdvance}
       />
@@ -169,10 +191,21 @@ export function TopicRow({
     <View style={[styles.root, { width, height }]}>
       <FlatList
         ref={listRef}
-        data={item.slides}
-        keyExtractor={(s) => s.candidate.id}
+        data={pages}
+        keyExtractor={(p) => p.key}
         renderItem={renderItem}
-        extraData={{ isActiveTopic, slideIndex, paused, width, height, topInset, hasNextTopic, autoAdvance }}
+        extraData={{
+          isActiveTopic,
+          slideIndex,
+          paused,
+          suspended,
+          highlightCandidateId,
+          width,
+          height,
+          topInset,
+          hasNextTopic,
+          autoAdvance,
+        }}
         horizontal
         pagingEnabled
         showsHorizontalScrollIndicator={false}

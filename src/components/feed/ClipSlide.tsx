@@ -36,6 +36,12 @@ export interface ClipSlideProps {
   onNextCandidate(): void;
   onNextTopic(): void;
   nextCandidateName: string | null;
+  /** La page suivante est la carte des candidats sans extrait. */
+  nextIsSummary?: boolean;
+  /** La dernière page de la question est la carte récapitulative (indicateur). */
+  lastIsSummary?: boolean;
+  /** Écran masqué / app en arrière-plan (ferme les lecteurs non contrôlables). */
+  suspended?: boolean;
   hasNextTopic: boolean;
   autoAdvance: boolean;
 }
@@ -64,6 +70,9 @@ export function ClipSlide({
   onNextCandidate,
   onNextTopic,
   nextCandidateName,
+  nextIsSummary = false,
+  lastIsSummary = false,
+  suspended = false,
   hasNextTopic,
   autoAdvance,
 }: ClipSlideProps) {
@@ -74,6 +83,12 @@ export function ClipSlide({
   const [replay, setReplay] = useState(0);
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [interactive, setInteractive] = useState(false);
+  // Navigateur intégré ouvert (« Ouvrir l'original ») : lecture et avance automatique suspendues.
+  const [externalOpen, setExternalOpen] = useState(false);
+  // Zones couvertes par l'overlay (mesurées) : la carte texte et le bouton son s'y adaptent.
+  const [overlayTop, setOverlayTop] = useState<number | null>(null);
+  const [overlayBottom, setOverlayBottom] = useState<number | null>(null);
+  const [overlayInfo, setOverlayInfo] = useState<number | null>(null);
 
   // Slide désactivé (on a swipé ailleurs) : la carte de fin disparaît.
   const [prevActive, setPrevActive] = useState(active);
@@ -104,7 +119,25 @@ export function ClipSlide({
   };
 
   const toggleMute = () => setMuted(!muted);
-  const openOriginal = (url: string) => void openInBrowser(url);
+  const openOriginal = async (url: string) => {
+    setExternalOpen(true);
+    try {
+      // iOS : se résout à la fermeture de SFSafariViewController.
+      await openInBrowser(url);
+    } finally {
+      setExternalOpen(false);
+    }
+  };
+  const hold = paused || detailsOpen || externalOpen;
+  const overlayInsets =
+    overlayTop != null && overlayBottom != null
+      ? {
+          top: Math.max(0, overlayTop - topInset),
+          bottom: overlayBottom,
+          infoBottom: overlayInfo ?? undefined,
+          railWidth: RAIL_WIDTH + space.xs,
+        }
+      : null;
 
   return (
     <View style={[styles.root, { width, height }]}>
@@ -113,7 +146,9 @@ export function ClipSlide({
           <ClipPlayer
             clip={clip}
             active={active}
-            paused={paused || detailsOpen || ended}
+            paused={hold || ended}
+            suspended={suspended || detailsOpen || externalOpen}
+            overlayInsets={overlayInsets}
             muted={muted}
             width={width}
             height={playerHeight}
@@ -135,6 +170,10 @@ export function ClipSlide({
           names={names}
           slideIndex={slideIndex}
           onSelectCandidate={onSelectCandidate}
+          lastIsSummary={lastIsSummary}
+          onTopLayout={setOverlayTop}
+          onBottomLayout={setOverlayBottom}
+          onInfoLayout={setOverlayInfo}
           info={
             <ClipInfo
               candidate={candidate}
@@ -152,7 +191,7 @@ export function ClipSlide({
               rating={rating}
               onRate={handleRate}
               onDetails={() => setDetailsOpen(true)}
-              onOpen={() => openOriginal(clip.url)}
+              onOpen={() => void openOriginal(clip.url)}
               onToggleMute={AUDIO_PLATFORMS.has(clip.platform) ? toggleMute : undefined}
               muted={muted}
             />
@@ -166,9 +205,10 @@ export function ClipSlide({
           onNextCandidate={onNextCandidate}
           onNextTopic={onNextTopic}
           nextCandidateName={nextCandidateName}
+          nextIsSummary={nextIsSummary}
           hasNextTopic={hasNextTopic}
           autoAdvance={autoAdvance}
-          hold={paused || detailsOpen}
+          hold={hold}
         />
       ) : null}
 
@@ -185,7 +225,7 @@ export function ClipSlide({
             selectClip(i);
             setDetailsOpen(false);
           }}
-          onOpenOriginal={openOriginal}
+          onOpenOriginal={(url) => void openOriginal(url)}
         />
       ) : null}
     </View>

@@ -1,4 +1,3 @@
-/// <reference types="jest" />
 import { formatDateFr, formatDuration, initials, parseDuration } from '../format';
 
 describe('formatDuration', () => {

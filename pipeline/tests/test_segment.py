@@ -103,7 +103,9 @@ def _video(**kw):
 def test_run_segmentation_with_mocked_claude(cfg, make_llm):
     def handler(kw):
         assert "thinking" not in kw  # jamais de paramètre thinking (adaptatif par défaut)
-        assert kw["output_config"] == {"effort": "medium"}
+        assert kw["output_config"]["effort"] == "medium"
+        assert kw["output_config"]["format"]["type"] == "json_schema"
+        assert "output_format" not in kw
         assert kw["system"][0]["cache_control"] == {"type": "ephemeral"}
         assert kw["fallbacks"] == "default"
         user = kw["messages"][0]["content"]

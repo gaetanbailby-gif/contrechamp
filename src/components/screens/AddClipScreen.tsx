@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
-import { useMemo, useState } from 'react';
-import { KeyboardAvoidingView, Platform, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { useEffect, useMemo, useState } from 'react';
+import { AccessibilityInfo, KeyboardAvoidingView, Platform, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { ClipPlayer } from '@/components/player';
 import {
@@ -19,7 +19,7 @@ import {
   Segmented,
 } from '@/components/ui';
 import { useContent } from '@/data/ContentProvider';
-import { userTopicId } from '@/data/merge';
+import { USER_TOPIC_PREFIX, userTopicId } from '@/data/merge';
 import { formatDateFr, formatDuration } from '@/lib/format';
 import { parseVideoUrl, platformLabel, type ParsedVideo } from '@/lib/platforms';
 import { dailySeed } from '@/neutrality';
@@ -34,6 +34,8 @@ import { TextField } from './TextField';
 
 export const EXAMPLE_YOUTUBE_URL = 'https://www.youtube.com/watch?v=aqz-KE-bpKQ';
 export const MIN_SUMMARY_CHARS = 20;
+/** Délai sans frappe avant d'appliquer début/fin à l'aperçu (évite de recharger le lecteur à chaque touche). */
+export const PREVIEW_TIMES_DEBOUNCE_MS = 600;
 const MIN_STANCE_CHARS = 10;
 
 type TopicMode = 'existing' | 'new';
@@ -58,6 +60,8 @@ export function AddClipScreen() {
   const [newThemeId, setNewThemeId] = useState<string | null>(null);
   const [startText, setStartText] = useState('');
   const [endText, setEndText] = useState('');
+  // Bornes appliquées à l'aperçu : validées après une pause de frappe ou à la sortie du champ.
+  const [previewTimes, setPreviewTimes] = useState({ start: '', end: '' });
   const [summary, setSummary] = useState('');
   const [stance, setStance] = useState('');
   const [sourceName, setSourceName] = useState('');
@@ -73,6 +77,14 @@ export function AddClipScreen() {
   const parsed = url.trim() === '' ? null : parseVideoUrl(url);
   const hasTimes = parsed?.platform === 'youtube' || parsed?.platform === 'video';
   const times = hasTimes ? validateTimeRange(startText, endText) : {};
+  const committedTimes = hasTimes ? validateTimeRange(previewTimes.start, previewTimes.end) : {};
+
+  useEffect(() => {
+    if (startText === previewTimes.start && endText === previewTimes.end) return;
+    const timer = setTimeout(() => setPreviewTimes({ start: startText, end: endText }), PREVIEW_TIMES_DEBOUNCE_MS);
+    return () => clearTimeout(timer);
+  }, [startText, endText, previewTimes]);
+  const commitPreviewTimes = () => setPreviewTimes({ start: startText, end: endText });
   const needsId = parsed && (parsed.platform === 'youtube' || parsed.platform === 'tiktok' || parsed.platform === 'instagram');
 
   const candidates = useMemo(() => byLabel(content.candidates, (c) => c.name), [content.candidates]);
@@ -125,8 +137,8 @@ export function AddClipScreen() {
           url: parsed.url,
           videoId: parsed.videoId,
           mediaUrl: parsed.platform === 'video' ? parsed.url : undefined,
-          start: times.start ?? (hasTimes ? undefined : parsed.start),
-          end: times.endError ? undefined : times.end,
+          start: committedTimes.start ?? (hasTimes ? undefined : parsed.start),
+          end: committedTimes.endError ? undefined : committedTimes.end,
           aspect,
           sourceTitle: 'Aperçu',
           sourceName: sourceName.trim() || platformLabel(parsed.platform),
@@ -142,13 +154,19 @@ export function AddClipScreen() {
     setSaved(null);
     setPaused(false);
     const p = text.trim() === '' ? null : parseVideoUrl(text);
-    if (p?.start && startText.trim() === '') setStartText(formatDuration(p.start));
+    if (p?.start && startText.trim() === '') {
+      const start = formatDuration(p.start);
+      setStartText(start);
+      // Appliqué tout de suite : le lecteur de l'aperçu n'est monté qu'une fois.
+      setPreviewTimes({ start, end: endText });
+    }
   };
 
   const resetForm = () => {
     setUrl('');
     setStartText('');
     setEndText('');
+    setPreviewTimes({ start: '', end: '' });
     setSummary('');
     setStance('');
     setSourceName('');
@@ -189,6 +207,11 @@ export function AddClipScreen() {
     if (topicMode === 'existing' && selectedTopic) {
       input.topicId = selectedTopic.id;
       target = selectedTopic.id;
+      // Question créée par un ajout personnel : on garde de quoi la recréer, pour
+      // que cet extrait survive à la suppression de l'ajout qui l'a créée.
+      if (selectedTopic.id.startsWith(USER_TOPIC_PREFIX)) {
+        input.newTopic = { question: selectedTopic.question, themeId: selectedTopic.themeId };
+      }
     } else {
       input.newTopic = { question: newQuestion.trim(), themeId: newThemeId as string };
       target = userTopicId(newQuestion);
@@ -197,6 +220,7 @@ export function AddClipScreen() {
     add(input);
     setSaved({ topicId: target, candidateId });
     resetForm();
+    AccessibilityInfo.announceForAccessibility?.('Ajout enregistré sur ce téléphone.');
   };
 
   const describeUserClip = (u: UserClip) => {
@@ -218,20 +242,6 @@ export function AddClipScreen() {
           </Text>
         </Card>
 
-        {saved ? (
-          <Card style={styles.saved}>
-            <View style={styles.savedRow}>
-              <Ionicons name="checkmark-circle-outline" size={20} color={colors.text} />
-              <Text style={styles.savedText}>Ajout enregistré sur ce téléphone.</Text>
-            </View>
-            <Button
-              label="Voir dans le fil"
-              size="sm"
-              variant="secondary"
-              onPress={() => router.navigate({ pathname: '/', params: { topic: saved.topicId, candidate: saved.candidateId } })}
-            />
-          </Card>
-        ) : null}
 
         <SectionTitle style={styles.section}>Vidéo</SectionTitle>
         <TextField
@@ -284,6 +294,7 @@ export function AddClipScreen() {
               label="Début (mm:ss)"
               value={startText}
               onChangeText={setStartText}
+              onBlur={commitPreviewTimes}
               placeholder="0:00"
               keyboardType="numbers-and-punctuation"
               autoCorrect={false}
@@ -294,6 +305,7 @@ export function AddClipScreen() {
               label="Fin (mm:ss)"
               value={endText}
               onChangeText={setEndText}
+              onBlur={commitPreviewTimes}
               placeholder="1:30"
               keyboardType="numbers-and-punctuation"
               autoCorrect={false}
@@ -406,6 +418,23 @@ export function AddClipScreen() {
 
         <Button label="Enregistrer l’ajout" icon="checkmark" fullWidth onPress={onSave} style={styles.save} />
         {submitted && !valid ? <Text style={[styles.error, styles.center]}>Vérifiez les champs signalés.</Text> : null}
+        {/* Confirmation affichée près du bouton (là où se trouve l'utilisateur), pas en haut du formulaire. */}
+        {saved ? (
+          <Card style={styles.saved}>
+            <View style={styles.savedRow}>
+              <Ionicons name="checkmark-circle-outline" size={20} color={colors.text} />
+              <Text style={styles.savedText} accessibilityLiveRegion="polite">
+                Ajout enregistré sur ce téléphone.
+              </Text>
+            </View>
+            <Button
+              label="Voir dans le fil"
+              size="sm"
+              variant="secondary"
+              onPress={() => router.navigate({ pathname: '/', params: { topic: saved.topicId, candidate: saved.candidateId } })}
+            />
+          </Card>
+        ) : null}
 
         <SectionTitle style={styles.section}>Mes ajouts</SectionTitle>
         {userClips.length === 0 ? (
