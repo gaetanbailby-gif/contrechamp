@@ -1,0 +1,20 @@
+[
+  { "id": "pouvoir-d-achat", "label": "Pouvoir d'achat" },
+  { "id": "retraites", "label": "Retraites" },
+  { "id": "travail-emploi", "label": "Travail & emploi" },
+  { "id": "fiscalite", "label": "Impôts & fiscalité" },
+  { "id": "dette-budget", "label": "Dette & budget" },
+  { "id": "sante", "label": "Santé" },
+  { "id": "education", "label": "Éducation" },
+  { "id": "securite-justice", "label": "Sécurité & justice" },
+  { "id": "immigration", "label": "Immigration" },
+  { "id": "ecologie-energie", "label": "Écologie & énergie" },
+  { "id": "agriculture", "label": "Agriculture & alimentation" },
+  { "id": "logement", "label": "Logement" },
+  { "id": "services-publics", "label": "Services publics & territoires" },
+  { "id": "europe", "label": "Europe" },
+  { "id": "international-defense", "label": "International & défense" },
+  { "id": "institutions", "label": "Institutions & démocratie" },
+  { "id": "numerique", "label": "Numérique & IA" },
+  { "id": "culture-medias", "label": "Culture & médias" }
+]
