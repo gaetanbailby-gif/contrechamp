@@ -47,7 +47,9 @@ class QuotaExceeded(Exception):
 
 
 class YouTubeError(Exception):
-    pass
+    def __init__(self, message: str, status_code: int | None = None):
+        super().__init__(message)
+        self.status_code = status_code
 
 
 @dataclass
@@ -95,7 +97,8 @@ class YouTubeClient:
         if resp.status_code == 403 and "quota" in resp.text.lower():
             raise QuotaExceeded("Quota YouTube Data API épuisé pour aujourd'hui.")
         if resp.status_code >= 400:
-            raise YouTubeError(f"YouTube API {endpoint} -> HTTP {resp.status_code} : {resp.text[:300]}")
+            raise YouTubeError(f"YouTube API {endpoint} -> HTTP {resp.status_code} : {resp.text[:300]}",
+                               resp.status_code)
         data = resp.json()
         self.cache.set(key, data)
         return data
@@ -132,6 +135,38 @@ def resolve_channel_id(client: YouTubeClient, url: str | None, explicit: str | N
     data = client.get("channels", params)
     items = (data or {}).get("items") or []
     return items[0]["id"] if items else None
+
+
+def _uploads_with_fallback(client: YouTubeClient, label: str, channel_id: str, url: str | None,
+                           fetch, warnings: list[str]):
+    """Appelle ``fetch(channel_id)`` ; si la playlist « uploads » est introuvable (404 :
+    identifiant de chaîne erroné dans la configuration), réessaie avec la chaîne résolue
+    depuis l'URL (/@handle). Si rien ne marche, la chaîne est ignorée avec un
+    avertissement au lieu de faire échouer tout le passage.
+    Renvoie (identifiant de chaîne effectif, résultat) ou (None, None)."""
+    try:
+        return channel_id, fetch(channel_id)
+    except YouTubeError as exc:
+        if exc.status_code != 404:
+            raise
+    alt = resolve_channel_id(client, url) if url else None
+    if alt and alt != channel_id:
+        try:
+            result = fetch(alt)
+        except YouTubeError as exc:
+            if exc.status_code != 404:
+                raise
+        else:
+            warnings.append(
+                f"{label} : identifiant de chaîne {channel_id} introuvable ; chaîne {alt} (résolue "
+                f"depuis {url}) utilisée à la place. Corriger youtubeChannelId dans la configuration."
+            )
+            return alt, result
+    warnings.append(
+        f"{label} : chaîne {channel_id} introuvable sur YouTube (playlist des mises en ligne "
+        "absente) ; ignorée. Vérifier youtubeChannelId / l'URL dans la configuration."
+    )
+    return None, None
 
 
 def uploads_playlist_id(channel_id: str) -> str:
@@ -339,10 +374,12 @@ def discover(
 
     try:
         # --- Chaînes médias (identiques pour tous) -------------------------------
+        media_urls: dict[str, str | None] = {}
         for m in cfg.media.media:
             cid = resolve_channel_id(client, m.youtube, m.youtubeChannelId)
             if cid:
                 media_ids[cid] = m.name
+                media_urls[cid] = m.youtube
             else:
                 res.warnings.append(f"Chaîne média non résolue : {m.name} ({m.youtube}).")
 
@@ -358,10 +395,22 @@ def discover(
         if media_ids and mode == "uploads":
             seen: set[str] = set()
             for mch in sorted(media_ids):
-                items, complete = list_channel_uploads(client, mch, since, s.media_uploads_max_pages)
+                name = media_ids[mch]
+                real, got = _uploads_with_fallback(
+                    client, name, mch, media_urls.get(mch),
+                    lambda ch: list_channel_uploads(client, ch, since, s.media_uploads_max_pages),
+                    res.warnings,
+                )
+                if real is None:
+                    del media_ids[mch]
+                    continue
+                if real != mch:
+                    del media_ids[mch]
+                    media_ids[real] = name
+                items, complete = got
                 if not complete:
                     res.warnings.append(
-                        f"{media_ids[mch]} : plus de {s.media_uploads_max_pages * 50} vidéos depuis le "
+                        f"{name} : plus de {s.media_uploads_max_pages * 50} vidéos depuis le "
                         f"{since.isoformat()} ; seules les plus récentes ont été parcourues (même limite pour "
                         "tous les candidats)."
                     )
@@ -395,8 +444,14 @@ def discover(
         for cand in ordered:
             ch = resolve_channel_id(client, cand.socials.youtube, cand.youtubeChannelId)
             if ch:
-                official[cand.id] = list_recent_uploads(client, ch, since, s.max_videos_per_candidate,
-                                                        s.official_uploads_max_pages)
+                _, ids = _uploads_with_fallback(
+                    client, cand.name, ch, cand.socials.youtube,
+                    lambda c: list_recent_uploads(client, c, since, s.max_videos_per_candidate,
+                                                  s.official_uploads_max_pages),
+                    res.warnings,
+                )
+                if ids is not None:
+                    official[cand.id] = ids
         all_items.update(video_details(client, [v for ids in official.values() for v in ids]))
 
         # --- Sélection plafonnée, identique pour tous -----------------------------
