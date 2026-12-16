@@ -36,3 +36,36 @@ def test_fetcher_dry_run_uses_cache_only(tmp_path):
     cache.set("AbCdEfGhIjK|fr", {"status": "api", "cues": [{"start": 0, "duration": 2, "text": "salut"}]})
     cues, status = f.get("AbCdEfGhIjK")
     assert status == "cache" and cues[0].text == "salut"
+
+
+def _scripted_fetcher(tmp_path, outcomes, **kw):
+    """Fetcher dont les appels réseau suivent ``outcomes`` (id -> "ok" | "blocked")."""
+    sleeps: list[float] = []
+    f = TranscriptFetcher(DiskCache(tmp_path, "transcripts"), ["fr"], sleep=sleeps.append, **kw)
+    calls: list[str] = []
+
+    def fake_api(video_id):
+        calls.append(video_id)
+        if outcomes[video_id] == "ok":
+            return normalize_cues([{"start": 0, "duration": 2, "text": "salut"}]), "api"
+        return None, "blocked"
+
+    f._fetch_api = fake_api
+    f._fetch_ytdlp = lambda video_id: (None, "blocked")
+    return f, calls, sleeps
+
+
+def test_fetcher_pauses_between_network_fetches_only(tmp_path):
+    f, calls, sleeps = _scripted_fetcher(tmp_path, {"a": "ok", "b": "ok", "c": "ok"}, delay_seconds=5)
+    for vid in ("a", "b", "a", "c"):  # « a » la 2e fois : cache, pas de pause
+        f.get(vid)
+    assert calls == ["a", "b", "c"]
+    assert sleeps == [5, 5]  # pas de pause avant la toute première requête
+
+
+def test_fetcher_halts_after_consecutive_blocks(tmp_path):
+    outcomes = {"a": "blocked", "b": "ok", "c": "blocked", "d": "blocked", "e": "blocked", "f": "ok"}
+    f, calls, _ = _scripted_fetcher(tmp_path, outcomes, max_consecutive_blocks=3)
+    statuses = [f.get(vid)[1] for vid in "abcdef"]
+    assert calls == ["a", "b", "c", "d", "e"]  # un succès remet le compteur à zéro ; « f » non tenté
+    assert statuses[-1] == "blocked" and f.halted and f.skipped == 1 and f.blocked == 4

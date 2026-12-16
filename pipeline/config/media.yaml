@@ -54,7 +54,7 @@ media:
   - name: TF1 INFO
     kind: private
     youtube: https://www.youtube.com/@TF1INFO
-    youtubeChannelId: UCqDBZ53jV2YQEfO_E6rqTGg  # à vérifier
+    youtubeChannelId: UCsrPUA0ZSDCNZC6wyRlR7ZA  # résolu depuis @TF1INFO (16/12/2026)
     note: "JT de TF1 et interviews politiques (groupe TF1)."
 
   - name: LCI

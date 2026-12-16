@@ -16,8 +16,9 @@ import logging
 import os
 import re
 import tempfile
+import time
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any, Callable, Iterable
 
 from .models import Cue
 from .util import DiskCache
@@ -89,7 +90,9 @@ TRANSIENT = "error"
 
 class TranscriptFetcher:
     def __init__(self, cache: DiskCache, languages: list[str], dry_run: bool = False,
-                 proxy: str | None = None, retry_hours: float = 24.0):
+                 proxy: str | None = None, retry_hours: float = 24.0,
+                 delay_seconds: float = 0.0, max_consecutive_blocks: int = 0,
+                 sleep: Callable[[float], None] = time.sleep):
         self.cache = cache
         self.languages = languages
         self.dry_run = dry_run
@@ -97,6 +100,18 @@ class TranscriptFetcher:
         self.retry_hours = retry_hours
         self.blocked = 0
         self.errors = 0
+        #: Pause entre deux téléchargements réels (pas entre lectures de cache) : YouTube
+        #: bloque l'IP (HTTP 429) après une rafale de requêtes, même depuis une box.
+        self.delay_seconds = max(delay_seconds, 0.0)
+        #: Après autant de blocages consécutifs, on arrête d'interroger YouTube pour ce
+        #: passage (0 = jamais) : insister prolonge le blocage. Les vidéos restantes sont
+        #: comptées dans ``skipped`` et retentées au passage suivant.
+        self.max_consecutive_blocks = max_consecutive_blocks
+        self.consecutive_blocks = 0
+        self.halted = False
+        self.skipped = 0
+        self._sleep = sleep
+        self._fetched_once = False
 
     def get(self, video_id: str) -> tuple[list[Cue] | None, str]:
         """Renvoie (cues | None, statut). Statut : cache, api, yt-dlp, none, none-final,
@@ -116,6 +131,12 @@ class TranscriptFetcher:
                 return None, f"cache:{status}"
         if self.dry_run:
             return None, "dry-run"
+        if self.halted:
+            self.skipped += 1
+            return None, "blocked"
+        if self._fetched_once and self.delay_seconds:
+            self._sleep(self.delay_seconds)
+        self._fetched_once = True
         cues, status = self._fetch_api(video_id)
         if cues is None and status != "blocked-hard":
             alt, alt_status = self._fetch_ytdlp(video_id)
@@ -129,8 +150,14 @@ class TranscriptFetcher:
                 status = TRANSIENT
         if status.startswith("blocked"):
             self.blocked += 1
+            self.consecutive_blocks += 1
+            if self.max_consecutive_blocks and self.consecutive_blocks >= self.max_consecutive_blocks:
+                self.halted = True
+                log.warning("%d blocages consécutifs : arrêt des requêtes de transcription pour ce passage.",
+                            self.consecutive_blocks)
             # Pas de mise en cache d'un blocage : on retentera (ex. en local).
             return None, "blocked"
+        self.consecutive_blocks = 0
         if status == TRANSIENT:
             self.errors += 1
             # Pas de mise en cache d'une erreur passagère : on retentera au prochain passage.
