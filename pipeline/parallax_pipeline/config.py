@@ -232,6 +232,10 @@ class Settings(BaseModel):
     languages: list[str] = Field(default_factory=lambda: ["fr"])
     #: « Pas de transcription » (pas encore générée ?) : nouvel essai après ce délai.
     transcript_retry_hours: float = 24
+    #: Pause (secondes) entre deux téléchargements de transcription (anti-HTTP 429).
+    transcript_delay_seconds: float = 5
+    #: Arrêt des téléchargements après N blocages consécutifs (0 = jamais).
+    transcript_max_consecutive_blocks: int = 3
 
     # Segmentation
     max_segments_per_video: int = 6

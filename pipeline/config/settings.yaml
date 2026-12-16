@@ -20,6 +20,8 @@ min_video_seconds: 20
 # --- Transcriptions ---
 languages: [fr]
 transcript_retry_hours: 24        # « pas encore de sous-titres » : nouvel essai après ce délai
+transcript_delay_seconds: 5       # pause entre deux téléchargements (YouTube bloque les rafales : HTTP 429)
+transcript_max_consecutive_blocks: 3  # arrêt des téléchargements après N blocages d'affilée (0 = jamais)
 
 # --- Segmentation ---
 max_segments_per_video: 6

@@ -140,8 +140,11 @@ def step_discover(ctx: Context) -> None:
 
 
 def step_transcripts(ctx: Context) -> None:
-    fetcher = TranscriptFetcher(ctx.cache("transcripts"), ctx.cfg.settings.languages, dry_run=ctx.dry_run,
-                                retry_hours=ctx.cfg.settings.transcript_retry_hours)
+    st = ctx.cfg.settings
+    fetcher = TranscriptFetcher(ctx.cache("transcripts"), st.languages, dry_run=ctx.dry_run,
+                                retry_hours=st.transcript_retry_hours,
+                                delay_seconds=st.transcript_delay_seconds,
+                                max_consecutive_blocks=st.transcript_max_consecutive_blocks)
     for v in ctx.state.videos:
         if ctx.candidates and not set(v.candidateIds) & set(ctx.candidates):
             continue
@@ -151,6 +154,12 @@ def step_transcripts(ctx: Context) -> None:
         ctx.state.warnings.append(
             f"{fetcher.blocked} transcription(s) bloquée(s) par YouTube (IP de cloud ?). Lancer l'étape "
             "« transcripts » en local ou définir PARALLAX_TRANSCRIPT_PROXY, puis relancer."
+        )
+    if fetcher.halted:
+        ctx.state.warnings.append(
+            f"Téléchargements arrêtés après {fetcher.max_consecutive_blocks} blocages consécutifs ; "
+            f"{fetcher.skipped} vidéo(s) non tentée(s). Relancer l'étape « transcripts » dans quelques heures "
+            "(les transcriptions déjà obtenues restent en cache)."
         )
     if fetcher.errors:
         ctx.state.warnings.append(
