@@ -1,11 +1,11 @@
-# Contrechamp — architecture et spécification
+# Parallax — architecture et spécification
 
 > « Chaque idée, tous les points de vue. »
 >
-> Au cinéma, le *champ / contrechamp* montre alternativement les deux côtés d'une
-> conversation. L'app fait pareil avec la présidentielle : une idée exprimée par
-> un candidat (le champ), puis la même question traitée par les autres (les
-> contrechamps).
+> La *parallaxe*, c'est le même objet qui change d'aspect selon l'endroit d'où on
+> le regarde. L'app fait pareil avec la présidentielle : une idée exprimée par
+> un candidat, puis la même question vue depuis chacun des autres camps
+> (les vues croisées).
 
 ## 1. Le produit
 
@@ -42,7 +42,7 @@ App mobile (iPhone d'abord, aussi Android et web/PWA) au format « Reels » :
    n'ayant que quelques anciens extraits, ils ouvriraient presque toutes « leurs »
    questions) ; leurs extraits restent visibles, après ceux des candidats actifs, avec
    le badge « Retiré(e) ».
-4. **Ordre des contrechamps également tourné** : après le candidat en tête, les autres
+4. **Ordre des vues croisées également tourné** : après le candidat en tête, les autres
    candidats ayant un extrait suivent dans un ordre mélangé (déterministe par question et
    par jour), jamais un ordre fixe (pas de « 2e place » permanente) ; les candidats
    retirés viennent après les actifs, mélangés eux aussi. Seuls les candidats ayant un
@@ -310,7 +310,7 @@ export function useUserClips(): {
 };
 ```
 
-Clés de stockage (préfixe `contrechamp:v1:`) : `settings`, `ratings`, `userClips`,
+Clés de stockage (préfixe `parallax:v1:`) : `settings`, `ratings`, `userClips`,
 `contentCache`. Toute lecture est tolérante (JSON invalide → valeur par défaut).
 
 ### 4.4 Lecteur (`src/components/player/`)
@@ -414,7 +414,7 @@ programmes fictifs) pour que l'UX soit testable sans réseau. `meta.demo = true`
    extrait, bornes en secondes, résumé neutre attribué, citation verbatim, proposition de
    question.
 4. **Rapprochement** (Claude) : regroupe les segments de tous les candidats sous des
-   questions canoniques neutres ; cherche activement les contrechamps manquants.
+   questions canoniques neutres ; cherche activement les vues croisées manquantes.
 5. **Audit de neutralité** (Claude, second passage) : formulation des questions, résumés,
    positions — signale et reformule les termes chargés.
 6. **Construction** : `public/content.json` validé contre `shared/content.schema.json`

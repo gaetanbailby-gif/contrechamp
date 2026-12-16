@@ -1,8 +1,8 @@
-# Contrechamp
+# Parallax
 
 **Présidentielle 2027 : chaque idée, tous les points de vue.**
 
-Contrechamp est une application pour iPhone (et aussi Android et navigateur web) qui
+Parallax est une application pour iPhone (et aussi Android et navigateur web) qui
 permet de suivre l'élection présidentielle française d'avril 2027 au format « Reels » :
 de courts extraits vidéo de discours, d'interviews télé ou radio, de débats et de comptes
 officiels des candidats.
@@ -10,14 +10,14 @@ officiels des candidats.
 - **Glisser vers le haut ou le bas** : on passe à une autre idée, une question précise
   (« Quel âge légal de départ à la retraite ? »).
 - **Glisser vers la gauche ou la droite** : on voit **la même question traitée par chacun
-  des autres candidats**. C'est le *contrechamp*.
+  des autres candidats**. C'est l'effet *parallaxe* : la même idée, vue depuis chaque camp.
 
 Il n'y a **aucun algorithme de recommandation** : rien n'est classé selon les vues, les
 likes ou vos réactions, et chaque candidat est présenté de la même façon.
 
-| Le fil | Le contrechamp | Thèmes | Boussole | Transparence |
+| Le fil | La parallaxe | Thèmes | Boussole | Transparence |
 |---|---|---|---|---|
-| ![Fil](docs/screenshots/fil.png) | ![Contrechamp](docs/screenshots/contrechamp.png) | ![Thèmes](docs/screenshots/themes.png) | ![Boussole](docs/screenshots/boussole.png) | ![Transparence](docs/screenshots/transparence.png) |
+| ![Fil](docs/screenshots/fil.png) | ![Parallaxe](docs/screenshots/parallaxe.png) | ![Thèmes](docs/screenshots/themes.png) | ![Boussole](docs/screenshots/boussole.png) | ![Transparence](docs/screenshots/transparence.png) |
 
 *Captures réalisées avec le jeu de démonstration : candidats et partis fictifs.*
 
@@ -107,7 +107,7 @@ permet de s'en passer).
 4. Un **QR code** s'affiche dans le terminal. Ouvrez l'appareil photo de l'iPhone,
    visez le QR code et touchez la bannière : l'app s'ouvre dans Expo Go.
 
-Toutes les fonctions utilisées par Contrechamp sont incluses dans Expo Go : aucune
+Toutes les fonctions utilisées par Parallax sont incluses dans Expo Go : aucune
 compilation n'est nécessaire. Sans données réelles publiées, l'app affiche le **jeu de
 démonstration** (candidats fictifs), signalé par une bannière.
 
@@ -209,17 +209,17 @@ npm run export:web     # export web dans dist/
 Export web servi sous un sous-dossier (comme sur GitHub Pages) :
 
 ```bash
-EXPO_BASE_URL=/contrechamp npx expo export -p web
+EXPO_BASE_URL=/parallax npx expo export -p web
 ```
 
 Avec un `public/content.json` (contenu réel), ajoutez `EXPO_PUBLIC_HAS_CONTENT=1` à
 l'export ou à `npx expo start` : sans ce drapeau, la version web affiche la démo.
 
-**Identifiant de l'app.** L'identifiant iOS est `app.contrechamp.ios` et le paquet
-Android `app.contrechamp` (dans `app.json`, clés `ios.bundleIdentifier` et
+**Identifiant de l'app.** L'identifiant iOS est `app.parallax.ios` et le paquet
+Android `app.parallax` (dans `app.json`, clés `ios.bundleIdentifier` et
 `android.package`). Un identifiant iOS est unique sur tout l'App Store : si
-`app.contrechamp.ios` est déjà pris quand vous créez l'app, remplacez-le par un
-identifiant à vous, par exemple `com.votrenom.contrechamp`, avant la première
+`app.parallax.ios` est déjà pris quand vous créez l'app, remplacez-le par un
+identifiant à vous, par exemple `com.votrenom.parallax`, avant la première
 compilation EAS.
 
 ## Limites connues
@@ -248,7 +248,7 @@ compilation EAS.
 
 ## Licence
 
-[MIT](LICENSE) © Contrechamp contributors.
+[MIT](LICENSE) © Parallax contributors.
 
 Les vidéos restent la propriété de leurs auteurs : l'app les affiche via les lecteurs
 officiels des plateformes et renvoie toujours vers l'original.

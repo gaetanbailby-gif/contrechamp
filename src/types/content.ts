@@ -1,5 +1,5 @@
 /**
- * Contrechamp — modèle de données du contenu.
+ * Parallax — modèle de données du contenu.
  *
  * Ce fichier est LE contrat entre :
  *   - l'app (src/), qui affiche le contenu,

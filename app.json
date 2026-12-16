@@ -1,24 +1,24 @@
 {
   "expo": {
-    "name": "Contrechamp",
-    "slug": "contrechamp",
+    "name": "Parallax",
+    "slug": "parallax",
     "description": "Présidentielle 2027 : chaque idée, tous les points de vue. Courts extraits vidéo, sans algorithme de recommandation.",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "contrechamp",
+    "scheme": "parallax",
     "userInterfaceStyle": "dark",
     "backgroundColor": "#0A0A0C",
     "primaryColor": "#0A0A0C",
     "ios": {
-      "bundleIdentifier": "app.contrechamp.ios",
+      "bundleIdentifier": "app.parallax.ios",
       "supportsTablet": true,
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
-      "package": "app.contrechamp",
+      "package": "app.parallax",
       "adaptiveIcon": {
         "backgroundColor": "#0A0A0C",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -30,8 +30,8 @@
     "web": {
       "output": "single",
       "favicon": "./assets/images/favicon.png",
-      "name": "Contrechamp",
-      "shortName": "Contrechamp",
+      "name": "Parallax",
+      "shortName": "Parallax",
       "lang": "fr",
       "description": "Présidentielle 2027 : chaque idée, tous les points de vue. Sans algorithme de recommandation.",
       "themeColor": "#0A0A0C",

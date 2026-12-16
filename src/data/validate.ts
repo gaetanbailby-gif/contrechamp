@@ -163,7 +163,7 @@ function validateMeta(raw: Obj, errors: ErrorSink): ContentMeta {
     schemaVersion: CONTENT_SCHEMA_VERSION,
     generatedAt: '',
     demo: false,
-    title: 'Contrechamp',
+    title: 'Parallax',
   };
   if (typeof raw.generatedAt === 'string' && raw.generatedAt.length >= 10) meta.generatedAt = raw.generatedAt;
   else errors.push('meta.generatedAt manquant ou invalide.');

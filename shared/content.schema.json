@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://contrechamp.app/schema/content.v1.json",
-  "title": "Contrechamp content file (v1)",
+  "$id": "https://parallax.app/schema/content.v1.json",
+  "title": "Parallax content file (v1)",
   "description": "Must stay in sync with src/types/content.ts.",
   "type": "object",
   "required": ["meta", "candidates", "themes", "topics"],

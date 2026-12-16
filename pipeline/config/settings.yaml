@@ -1,6 +1,6 @@
-# Réglages du pipeline Contrechamp. Toutes les valeurs s'appliquent À L'IDENTIQUE à
+# Réglages du pipeline Parallax. Toutes les valeurs s'appliquent À L'IDENTIQUE à
 # chaque candidat (équité). Les valeurs absentes prennent leur défaut
-# (voir contrechamp_pipeline/config.py, classe Settings).
+# (voir parallax_pipeline/config.py, classe Settings).
 
 # --- Découverte (YouTube Data API v3) ---
 lookback_days: 30                 # fenêtre de recherche (ou --since YYYY-MM-DD)
@@ -29,7 +29,7 @@ chunk_seconds: 1200
 chunk_overlap_seconds: 120
 max_chunks_per_video: 6           # ≈ 1 h 50 analysées par vidéo et par candidat
 
-# --- Rapprochement / contrechamps ---
+# --- Rapprochement / vues croisées ---
 max_clips_per_position: 3
 fill_enabled: true
 fill_max_calls: 300               # réparti tour par tour entre candidats

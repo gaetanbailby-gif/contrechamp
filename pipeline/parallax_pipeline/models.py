@@ -53,7 +53,7 @@ class Segment(BaseModel):
     question: str
     stance: str
     keywords: list[str] = Field(default_factory=list)
-    #: "segment" (extraction directe) ou "fill" (recherche de contrechamp).
+    #: "segment" (extraction directe) ou "fill" (recherche de parallax).
     via: Literal["segment", "fill"] = "segment"
 
 

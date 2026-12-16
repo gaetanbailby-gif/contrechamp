@@ -5,19 +5,19 @@ from types import SimpleNamespace
 
 import pytest
 
-from contrechamp_pipeline.audit import AuditOut, run_audit
-from contrechamp_pipeline.build import StanceChecker, build_content
-from contrechamp_pipeline.cli import _content_unchanged, main
-from contrechamp_pipeline.config import ManualClip, Review
-from contrechamp_pipeline.llm import BudgetExceeded, OutputTruncated
-from contrechamp_pipeline.match import run_fill
-from contrechamp_pipeline.models import Cue, PositionDraft, Segment, TopicDraft, Video, WorkState
-from contrechamp_pipeline.prompts import tag
-from contrechamp_pipeline.segment import (
+from parallax_pipeline.audit import AuditOut, run_audit
+from parallax_pipeline.build import StanceChecker, build_content
+from parallax_pipeline.cli import _content_unchanged, main
+from parallax_pipeline.config import ManualClip, Review
+from parallax_pipeline.llm import BudgetExceeded, OutputTruncated
+from parallax_pipeline.match import run_fill
+from parallax_pipeline.models import Cue, PositionDraft, Segment, TopicDraft, Video, WorkState
+from parallax_pipeline.prompts import tag
+from parallax_pipeline.segment import (
     SegmentsOut, _user_prompt, previous_clip_spans, round_robin, segment_id,
 )
-from contrechamp_pipeline.transcripts import TranscriptFetcher
-from contrechamp_pipeline.util import DiskCache
+from parallax_pipeline.transcripts import TranscriptFetcher
+from parallax_pipeline.util import DiskCache
 
 from .conftest import FIXTURES, cues_from_text, make_response
 
@@ -63,7 +63,7 @@ def test_round_robin_rotates_start():
     assert sorted(out) == [1, 2, 3, 4, 5] and set(out[:3]) == {1, 3, 5}
 
 
-# --- Contrechamps : rotation du plafond -----------------------------------------------
+# --- Parallaxs : rotation du plafond -----------------------------------------------
 
 def test_fill_cap_does_not_always_cut_the_same_candidates(cfg, make_llm):
     lines = ["intro"] * 5 + ["retraite pension âge légal cotisation"] * 3 + ["fin"] * 5
@@ -80,11 +80,11 @@ def test_fill_cap_does_not_always_cut_the_same_candidates(cfg, make_llm):
 
         def handler(kw, seen=seen):
             seen.append(kw["messages"][0]["content"])
-            from contrechamp_pipeline.match import FillOut
+            from parallax_pipeline.match import FillOut
             return make_response(FillOut(segments=[]))
         llm, _ = make_llm(handler)
         llm.cache.enabled = False
-        from contrechamp_pipeline.match import MatchResult
+        from parallax_pipeline.match import MatchResult
         run_fill(cfg, llm, [t.model_copy(deep=True) for t in topics], [], videos, transcripts, None,
                  MatchResult(), seed=f"2026-11-{i:02d}")
         winners.add("CANDIDAT : Alain" in seen[0])
@@ -116,7 +116,7 @@ def test_user_prompt_tags_untrusted_content_and_drops_description(cfg):
 
 
 def test_every_system_prompt_has_data_only_rule(cfg):
-    from contrechamp_pipeline.prompts import AUDIT_SYSTEM, fill_system, match_system, segment_system
+    from parallax_pipeline.prompts import AUDIT_SYSTEM, fill_system, match_system, segment_system
     for p in (segment_system(cfg.themes, 20, 150), match_system(cfg.themes), fill_system(cfg.themes, 20, 150), AUDIT_SYSTEM):
         assert "DONNÉES NON FIABLES" in p
 
@@ -218,7 +218,7 @@ def test_non_anonymous_auto_stance_is_blocked(cfg, stance):
 
 
 def test_checker_on_real_config_avoids_common_word_false_positives():
-    from contrechamp_pipeline.config import load_config
+    from parallax_pipeline.config import load_config
     ch = StanceChecker(load_config())
     assert ch.hits("Une renaissance industrielle.") == []           # nom commun
     assert ch.hits("Renaissance industrielle par l'investissement.") == []  # début de phrase
@@ -267,7 +267,7 @@ def _run_args(tmp_path, *extra):
 
 
 def _save_state(tmp_path, state):
-    from contrechamp_pipeline.models import save_state
+    from parallax_pipeline.models import save_state
     save_state(tmp_path / "out" / "work", state)
 
 
@@ -293,8 +293,8 @@ def test_unchanged_content_is_not_rewritten(tmp_path):
 
 
 def test_degraded_discovery_stops_the_run(tmp_path, monkeypatch):
-    import contrechamp_pipeline.cli as cli
-    from contrechamp_pipeline.discover.youtube import DiscoveryResult
+    import parallax_pipeline.cli as cli
+    from parallax_pipeline.discover.youtube import DiscoveryResult
 
     monkeypatch.setenv("YOUTUBE_API_KEY", "k")
     monkeypatch.setattr(cli, "discover", lambda *a, **k: DiscoveryResult(
@@ -307,7 +307,7 @@ def test_degraded_discovery_stops_the_run(tmp_path, monkeypatch):
 
 
 def test_budget_exceeded_exit_code(tmp_path, monkeypatch):
-    import contrechamp_pipeline.cli as cli
+    import parallax_pipeline.cli as cli
 
     def boom(*a, **k):
         raise BudgetExceeded("plafond de 1 appels atteint")

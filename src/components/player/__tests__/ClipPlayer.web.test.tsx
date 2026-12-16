@@ -49,7 +49,7 @@ function props(c: Clip, patch: Partial<ClipPlayerProps> = {}): ClipPlayerProps {
 const listeners: ((e: { source: unknown; data: unknown }) => void)[] = [];
 beforeAll(() => {
   const w = globalThis as unknown as Record<string, unknown>;
-  w.location = { origin: 'https://contrechamp.test' };
+  w.location = { origin: 'https://parallax.test' };
   w.addEventListener = (_: string, fn: (e: { source: unknown; data: unknown }) => void) => listeners.push(fn);
   w.removeEventListener = () => {};
 });
@@ -73,7 +73,7 @@ describe('ClipPlayer (web)', () => {
     expect(src).toContain('end=90');
     expect(src).toContain('mute=1');
     expect(src).toContain('enablejsapi=1');
-    expect(src).toContain(`origin=${encodeURIComponent('https://contrechamp.test')}`);
+    expect(src).toContain(`origin=${encodeURIComponent('https://parallax.test')}`);
     expect(frame.props.allow).toContain('autoplay');
     expect(frame.props.style.pointerEvents).toBe('none');
     expect(

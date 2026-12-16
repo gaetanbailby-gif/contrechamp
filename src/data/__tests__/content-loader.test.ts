@@ -33,7 +33,7 @@ beforeEach(async () => {
 describe('joinUrl / resolveContentUrl', () => {
   it('joins without double slashes', () => {
     expect(joinUrl('', 'content.json')).toBe('/content.json');
-    expect(joinUrl('/contrechamp/', '/content.json')).toBe('/contrechamp/content.json');
+    expect(joinUrl('/parallax/', '/content.json')).toBe('/parallax/content.json');
     expect(joinUrl('https://x.org/app', 'content.json')).toBe('https://x.org/app/content.json');
   });
 
@@ -190,7 +190,7 @@ describe('loadContent', () => {
   });
 
   it('ignores an invalid cache', async () => {
-    await AsyncStorage.setItem('contrechamp:v1:contentCache', '{not json');
+    await AsyncStorage.setItem('parallax:v1:contentCache', '{not json');
     expect(await readCachedContent()).toBeNull();
   });
 });

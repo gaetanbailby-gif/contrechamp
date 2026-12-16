@@ -3,11 +3,11 @@ from datetime import date
 import httpx
 import respx
 
-from contrechamp_pipeline.config import compute_attribution
-from contrechamp_pipeline.discover.youtube import (
+from parallax_pipeline.config import compute_attribution
+from parallax_pipeline.discover.youtube import (
     API_BASE, YouTubeClient, discover, list_recent_uploads, uploads_playlist_id,
 )
-from contrechamp_pipeline.util import DiskCache
+from parallax_pipeline.util import DiskCache
 
 VIDEOS = {
     # id: (channelId, title, duration, embeddable, publishedAt)
@@ -145,7 +145,7 @@ def test_channel_resolution_cache_never_expires(tmp_path):
 
 
 def test_ambiguous_aliases_are_search_only(cfg):
-    from contrechamp_pipeline.config import CandidateConfig
+    from parallax_pipeline.config import CandidateConfig
     cands = [
         CandidateConfig(id="edouard-philippe", name="Édouard Philippe", party="Horizons", partyShort="HOR",
                         status="declared", aliases=["Philippe", "Edouard Philippe"]),

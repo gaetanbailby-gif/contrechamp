@@ -53,7 +53,7 @@ async function mount() {
 }
 
 async function stored(key: string) {
-  const raw = await AsyncStorage.getItem(`contrechamp:v1:${key}`);
+  const raw = await AsyncStorage.getItem(`parallax:v1:${key}`);
   return raw === null ? null : JSON.parse(raw);
 }
 
@@ -100,7 +100,7 @@ describe('AppProviders', () => {
   });
 
   it('restores stored settings and initialises the session mute', async () => {
-    await AsyncStorage.setItem('contrechamp:v1:settings', JSON.stringify({ startMuted: true, dataMode: 'demo' }));
+    await AsyncStorage.setItem('parallax:v1:settings', JSON.stringify({ startMuted: true, dataMode: 'demo' }));
     const root = await mount();
     expect(captured!.settings.settings.startMuted).toBe(true);
     expect(captured!.settings.settings.dataMode).toBe('demo');

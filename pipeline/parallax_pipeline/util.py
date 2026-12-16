@@ -13,7 +13,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any, Callable, Iterable, TypeVar
 
-log = logging.getLogger("contrechamp")
+log = logging.getLogger("parallax")
 
 T = TypeVar("T")
 R = TypeVar("R")

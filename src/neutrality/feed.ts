@@ -153,7 +153,7 @@ export function buildFeed(content: Content, options: BuildFeedOptions): FeedTopi
       break;
   }
 
-  // 3. Candidat en tête (équilibrage glouton) + ordre des contrechamps.
+  // 3. Candidat en tête (équilibrage glouton) + ordre des vues croisées.
   const leadCounts = new Map<string, number>(candidates.map((c) => [c.id, 0]));
   const feed: FeedTopic[] = [];
 

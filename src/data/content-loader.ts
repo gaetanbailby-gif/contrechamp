@@ -36,7 +36,7 @@ export interface LoadResult {
 export const FETCH_TIMEOUT_MS = 10_000;
 
 export const EMPTY_CONTENT: Content = {
-  meta: { schemaVersion: CONTENT_SCHEMA_VERSION, generatedAt: '', demo: false, title: 'Contrechamp' },
+  meta: { schemaVersion: CONTENT_SCHEMA_VERSION, generatedAt: '', demo: false, title: 'Parallax' },
   candidates: [],
   themes: [],
   topics: [],
@@ -49,7 +49,7 @@ export function getDemoContent(): Content {
   if (!demoCache) {
     const { content, errors } = validateContent(demoJson as unknown);
     demoCache = { content: content ?? { ...EMPTY_CONTENT, meta: { ...EMPTY_CONTENT.meta, demo: true } }, errors };
-    if (!content) console.warn('[contrechamp] Démo embarquée invalide :', errors.slice(0, 5));
+    if (!content) console.warn('[parallax] Démo embarquée invalide :', errors.slice(0, 5));
   }
   return demoCache.content;
 }

@@ -42,7 +42,7 @@ example
 /ios
 /android
 
-# Contrechamp
+# Parallax
 .mypy_cache/
 .ruff_cache/
 pipeline/.mypy_cache/

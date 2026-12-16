@@ -4,7 +4,7 @@
 2. repli : sous-titres automatiques via ``yt-dlp`` s'il est installé.
 
 YouTube bloque souvent ces requêtes depuis les IP de clouds (GitHub Actions…). Dans ce
-cas : définir ``CONTRECHAMP_TRANSCRIPT_PROXY`` (URL d'un proxy HTTP(S)) ou lancer
+cas : définir ``PARALLAX_TRANSCRIPT_PROXY`` (URL d'un proxy HTTP(S)) ou lancer
 l'étape ``transcripts`` en local (le cache disque est ensuite réutilisé).
 """
 
@@ -22,9 +22,9 @@ from typing import Any, Iterable
 from .models import Cue
 from .util import DiskCache
 
-log = logging.getLogger("contrechamp.transcripts")
+log = logging.getLogger("parallax.transcripts")
 
-PROXY_ENV = "CONTRECHAMP_TRANSCRIPT_PROXY"
+PROXY_ENV = "PARALLAX_TRANSCRIPT_PROXY"
 
 _NOISE = re.compile(r"\[(?:musique|music|applaudissements|applause|rires|laughter|inaudible)[^\]]*\]", re.I)
 

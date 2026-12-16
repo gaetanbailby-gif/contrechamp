@@ -2,7 +2,7 @@
  * Aléatoire DÉTERMINISTE pour le moteur de neutralité.
  *
  * Tout ce qui ressemble à du hasard dans le fil (mélange des questions,
- * départage du candidat « en tête », ordre des contrechamps) dérive d'une
+ * départage du candidat « en tête », ordre des vues croisées) dérive d'une
  * graine textuelle explicite : mêmes entrées → même résultat, sur tous les
  * appareils. Aucune donnée d'usage n'intervient.
  */

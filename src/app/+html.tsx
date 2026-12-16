@@ -12,7 +12,7 @@ import { ScrollViewStyleReset, useServerDocumentContext } from 'expo-router/html
 
 const BG = '#0A0A0C';
 
-/** Préfixe de chemin de l'export (EXPO_BASE_URL, ex. « /contrechamp »), sans barre finale. */
+/** Préfixe de chemin de l'export (EXPO_BASE_URL, ex. « /parallax »), sans barre finale. */
 const BASE_URL = (process.env.EXPO_BASE_URL ?? '').replace(/\/+$/, '');
 
 const GLOBAL_CSS = `
@@ -34,7 +34,7 @@ export default function Root({ children }: { children: ReactNode }) {
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-        <meta name="apple-mobile-web-app-title" content="Contrechamp" />
+        <meta name="apple-mobile-web-app-title" content="Parallax" />
         <meta name="format-detection" content="telephone=no" />
         <link rel="manifest" href={`${BASE_URL}/manifest.json`} />
         <link rel="apple-touch-icon" href={`${BASE_URL}/icons/apple-touch-icon.png`} />

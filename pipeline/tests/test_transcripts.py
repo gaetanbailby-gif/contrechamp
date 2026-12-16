@@ -1,7 +1,7 @@
 from types import SimpleNamespace
 
-from contrechamp_pipeline.transcripts import TranscriptFetcher, cues_text, normalize_cues, parse_json3
-from contrechamp_pipeline.util import DiskCache
+from parallax_pipeline.transcripts import TranscriptFetcher, cues_text, normalize_cues, parse_json3
+from parallax_pipeline.util import DiskCache
 
 
 def test_normalize_cues_mixed_inputs():

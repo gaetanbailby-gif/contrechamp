@@ -3,9 +3,9 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "contrechamp-pipeline"
+name = "parallax-pipeline"
 version = "0.1.0"
-description = "Pipeline de contenu de Contrechamp : extraits vidéo publics -> public/content.json"
+description = "Pipeline de contenu de Parallax : extraits vidéo publics -> public/content.json"
 requires-python = ">=3.11"
 # Bornes : le code dépend d'API propres à ces versions (messages.create +
 # output_config.format, exceptions 1.x de youtube-transcript-api…). Versions exactes et
@@ -25,10 +25,10 @@ ytdlp = ["yt-dlp>=2025.1.1"]
 dev = ["pytest", "respx"]
 
 [project.scripts]
-contrechamp-pipeline = "contrechamp_pipeline.cli:main"
+parallax-pipeline = "parallax_pipeline.cli:main"
 
 [tool.setuptools.packages.find]
-include = ["contrechamp_pipeline*"]
+include = ["parallax_pipeline*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

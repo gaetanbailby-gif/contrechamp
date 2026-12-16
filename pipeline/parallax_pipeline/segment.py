@@ -15,7 +15,7 @@ from .prompts import segment_system, tag
 from .transcripts import cues_text, format_for_prompt
 from .util import normalize_text, ordered_map, rotate, round_sec
 
-log = logging.getLogger("contrechamp.segment")
+log = logging.getLogger("parallax.segment")
 
 
 # ---------------------------------------------------------------------------

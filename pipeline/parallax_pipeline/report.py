@@ -81,7 +81,7 @@ def render_report(
     rows, balance_warnings = compute_balance(content)
     meta = content["meta"]
     out: list[str] = []
-    out.append("# Rapport du pipeline Contrechamp")
+    out.append("# Rapport du pipeline Parallax")
     out.append("")
     out.append(f"- Généré le : {meta['generatedAt']}")
     out.append(f"- Mode : {mode}")
@@ -105,7 +105,7 @@ def render_report(
         out.append(f"- Extraits repris remplacés par une nouvelle segmentation du même passage : {stats.superseded}")
     if state is not None and mode != "manual-only":
         if state.runSeed:
-            out.append(f"- Graine des rotations équitables (découverte, segmentation, contrechamps) : {state.runSeed}")
+            out.append(f"- Graine des rotations équitables (découverte, segmentation, parallaxs) : {state.runSeed}")
         if state.discoveryOrder:
             out.append(f"- Ordre de traitement à la découverte : {', '.join(state.discoveryOrder)}")
         if state.discoveryDegraded:

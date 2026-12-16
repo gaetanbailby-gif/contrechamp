@@ -243,7 +243,7 @@ class Settings(BaseModel):
     #: Plafond de morceaux analysés par (vidéo, candidat) : ~1 h 50 avec 1200/120 s.
     max_chunks_per_video: int = 6
 
-    # Rapprochement / contrechamps
+    # Rapprochement / parallaxs
     max_clips_per_position: int = 3
     fill_enabled: bool = True
     fill_max_windows: int = 3
@@ -451,7 +451,7 @@ class Config:
 
 def load_config(paths: Paths | None = None) -> Config:
     paths = paths or Paths()
-    env_root = os.environ.get("CONTRECHAMP_ROOT")
+    env_root = os.environ.get("PARALLAX_ROOT")
     if env_root and paths.root == REPO_ROOT:
         paths.root = Path(env_root)
     cfg_dir = paths.config_dir

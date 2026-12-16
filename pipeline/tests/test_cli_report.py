@@ -2,9 +2,9 @@ import json
 
 from jsonschema import Draft202012Validator
 
-from contrechamp_pipeline.cli import main
-from contrechamp_pipeline.config import REPO_ROOT
-from contrechamp_pipeline.report import compute_balance
+from parallax_pipeline.cli import main
+from parallax_pipeline.config import REPO_ROOT
+from parallax_pipeline.report import compute_balance
 
 from .conftest import FIXTURES
 
@@ -65,7 +65,7 @@ def test_balance_report():
 
 
 def test_empty_result_does_not_overwrite_public(tmp_path, monkeypatch):
-    import contrechamp_pipeline.config as config_mod
+    import parallax_pipeline.config as config_mod
     root = tmp_path / "repo"
     (root / "shared").mkdir(parents=True)
     for f in ("themes.json", "content.schema.json"):

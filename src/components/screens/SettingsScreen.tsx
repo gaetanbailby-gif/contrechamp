@@ -219,7 +219,7 @@ export function SettingsScreen() {
 
         <SectionTitle style={styles.section}>À propos</SectionTitle>
         <Card style={styles.about}>
-          <Text style={styles.aboutTitle}>Contrechamp</Text>
+          <Text style={styles.aboutTitle}>Parallax</Text>
           <Text style={styles.aboutText}>{`Version ${version}`}</Text>
           <Text style={styles.aboutText}>
             Chaque idée, tous les points de vue. Une question, puis la réponse de chaque candidat, sans algorithme de recommandation et avec le même traitement pour tous.

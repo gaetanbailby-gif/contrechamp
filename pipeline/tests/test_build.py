@@ -3,9 +3,9 @@ import json
 import httpx
 import respx
 
-from contrechamp_pipeline.build import build_content, manual_clip_to_schema, schema_errors
-from contrechamp_pipeline.config import ManualClip, Review
-from contrechamp_pipeline.models import PositionDraft, Segment, TopicDraft, Video, WorkState
+from parallax_pipeline.build import build_content, manual_clip_to_schema, schema_errors
+from parallax_pipeline.config import ManualClip, Review
+from parallax_pipeline.models import PositionDraft, Segment, TopicDraft, Video, WorkState
 
 
 def _state():

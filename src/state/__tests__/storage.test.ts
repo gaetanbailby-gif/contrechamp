@@ -13,20 +13,20 @@ beforeEach(async () => {
 
 describe('storage', () => {
   it('prefixes keys', () => {
-    expect(STORAGE_PREFIX).toBe('contrechamp:v1:');
-    expect(storageKey('settings')).toBe('contrechamp:v1:settings');
+    expect(STORAGE_PREFIX).toBe('parallax:v1:');
+    expect(storageKey('settings')).toBe('parallax:v1:settings');
   });
 
   it('round-trips JSON values', async () => {
     expect(await setJSON('settings', { a: 1, b: [true] })).toBe(true);
-    expect(await AsyncStorage.getItem('contrechamp:v1:settings')).toBe('{"a":1,"b":[true]}');
+    expect(await AsyncStorage.getItem('parallax:v1:settings')).toBe('{"a":1,"b":[true]}');
     expect(await getJSON('settings', null)).toEqual({ a: 1, b: [true] });
     expect(await removeJSON('settings')).toBe(true);
     expect(await getJSON('settings', 'fallback')).toBe('fallback');
   });
 
   it('returns the fallback on invalid JSON', async () => {
-    await AsyncStorage.setItem('contrechamp:v1:ratings', '{oops');
+    await AsyncStorage.setItem('parallax:v1:ratings', '{oops');
     expect(await getJSON('ratings', [])).toEqual([]);
   });
 

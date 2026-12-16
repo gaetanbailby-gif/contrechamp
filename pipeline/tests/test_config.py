@@ -1,4 +1,4 @@
-from contrechamp_pipeline.config import PIPELINE_DIR, Paths, REPO_ROOT, load_candidates, load_config, load_media
+from parallax_pipeline.config import PIPELINE_DIR, Paths, REPO_ROOT, load_candidates, load_config, load_media
 
 
 def test_fixture_config_loads(cfg):

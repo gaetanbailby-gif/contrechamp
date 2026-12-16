@@ -1,8 +1,8 @@
 """Interface en ligne de commande.
 
-    python -m contrechamp_pipeline run              # toutes les étapes
-    python -m contrechamp_pipeline run --manual-only  # sans aucune clé d'API
-    python -m contrechamp_pipeline discover | transcripts | segment | match | audit | build
+    python -m parallax_pipeline run              # toutes les étapes
+    python -m parallax_pipeline run --manual-only  # sans aucune clé d'API
+    python -m parallax_pipeline discover | transcripts | segment | match | audit | build
 """
 
 from __future__ import annotations
@@ -28,7 +28,7 @@ from .segment import run_segmentation
 from .transcripts import TranscriptFetcher
 from .util import DiskCache, read_json, write_json
 
-log = logging.getLogger("contrechamp")
+log = logging.getLogger("parallax")
 
 STEPS = ["discover", "transcripts", "segment", "match", "audit", "build"]
 
@@ -150,7 +150,7 @@ def step_transcripts(ctx: Context) -> None:
     if fetcher.blocked:
         ctx.state.warnings.append(
             f"{fetcher.blocked} transcription(s) bloquée(s) par YouTube (IP de cloud ?). Lancer l'étape "
-            "« transcripts » en local ou définir CONTRECHAMP_TRANSCRIPT_PROXY, puis relancer."
+            "« transcripts » en local ou définir PARALLAX_TRANSCRIPT_PROXY, puis relancer."
         )
     if fetcher.errors:
         ctx.state.warnings.append(
@@ -184,7 +184,7 @@ def step_match(ctx: Context) -> None:
     ctx.state.audited = False
     ctx.state.auditFailed = []
     write_json(ctx.paths.work_dir / "match_log.json", res.log)
-    log.info("Rapprochement : %d question(s), %d contrechamp(s) ajouté(s).", len(res.topics), len(res.new_segments))
+    log.info("Rapprochement : %d question(s), %d parallax(s) ajouté(s).", len(res.topics), len(res.new_segments))
 
 
 def step_audit(ctx: Context) -> None:
@@ -281,7 +281,7 @@ def _write_abort_report(ctx: Context, title: str, message: str) -> None:
     report_path = Path(ctx.args.report).resolve() if ctx.args.report else ctx.paths.report
     u = ctx.usage
     lines = [
-        "# Rapport du pipeline Contrechamp", "", f"## {title}", "", message, "",
+        "# Rapport du pipeline Parallax", "", f"## {title}", "", message, "",
         "Rien n'a été publié lors de ce passage.", "",
         f"- Appels Claude : {u.calls} (+ {u.cached_calls} repris du cache disque) ; "
         f"coût estimé : {u.cost_usd():.2f} $",
@@ -299,7 +299,7 @@ def _write_abort_report(ctx: Context, title: str, message: str) -> None:
 
 
 def make_parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(prog="contrechamp_pipeline", description="Pipeline de contenu de Contrechamp.")
+    p = argparse.ArgumentParser(prog="parallax_pipeline", description="Pipeline de contenu de Parallax.")
     p.add_argument("--version", action="version", version=__version__)
     sub = p.add_subparsers(dest="command", required=True)
     for name in ["run", *STEPS]:

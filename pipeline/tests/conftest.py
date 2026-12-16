@@ -6,10 +6,10 @@ from typing import Any, Callable
 
 import pytest
 
-from contrechamp_pipeline.config import REPO_ROOT, Paths, load_config
-from contrechamp_pipeline.llm import ClaudeClient, UsageLog
-from contrechamp_pipeline.models import Cue
-from contrechamp_pipeline.util import DiskCache
+from parallax_pipeline.config import REPO_ROOT, Paths, load_config
+from parallax_pipeline.llm import ClaudeClient, UsageLog
+from parallax_pipeline.models import Cue
+from parallax_pipeline.util import DiskCache
 
 FIXTURES = Path(__file__).parent / "fixtures"
 

@@ -34,7 +34,7 @@ from ..config import CandidateConfig, Config
 from ..models import Video
 from ..util import DiskCache, contains_name, parse_iso_duration, rotate
 
-log = logging.getLogger("contrechamp.discover")
+log = logging.getLogger("parallax.discover")
 
 API_BASE = "https://www.googleapis.com/youtube/v3"
 

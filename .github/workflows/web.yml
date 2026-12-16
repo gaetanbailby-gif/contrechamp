@@ -1,6 +1,6 @@
 name: Web (GitHub Pages)
 
-# Teste puis publie la version web / PWA de Contrechamp sur GitHub Pages,
+# Teste puis publie la version web / PWA de Parallax sur GitHub Pages,
 # sous https://<compte>.github.io/<dépôt>/.
 # Prérequis : Settings > Pages > Source : « GitHub Actions ».
 #

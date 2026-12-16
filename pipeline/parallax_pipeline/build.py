@@ -20,7 +20,7 @@ from .segment import overlap_ratio
 from .urls import parse_video_url
 from .util import dump_json, normalize_text, parse_timestamp, round_sec, slugify, stable_hash
 
-log = logging.getLogger("contrechamp.build")
+log = logging.getLogger("parallax.build")
 
 UNOFFICIAL_NOTICE = (
     "Liste des candidats non officielle jusqu'à la publication par le Conseil constitutionnel."
@@ -51,7 +51,7 @@ vérifiée automatiquement dans la transcription.
 
 **Questions communes.** Les extraits sont regroupés sous des questions formulées de façon \
 neutre. Pour chaque question, les transcriptions des autres candidats sont explorées afin de \
-trouver leur propre réponse (contrechamp). L'absence d'extrait signifie seulement qu'aucune \
+trouver leur propre réponse (parallax). L'absence d'extrait signifie seulement qu'aucune \
 intervention n'a été trouvée dans les sources analysées.
 
 **Contrôle de neutralité.** Un second passage relit toutes les questions, résumés et \

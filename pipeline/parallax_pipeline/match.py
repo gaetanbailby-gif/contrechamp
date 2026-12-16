@@ -1,4 +1,4 @@
-"""Rapprochement : questions canoniques communes + recherche active des contrechamps."""
+"""Rapprochement : questions canoniques communes + recherche active des parallaxs."""
 
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ from .segment import PreviousSpans, SegmentOut, previous_clip_spans, round_robin
 from .transcripts import format_for_prompt
 from .util import normalize_text, ordered_map, seeded_int, slugify
 
-log = logging.getLogger("contrechamp.match")
+log = logging.getLogger("parallax.match")
 
 
 class TopicOut(BaseModel):
@@ -171,7 +171,7 @@ def build_topics(
 
 
 # ---------------------------------------------------------------------------
-# Contrechamps : recherche des positions manquantes
+# Parallaxs : recherche des positions manquantes
 # ---------------------------------------------------------------------------
 
 
@@ -246,7 +246,7 @@ def run_fill(
     )
     skipped = sum(len(v) for v in per_cand.values()) - len(jobs)
     if skipped > 0:
-        result.log.append(f"Contrechamps : {skipped} recherche(s) non effectuée(s) (plafond fill_max_calls atteint, "
+        result.log.append(f"Parallaxs : {skipped} recherche(s) non effectuée(s) (plafond fill_max_calls atteint, "
                           f"réparti tour par tour, départ tournant ; graine « {seed} »).")
 
     system = fill_system(cfg.themes, s.min_segment_seconds, s.max_segment_seconds)
@@ -279,7 +279,7 @@ def run_fill(
             v = videos[raw.video_id]
             bounds, reason = validate_segment(raw, transcripts[v.id], v.durationSec, s, cfg.theme_ids)
             if bounds is None:
-                result.log.append(f"Contrechamp écarté {cand.id} / {topic.id} : {reason}")
+                result.log.append(f"Parallax écarté {cand.id} / {topic.id} : {reason}")
                 continue
             if any(o.videoId == v.id and o.candidateId == cand.id and min(o.end, bounds[1]) - max(o.start, bounds[0]) > 0
                    for o in segments + result.new_segments + added):
@@ -299,7 +299,7 @@ def run_fill(
                                                  segmentIds=[sg.id for sg in added]))
             topic.positions.sort(key=lambda p: p.candidateId)
             result.new_segments.extend(added)
-            result.log.append(f"Contrechamp trouvé : {cand.id} sur « {topic.id} » ({len(added)} extrait(s)).")
+            result.log.append(f"Parallax trouvé : {cand.id} sur « {topic.id} » ({len(added)} extrait(s)).")
 
 
 def _neg(date_str: str) -> str:

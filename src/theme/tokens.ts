@@ -1,5 +1,5 @@
 /**
- * Design tokens — Contrechamp.
+ * Design tokens — Parallax.
  *
  * Principe de neutralité visuelle : l'interface est MONOCHROME (blanc sur
  * quasi-noir). Aucune couleur n'est associée à un candidat ou à un parti

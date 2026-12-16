@@ -155,7 +155,7 @@ describe('validateContent', () => {
     delete raw.meta.title;
     const { content, errors } = validateContent(raw);
     expect(content!.topics[0].updatedAt).toBe('2026-12-10');
-    expect(content!.meta.title).toBe('Contrechamp');
+    expect(content!.meta.title).toBe('Parallax');
     expect(errors.length).toBe(2);
   });
 });

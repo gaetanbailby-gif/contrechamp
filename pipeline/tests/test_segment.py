@@ -2,9 +2,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from contrechamp_pipeline.llm import OutputTruncated
-from contrechamp_pipeline.models import Segment, Video
-from contrechamp_pipeline.segment import (
+from parallax_pipeline.llm import OutputTruncated
+from parallax_pipeline.models import Segment, Video
+from parallax_pipeline.segment import (
     SegmentOut, SegmentsOut, chunk_cues, dedupe_segments, fuzzy_contains, run_segmentation,
     snap_bounds, validate_segment,
 )

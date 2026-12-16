@@ -33,7 +33,7 @@ from pydantic import BaseModel, ValidationError
 from .config import Settings
 from .util import DiskCache, stable_hash
 
-log = logging.getLogger("contrechamp.llm")
+log = logging.getLogger("parallax.llm")
 
 M = TypeVar("M", bound=BaseModel)
 

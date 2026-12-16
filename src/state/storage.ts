@@ -1,12 +1,12 @@
 /**
  * Stockage local JSON (AsyncStorage, fonctionne aussi sur le web).
- * Toutes les clés sont préfixées "contrechamp:v1:". Aucune fonction ne lève
+ * Toutes les clés sont préfixées "parallax:v1:". Aucune fonction ne lève
  * d'exception : en cas d'erreur (stockage indisponible, JSON invalide…),
  * la lecture renvoie la valeur par défaut et l'écriture renvoie false.
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-export const STORAGE_PREFIX = 'contrechamp:v1:';
+export const STORAGE_PREFIX = 'parallax:v1:';
 
 /** Clés connues (§4.3). D'autres clés libres restent possibles. */
 export type StorageKey = 'settings' | 'ratings' | 'userClips' | 'contentCache';

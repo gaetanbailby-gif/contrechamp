@@ -143,7 +143,7 @@ export function YouTubeWeb({
   const handleLoad = useCallback(() => {
     if (revealTimer.current) clearTimeout(revealTimer.current);
     revealTimer.current = setTimeout(() => setStarted(true), REVEAL_FALLBACK_MS);
-    post({ event: 'listening', id: `contrechamp-${clip.id}`, channel: 'widget' });
+    post({ event: 'listening', id: `parallax-${clip.id}`, channel: 'widget' });
   }, [post, clip.id]);
 
   useEffect(() => {
@@ -155,7 +155,7 @@ export function YouTubeWeb({
         clearInterval(id);
         return;
       }
-      post({ event: 'listening', id: `contrechamp-${clip.id}`, channel: 'widget' });
+      post({ event: 'listening', id: `parallax-${clip.id}`, channel: 'widget' });
     }, 500);
     return () => clearInterval(id);
   }, [ready, post, clip.id]);

@@ -1,4 +1,4 @@
-# Installer Contrechamp sur iPhone
+# Installer Parallax sur iPhone
 
 Trois méthodes, de la plus simple à la plus complète :
 
@@ -17,7 +17,7 @@ Le contenu réel (au lieu de la démonstration) est expliqué en [section 4](#4-
 
 1. Créez un compte sur [github.com](https://github.com) si vous n'en avez pas.
 2. En haut à droite, **+ > New repository**.
-   - **Repository name** : `contrechamp` (évitez le nom `<votre-compte>.github.io`,
+   - **Repository name** : `parallax` (évitez le nom `<votre-compte>.github.io`,
      qui changerait l'adresse du site).
    - **Public** : GitHub Pages est gratuit pour les dépôts publics (les dépôts privés
      demandent un abonnement payant).
@@ -30,9 +30,9 @@ Le contenu réel (au lieu de la démonstration) est expliqué en [section 4](#4-
    ```bash
    git init            # seulement si le dossier n'est pas déjà un dépôt git
    git add -A
-   git commit -m "Contrechamp"
+   git commit -m "Parallax"
    git branch -M main
-   git remote add origin https://github.com/<votre-compte>/contrechamp.git
+   git remote add origin https://github.com/<votre-compte>/parallax.git
    git push -u origin main
    ```
 
@@ -59,7 +59,7 @@ Aucun compte développeur. L'app tourne depuis votre ordinateur : il doit rester
 4. Visez le **QR code** affiché avec l'**appareil photo** de l'iPhone, touchez la bannière
    « Ouvrir dans Expo Go ».
 
-Tous les modules natifs utilisés par Contrechamp (vidéo, WebView, stockage, haptique…)
+Tous les modules natifs utilisés par Parallax (vidéo, WebView, stockage, haptique…)
 sont inclus dans Expo Go : rien à compiler.
 
 **Problèmes fréquents**
@@ -89,7 +89,7 @@ vérification des types, exporte la version web et la publie.
 
 - Pour le lancer à la main : onglet **Actions > Web (GitHub Pages) > Run workflow**.
 - Après 3 à 5 minutes, l'adresse apparaît dans le résumé du workflow et dans
-  **Settings > Pages** : `https://<votre-compte>.github.io/contrechamp/`.
+  **Settings > Pages** : `https://<votre-compte>.github.io/parallax/`.
 
 Si le déploiement est refusé avec un message sur l'environnement `github-pages`, vérifiez
 dans **Settings > Environments > github-pages** que la branche `main` est autorisée.
@@ -100,7 +100,7 @@ dans **Settings > Environments > github-pages** que la branche `main` est autori
    propose « Sur l'écran d'accueil » dans son menu Partager).
 2. Touchez **Partager** (le carré avec une flèche), puis **Sur l'écran d'accueil**,
    puis **Ajouter**.
-3. Ouvrez Contrechamp depuis son icône : plein écran, sans barre d'adresse.
+3. Ouvrez Parallax depuis son icône : plein écran, sans barre d'adresse.
 
 Vos avis et réglages sont stockés dans le navigateur de l'iPhone. La lecture
 automatique démarre son coupé (règle de Safari) : touchez le bouton son.
@@ -130,9 +130,9 @@ L'app est compilée dans le cloud par Expo (EAS) : **aucun Mac n'est nécessaire
 
 ### 3.2 Configurer le projet
 
-1. **Identifiant de l'app** : `app.json` contient `"bundleIdentifier": "app.contrechamp.ios"`.
+1. **Identifiant de l'app** : `app.json` contient `"bundleIdentifier": "app.parallax.ios"`.
    Cet identifiant doit être unique sur tout l'App Store. S'il est déjà pris, remplacez-le
-   par le vôtre (par exemple `com.votrenom.contrechamp`) **avant la première
+   par le vôtre (par exemple `com.votrenom.parallax`) **avant la première
    compilation**, puis ne le changez plus.
 2. Reliez le projet à votre compte Expo :
 
@@ -154,7 +154,7 @@ L'app est compilée dans le cloud par Expo (EAS) : **aucun Mac n'est nécessaire
    pour les profils `preview` et `production`, avec l'adresse publiée par GitHub Pages :
 
    ```json
-   "env": { "EXPO_PUBLIC_CONTENT_URL": "https://<votre-compte>.github.io/contrechamp/content.json" }
+   "env": { "EXPO_PUBLIC_CONTENT_URL": "https://<votre-compte>.github.io/parallax/content.json" }
    ```
 
    Laissée vide, l'app native affiche la démonstration ; l'adresse peut aussi être saisie
@@ -206,12 +206,12 @@ Les profils de `eas.json` :
    ```
 
    La première fois, EAS demande vos identifiants Apple et crée l'app dans
-   **App Store Connect** (nom « Contrechamp » ; si ce nom est déjà pris sur l'App Store,
+   **App Store Connect** (nom « Parallax » ; si ce nom est déjà pris sur l'App Store,
    choisissez-en un proche). Vous pouvez ensuite renseigner `appleId`, `ascAppId` et
    `appleTeamId` dans la section `submit.production.ios` de `eas.json` pour ne plus
    avoir à répondre.
 3. Sur [appstoreconnect.apple.com](https://appstoreconnect.apple.com) > **Apps >
-   Contrechamp > TestFlight** : la compilation apparaît après 5 à 30 minutes de
+   Parallax > TestFlight** : la compilation apparaît après 5 à 30 minutes de
    traitement. La question sur le chiffrement est déjà réglée
    (`ITSAppUsesNonExemptEncryption: false` dans `app.json`).
 4. Dans **Internal Testing**, créez un groupe et ajoutez-vous (ainsi que, si vous le
@@ -241,7 +241,7 @@ secret**. Ajoutez :
 | `YOUTUBE_API_KEY` | Oui, pour la recherche automatique | Console Google Cloud : créer un projet, activer « YouTube Data API v3 », **Identifiants > Créer des identifiants > Clé API** (gratuit). |
 | `ANTHROPIC_API_KEY` | Oui, pour la recherche automatique | [console.anthropic.com](https://console.anthropic.com) > **API Keys** (payant, environ 25 à 45 $ par passage complet). |
 | `META_OEMBED_TOKEN` | Non | Jeton d'application Meta, pour les titres et miniatures Instagram et Facebook. |
-| `CONTRECHAMP_TRANSCRIPT_PROXY` | Non | Proxy HTTP(S), si YouTube bloque les sous-titres depuis GitHub. |
+| `PARALLAX_TRANSCRIPT_PROXY` | Non | Proxy HTTP(S), si YouTube bloque les sous-titres depuis GitHub. |
 
 Sans les deux premiers, le workflow publie seulement les extraits ajoutés à la main dans
 `pipeline/config/manual_clips.yaml`.
@@ -253,7 +253,7 @@ Sans les deux premiers, le workflow publie seulement les extraits ajoutés à la
 
 Le workflow enregistre `public/content.json` dans le dépôt ; à la fin, le workflow
 « Web (GitHub Pages) » republie le site. La web app et l'app native (si
-`EXPO_PUBLIC_CONTENT_URL` pointe vers `https://<votre-compte>.github.io/contrechamp/content.json`)
+`EXPO_PUBLIC_CONTENT_URL` pointe vers `https://<votre-compte>.github.io/parallax/content.json`)
 chargent alors le nouveau contenu à leur prochaine ouverture, sans recompilation.
 
 Si le workflow échoue au moment de publier (« Permission denied »), allez dans

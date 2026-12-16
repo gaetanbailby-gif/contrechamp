@@ -1,4 +1,4 @@
-# Pipeline de contenu Contrechamp
+# Pipeline de contenu Parallax
 
 Ce dossier produit `public/content.json`, le fichier lu par l'application, à partir de
 vidéos publiques des candidats à l'élection présidentielle de 2027 : discours, interviews,
@@ -16,7 +16,7 @@ règles publiques de `docs/ARCHITECTURE.md` §1.1.
 | Découverte | `discover` | YouTube Data API v3 : vidéos récentes des chaînes officielles des candidats, et toutes les mises en ligne des chaînes de `config/media.yaml` depuis le début de la fenêtre, dont chaque candidat retient celles qui le nomment. |
 | Transcriptions | `transcripts` | Sous-titres français horodatés (`youtube-transcript-api`, repli `yt-dlp`). |
 | Segmentation | `segment` | Claude repère les passages (20 s à 2 min 30) où **le candidat lui-même** exprime une idée précise : bornes, résumé attribué, citation verbatim, thème, question, position. |
-| Rapprochement | `match` | Claude regroupe les extraits de tous les candidats sous des questions neutres communes (identifiants stables d'une semaine à l'autre), puis cherche activement la réponse des autres candidats dans leurs transcriptions (contrechamps). |
+| Rapprochement | `match` | Claude regroupe les extraits de tous les candidats sous des questions neutres communes (identifiants stables d'une semaine à l'autre), puis cherche activement la réponse des autres candidats dans leurs transcriptions (vues croisées). |
 | Audit | `audit` | Second passage de Claude sur chaque question, contexte, résumé et position : il repère les termes chargés, les cadrages déséquilibrés, les attributions manquantes et les noms dans les positions, puis il corrige. Chaque correction est consignée dans le rapport. |
 | Construction | `build` | Fusionne avec le contenu précédent, les extraits manuels et les relectures, valide le résultat contre le schéma, puis écrit `public/content.json` et le rapport. |
 
@@ -98,21 +98,21 @@ pip install -e ".[dev,ytdlp]"     # ytdlp : repli facultatif pour les sous-titre
   trouve l'une ou l'autre automatiquement.
 - Facultatif : `META_OEMBED_TOKEN` (jeton d'application Meta) pour récupérer le titre et la
   miniature des liens Instagram et Facebook. TikTok ne demande aucune clé.
-- Facultatif : `CONTRECHAMP_TRANSCRIPT_PROXY` (URL d'un proxy HTTP(S)) si YouTube bloque
+- Facultatif : `PARALLAX_TRANSCRIPT_PROXY` (URL d'un proxy HTTP(S)) si YouTube bloque
   les transcriptions.
 
 ## Commandes
 
 ```bash
-python -m contrechamp_pipeline run                     # toutes les étapes
-python -m contrechamp_pipeline run --manual-only       # sans aucune clé : extraits manuels seulement
-python -m contrechamp_pipeline run --dry-run           # aucun appel Claude ni réseau : caches seulement
-python -m contrechamp_pipeline discover --since 2026-11-01
-python -m contrechamp_pipeline transcripts
-python -m contrechamp_pipeline segment --candidates prenom-nom,autre-candidat
-python -m contrechamp_pipeline match
-python -m contrechamp_pipeline audit
-python -m contrechamp_pipeline build --out /tmp/content.json
+python -m parallax_pipeline run                     # toutes les étapes
+python -m parallax_pipeline run --manual-only       # sans aucune clé : extraits manuels seulement
+python -m parallax_pipeline run --dry-run           # aucun appel Claude ni réseau : caches seulement
+python -m parallax_pipeline discover --since 2026-11-01
+python -m parallax_pipeline transcripts
+python -m parallax_pipeline segment --candidates prenom-nom,autre-candidat
+python -m parallax_pipeline match
+python -m parallax_pipeline audit
+python -m parallax_pipeline build --out /tmp/content.json
 ```
 
 Options communes :
@@ -199,7 +199,7 @@ Hypothèse : environ 30 candidats actifs, 8 vidéos par candidat, effort `medium
 |---|---|---|
 | Segmentation | ~300 | 15 à 25 $ |
 | Rapprochement | ~20 | ~2 $ |
-| Contrechamps | ≤ 300 (`fill_max_calls`) | 8 à 15 $ |
+| Parallaxs | ≤ 300 (`fill_max_calls`) | 8 à 15 $ |
 | Audit | ~25 | ~2 $ |
 | **Total** | | **≈ 25 à 45 $** |
 
@@ -230,8 +230,8 @@ coûte beaucoup plus. `youtube_quota_budget` plafonne le passage.
   recherche. Leurs vidéos sont ajoutées à la main dans `config/manual_clips.yaml`.
 - **Transcriptions bloquées** : YouTube bloque souvent les requêtes de transcription
   venant d'IP de clouds (GitHub Actions…). Le rapport l'indique. Dans ce cas, lancez
-  `python -m contrechamp_pipeline transcripts` en local : le cache est ensuite réutilisé.
-  Vous pouvez aussi définir `CONTRECHAMP_TRANSCRIPT_PROXY`. Une vidéo sans sous-titres
+  `python -m parallax_pipeline transcripts` en local : le cache est ensuite réutilisé.
+  Vous pouvez aussi définir `PARALLAX_TRANSCRIPT_PROXY`. Une vidéo sans sous-titres
   français n'est pas analysée.
 - L'attribution par nom peut manquer des vidéos (titre et description sans le nom
   complet) ou en trouver d'autres (homonymes). Les extraits restent « non vérifiés » tant qu'une personne ne les
@@ -258,7 +258,7 @@ reviews:
     note: "C'est le journaliste qui parle."
 ```
 
-Puis `python -m contrechamp_pipeline build`. Aucun appel d'API n'est nécessaire.
+Puis `python -m parallax_pipeline build`. Aucun appel d'API n'est nécessaire.
 
 ## Ajouter des extraits manuels (`config/manual_clips.yaml`)
 

@@ -12,7 +12,7 @@ from .models import AuditChange, Segment, TopicDraft
 from .prompts import AUDIT_SYSTEM, tag
 from .util import contains_name, ordered_map
 
-log = logging.getLogger("contrechamp.audit")
+log = logging.getLogger("parallax.audit")
 
 
 class FlaggedOut(BaseModel):

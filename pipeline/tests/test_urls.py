@@ -1,7 +1,7 @@
 import pytest
 
-from contrechamp_pipeline.urls import parse_video_url
-from contrechamp_pipeline.util import parse_iso_duration, parse_timestamp, slugify, contains_name
+from parallax_pipeline.urls import parse_video_url
+from parallax_pipeline.util import parse_iso_duration, parse_timestamp, slugify, contains_name
 
 
 @pytest.mark.parametrize("url,platform,vid,aspect,start", [

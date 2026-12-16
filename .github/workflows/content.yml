@@ -63,7 +63,7 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
           META_OEMBED_TOKEN: ${{ secrets.META_OEMBED_TOKEN }}
-          CONTRECHAMP_TRANSCRIPT_PROXY: ${{ secrets.CONTRECHAMP_TRANSCRIPT_PROXY }}
+          PARALLAX_TRANSCRIPT_PROXY: ${{ secrets.PARALLAX_TRANSCRIPT_PROXY }}
           INPUT_SINCE: ${{ inputs.since }}
           INPUT_MANUAL_ONLY: ${{ inputs.manual_only }}
         run: |
@@ -71,12 +71,12 @@ jobs:
           if [ -n "$INPUT_SINCE" ]; then args+=(--since "$INPUT_SINCE"); fi
           if [ "$INPUT_MANUAL_ONLY" = "true" ]; then
             echo "::notice::Mode --manual-only demandé."
-            python -m contrechamp_pipeline run --manual-only
+            python -m parallax_pipeline run --manual-only
           elif [ -z "$ANTHROPIC_API_KEY" ] || [ -z "$YOUTUBE_API_KEY" ]; then
             echo "::notice::Secrets ANTHROPIC_API_KEY ou YOUTUBE_API_KEY absents : exécution en mode --manual-only."
-            python -m contrechamp_pipeline run --manual-only
+            python -m parallax_pipeline run --manual-only
           else
-            python -m contrechamp_pipeline run "${args[@]}"
+            python -m parallax_pipeline run "${args[@]}"
           fi
 
       # Ne publie que si public/content.json a changé (le pipeline ne le réécrit pas

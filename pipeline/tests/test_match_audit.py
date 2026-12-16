@@ -1,8 +1,8 @@
-from contrechamp_pipeline.audit import AuditOut, FlaggedOut, run_audit
-from contrechamp_pipeline.match import (
+from parallax_pipeline.audit import AuditOut, FlaggedOut, run_audit
+from parallax_pipeline.match import (
     FillOut, FillSegmentOut, TopicOut, TopicsOut, build_topics, keyword_windows, run_match,
 )
-from contrechamp_pipeline.models import Segment, Video
+from parallax_pipeline.models import Segment, Video
 
 from .conftest import cues_from_text, make_response
 
@@ -76,7 +76,7 @@ def test_run_match_with_fill(cfg, make_llm):
 
 
 def test_audit_applies_and_logs(cfg, make_llm):
-    from contrechamp_pipeline.models import PositionDraft, TopicDraft
+    from parallax_pipeline.models import PositionDraft, TopicDraft
     segs = [_seg("s1", "zoe-martin", stance="Zoé Martin veut 63 ans.")]
     topics = [TopicDraft(id="t1", themeId="retraites", question="Comment enfin sauver nos retraites ?",
                          positions=[PositionDraft(candidateId="zoe-martin", stance="Zoé Martin veut 63 ans.", segmentIds=["s1"])])]

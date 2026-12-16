@@ -65,7 +65,7 @@ export function readState(value: unknown): number | null {
 }
 
 /** Origine utilisée comme baseUrl de la page HTML qui enveloppe l'iframe (natif). */
-export const EMBED_BASE_URL = 'https://contrechamp.app/';
+export const EMBED_BASE_URL = 'https://parallax.app/';
 
 /**
  * Page HTML minimale contenant l'iframe TikTok en « cover » (9:16 remplit
