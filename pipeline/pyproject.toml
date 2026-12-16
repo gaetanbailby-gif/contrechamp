@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "contrechamp-pipeline"
+version = "0.1.0"
+description = "Pipeline de contenu de Contrechamp : extraits vidéo publics -> public/content.json"
+requires-python = ">=3.11"
+dependencies = [
+  "anthropic",
+  "pydantic>=2",
+  "pyyaml",
+  "jsonschema",
+  "httpx",
+  "youtube-transcript-api",
+  "python-dateutil",
+]
+
+[project.optional-dependencies]
+ytdlp = ["yt-dlp"]
+dev = ["pytest", "respx"]
+
+[project.scripts]
+contrechamp-pipeline = "contrechamp_pipeline.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["contrechamp_pipeline*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

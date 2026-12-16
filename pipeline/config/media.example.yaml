@@ -1,0 +1,16 @@
+# Format de config/media.yaml : liste FIXE de chaînes YouTube de médias, la même pour
+# tous les candidats. Exemple FICTIF.
+#
+# - youtube : URL de la chaîne (/@handle, /channel/UC… ou /user/…) ;
+# - youtubeChannelId : facultatif, évite une requête de résolution ;
+# - kind : public | private (information, non utilisée pour classer) ;
+# - équilibrer la liste (service public / privé, lignes éditoriales variées).
+
+updated: "2026-12-16"
+notice: "Liste fixe et équilibrée de médias, appliquée de la même manière à tous les candidats."
+media:
+  - name: Média Exemple
+    kind: public
+    youtube: https://www.youtube.com/@media-exemple
+    youtubeChannelId: UCyyyyyyyyyyyyyyyyyyyyyy
+    note: "Interviews politiques quotidiennes."

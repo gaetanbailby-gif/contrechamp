@@ -1,0 +1,40 @@
+# Extraits ajoutés à la main (curation humaine) : TikTok, Instagram, Facebook, ou
+# YouTube quand la transcription automatique n'est pas disponible.
+#
+# Règles de neutralité : même exigence pour tous les candidats ; résumé factuel à la
+# 3e personne, attribué, sans adjectif évaluatif ; « stance » sans nom propre.
+#
+# Champs :
+#   url          (obligatoire) lien de la vidéo originale
+#   candidate    (obligatoire) identifiant de config/candidates.yaml
+#   topic_id     question existante de public/content.json…
+#   topic_hint   …ou nouvelle question (formulation neutre et ouverte) + theme
+#   theme        identifiant de shared/themes.json (obligatoire avec topic_hint)
+#   start, end   bornes de l'extrait ("1:24", "84" ou 84) ; facultatives
+#   summary      (obligatoire) résumé neutre de ce qui est dit
+#   stance       position en une phrase (obligatoire si le candidat n'a pas encore
+#                de position sur cette question)
+#   quote        citation verbatim (facultatif)
+#   sourceName   compte ou média (sinon oEmbed, sinon « Compte officiel »)
+#   sourceTitle  titre publié (sinon oEmbed)
+#   sourceType   official | interview | debate | speech | program | other
+#   publishedAt  (obligatoire) date de publication YYYY-MM-DD
+#   verified     true si une personne a vérifié attribution, bornes et résumé
+#   id           identifiant de clip facultatif (sinon dérivé de l'URL)
+#
+# Exemple (commenté) :
+# clips:
+#   - url: https://www.tiktok.com/@compte/video/7400000000000000000
+#     candidate: prenom-nom
+#     topic_hint: "Quel âge légal de départ à la retraite ?"
+#     theme: retraites
+#     start: "0:05"
+#     end: "1:10"
+#     summary: "Il propose de ramener l'âge légal de départ à 62 ans."
+#     stance: "Ramener l'âge légal de départ à 62 ans."
+#     sourceName: "Compte TikTok officiel"
+#     sourceType: official
+#     publishedAt: "2026-12-10"
+#     verified: true
+
+clips: []

@@ -1,0 +1,28 @@
+# Format de config/candidates.yaml (ARCHITECTURE §8). Exemple FICTIF.
+# Le vrai fichier est tenu à jour à la main, avec ses sources.
+#
+# - id : kebab-case ASCII, stable (sert d'identifiant dans l'app) ;
+# - status : official (liste du Conseil constitutionnel) | declared | potential | withdrawn ;
+# - socials.youtube : chaîne officielle (URL /@handle ou /channel/UC…) parcourue par le pipeline ;
+# - youtubeChannelId, aliases, sources : propres au pipeline, NON publiés dans content.json ;
+# - l'ordre du fichier n'a aucune importance (traitement par ordre alphabétique des id).
+
+updated: "2026-12-16"
+notice: "Liste non officielle établie à partir de déclarations publiques."
+candidates:
+  - id: camille-exemple
+    name: Camille Exemple
+    party: Parti de l'Exemple
+    partyShort: PEX
+    status: declared
+    website: https://example.org
+    socials:
+      youtube: https://www.youtube.com/@camille-exemple
+      tiktok: https://www.tiktok.com/@camille-exemple
+      instagram: https://www.instagram.com/camille.exemple/
+      facebook: https://www.facebook.com/camille.exemple
+      x: https://x.com/camille_exemple
+    youtubeChannelId: UCxxxxxxxxxxxxxxxxxxxxxx   # facultatif (évite une résolution de handle)
+    aliases: ["C. Exemple", "Exemple"]          # variantes utilisées pour la recherche
+    sources:
+      - "https://example.org/declaration (déclaration de candidature, 01/09/2026)"

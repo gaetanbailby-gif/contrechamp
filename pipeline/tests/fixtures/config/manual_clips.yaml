@@ -1,0 +1,41 @@
+clips:
+  - url: https://www.tiktok.com/@zoe.martin/video/7400000000000000001
+    candidate: zoe-martin
+    topic_hint: "Quel âge légal de départ à la retraite ?"
+    theme: retraites
+    start: "0:05"
+    end: "1:10"
+    summary: "Elle propose de fixer l'âge légal de départ à 63 ans."
+    stance: "Fixer l'âge légal de départ à 63 ans."
+    sourceName: "Compte TikTok officiel"
+    publishedAt: 2026-12-10
+    verified: true
+  - url: https://youtu.be/AbCdEfGhIjK?t=1m30s
+    candidate: alain-durand
+    topic_id: quel-age-legal-de-depart-a-la-retraite
+    end: "3:00"
+    summary: "Il propose de maintenir l'âge légal de départ à 64 ans."
+    stance: "Maintenir l'âge légal de départ à 64 ans."
+    sourceName: "Radio Test"
+    sourceType: interview
+    publishedAt: "2026-12-08"
+  - url: https://www.instagram.com/reel/CxYz123AbC/
+    candidate: alain-durand
+    topic_hint: "Quelle politique pour le prix de l'énergie ?"
+    theme: ecologie-energie
+    summary: "Il propose de baisser la TVA sur l'électricité."
+    stance: "Baisser la TVA sur l'électricité."
+    publishedAt: "2026-12-05"
+  - url: https://example.org/pas-une-video
+    candidate: zoe-martin
+    topic_hint: "Question invalide"
+    theme: retraites
+    summary: "Ne doit pas être retenu."
+    stance: "Sans objet."
+    publishedAt: "2026-12-01"
+  - url: https://www.tiktok.com/@x/video/7400000000000000002
+    candidate: inconnu
+    topic_hint: "Question"
+    theme: retraites
+    summary: "Candidat inconnu."
+    publishedAt: "2026-12-01"

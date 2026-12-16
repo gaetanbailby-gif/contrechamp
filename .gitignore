@@ -41,3 +41,15 @@ example
 # generated native folders
 /ios
 /android
+
+# Contrechamp
+.mypy_cache/
+.ruff_cache/
+pipeline/.mypy_cache/
+pipeline/.ruff_cache/
+# Identifiants EAS / App Store Connect (ne jamais publier)
+credentials.json
+*.ipa
+*.apk
+*.aab
+.env

@@ -1,0 +1,7 @@
+updated: 2026-12-01
+notice: "Médias fictifs (tests)."
+media:
+  - name: Radio Test
+    kind: public
+    youtube: https://www.youtube.com/@radiotest
+    youtubeChannelId: UCmmmmmmmmmmmmmmmmmmmmmm

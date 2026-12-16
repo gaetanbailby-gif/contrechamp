@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="%LANG_ISO_CODE%">
+  <head>
+    <!--
+      Modèle HTML de l'export web en mode "single" (SPA, GitHub Pages).
+      En sortie "single", Expo utilise ce fichier et ignore src/app/+html.tsx
+      (qui ne sert qu'aux sorties "static" / "server") : garder les deux alignés.
+      Les liens marqués data-base-href sont préfixés au chargement par le baseUrl
+      de l'export (EXPO_BASE_URL), déduit du lien favicon qu'Expo insère.
+    -->
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Contrechamp" />
+    <meta name="format-detection" content="telephone=no" />
+    <title>%WEB_TITLE%</title>
+    <link rel="manifest" href="manifest.json" data-base-href="manifest.json" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" data-base-href="icons/apple-touch-icon.png" />
+    <style id="expo-reset">
+      html,
+      body {
+        height: 100%;
+        background-color: #0a0a0c;
+        color: #f5f5f7;
+        overscroll-behavior: none;
+      }
+      body {
+        margin: 0;
+        overflow: hidden;
+        -webkit-tap-highlight-color: transparent;
+        -webkit-text-size-adjust: 100%;
+      }
+      #root {
+        display: flex;
+        height: 100%;
+        flex: 1;
+      }
+    </style>
+  </head>
+
+  <body>
+    <noscript>Contrechamp a besoin de JavaScript pour fonctionner.</noscript>
+    <div id="root"></div>
+    <script>
+      (function () {
+        var icon = document.querySelector('link[rel="icon"]');
+        var base = '';
+        if (icon && icon.href) {
+          base = new URL(icon.href, location.href).pathname.replace(/\/[^/]*$/, '');
+        }
+        var nodes = document.querySelectorAll('[data-base-href]');
+        for (var i = 0; i < nodes.length; i++) {
+          nodes[i].setAttribute('href', base + '/' + nodes[i].getAttribute('data-base-href'));
+        }
+      })();
+    </script>
+  </body>
+</html>

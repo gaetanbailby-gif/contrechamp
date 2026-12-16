@@ -1,0 +1,29 @@
+# Candidats FICTIFS pour les tests.
+updated: "2026-12-01"
+notice: "Candidats fictifs (tests)."
+candidates:
+  - id: zoe-martin
+    name: Zoé Martin
+    party: Mouvement Exemple
+    partyShort: MEX
+    status: declared
+    website: https://example.org
+    socials:
+      youtube: https://www.youtube.com/channel/UCzzzzzzzzzzzzzzzzzzzzzz
+      tiktok: https://www.tiktok.com/@zoe.martin
+      x: http://insecure.example.org
+    aliases: ["Martin"]
+    sources: ["https://example.org/source"]
+  - id: alain-durand
+    name: Alain Durand
+    party: Union Fictive
+    partyShort: UF
+    status: potential
+    socials:
+      youtube: https://www.youtube.com/@alain-durand
+    youtubeChannelId: UCaaaaaaaaaaaaaaaaaaaaaa
+  - id: paul-ancien
+    name: Paul Ancien
+    party: Parti Passé
+    partyShort: PP
+    status: withdrawn

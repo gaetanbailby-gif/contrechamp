@@ -1,0 +1,7 @@
+lookback_days: 30
+max_videos_per_candidate: 2
+max_official_per_candidate: 2
+max_media_per_candidate: 2
+global_search_pages: 1
+concurrency: 1
+oembed: false

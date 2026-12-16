@@ -1,18 +1,3085 @@
 {
-  "meta": { "schemaVersion": 1, "generatedAt": "2026-12-16", "demo": true, "title": "Démo (placeholder)" },
+  "meta": {
+    "schemaVersion": 1,
+    "generatedAt": "2026-12-16",
+    "demo": true,
+    "title": "Démo — candidats fictifs",
+    "methodology": "**Ce jeu de données est une démonstration** : les candidats, partis, citations, médias et sources ci-dessous sont inventés. Ils servent uniquement à essayer l'application hors connexion. Voici comment le jeu de données réel est produit.\n\n**1. Collecte des vidéos publiques**\n\n- Comptes officiels des candidats (YouTube, TikTok, Instagram, Facebook) et liste fixe et équilibrée de médias, identique pour tous les candidats.\n- Même fenêtre temporelle et même quota de recherche pour chaque candidat.\n\n**2. Transcription et découpage**\n\n- Les vidéos sont transcrites, puis découpées par une IA en extraits de 20 à 150 secondes, chacun consacré à une seule idée.\n- Chaque extrait reçoit un résumé neutre attribué, une citation verbatim et un lien vers l'original.\n\n**3. Rapprochement entre candidats**\n\n- Les extraits de tous les candidats sont regroupés sous des questions formulées de façon neutre et ouverte.\n- Pour chaque question, les interventions des autres candidats sont activement recherchées.\n\n**4. Audit de neutralité**\n\n- Un second passage relit les questions, les résumés et les positions, signale les termes chargés et les reformule.\n- Chaque extrait porte un statut **vérifié** (relu par un humain) ou **non vérifié** (produit automatiquement, signalé dans l'interface).\n\n**Règles d'équité de l'application**\n\n- Aucun algorithme de recommandation : rien n'est classé selon l'engagement ou selon vos avis, qui ne modifient jamais le fil.\n- L'ordre des questions est choisi par vous (récentes, par thème ou aléatoire du jour) et reste explicable.\n- Le candidat montré en premier tourne de façon équilibrée d'une question à l'autre ; l'ordre des autres candidats est mélangé chaque jour.\n- Un seul écran par candidat et par question, quel que soit le nombre d'extraits disponibles.\n- Traitement visuel identique : pas de couleur de parti, pas de photo, mêmes initiales sur fond gris.\n- Un écran Transparence indique, pour chaque candidat, les questions couvertes, la durée des extraits et le nombre de fois en tête.\n- Vos avis et réglages restent sur votre téléphone : aucun compte, aucune télémétrie.",
+    "notices": [
+      "Données de démonstration : tous les candidats, partis, citations, médias et sources sont inventés."
+    ]
+  },
   "candidates": [
-    { "id": "alice-demo", "name": "Alice Démo", "party": "Parti fictif A", "partyShort": "PFA", "status": "declared" },
-    { "id": "bruno-demo", "name": "Bruno Démo", "party": "Parti fictif B", "partyShort": "PFB", "status": "declared" }
+    {
+      "id": "ines-kervadec",
+      "name": "Inès Kervadec",
+      "party": "Parti du Bien commun",
+      "partyShort": "PBC",
+      "status": "declared"
+    },
+    {
+      "id": "theo-lambrecht",
+      "name": "Théo Lambrecht",
+      "party": "Alliance Terre et Climat",
+      "partyShort": "ATC",
+      "status": "declared"
+    },
+    {
+      "id": "claire-dufresnoy",
+      "name": "Claire Dufresnoy",
+      "party": "Convergence sociale-démocrate",
+      "partyShort": "CSD",
+      "status": "declared"
+    },
+    {
+      "id": "antoine-belmonde",
+      "name": "Antoine Belmonde",
+      "party": "Cap Avenir",
+      "partyShort": "CAP",
+      "status": "declared"
+    },
+    {
+      "id": "helene-castagnac",
+      "name": "Hélène Castagnac",
+      "party": "Libre Initiative",
+      "partyShort": "LI",
+      "status": "declared"
+    },
+    {
+      "id": "gaspard-ronsac",
+      "name": "Gaspard Ronsac",
+      "party": "Parti de l'Ancrage",
+      "partyShort": "PDA",
+      "status": "declared"
+    },
+    {
+      "id": "nadia-ferrandou",
+      "name": "Nadia Ferrandou",
+      "party": "Voix des Territoires",
+      "partyShort": "VDT",
+      "status": "potential"
+    }
   ],
-  "themes": [ { "id": "retraites", "label": "Retraites" } ],
+  "themes": [
+    {
+      "id": "pouvoir-d-achat",
+      "label": "Pouvoir d'achat"
+    },
+    {
+      "id": "retraites",
+      "label": "Retraites"
+    },
+    {
+      "id": "travail-emploi",
+      "label": "Travail & emploi"
+    },
+    {
+      "id": "fiscalite",
+      "label": "Impôts & fiscalité"
+    },
+    {
+      "id": "dette-budget",
+      "label": "Dette & budget"
+    },
+    {
+      "id": "sante",
+      "label": "Santé"
+    },
+    {
+      "id": "education",
+      "label": "Éducation"
+    },
+    {
+      "id": "securite-justice",
+      "label": "Sécurité & justice"
+    },
+    {
+      "id": "immigration",
+      "label": "Immigration"
+    },
+    {
+      "id": "ecologie-energie",
+      "label": "Écologie & énergie"
+    },
+    {
+      "id": "agriculture",
+      "label": "Agriculture & alimentation"
+    },
+    {
+      "id": "logement",
+      "label": "Logement"
+    },
+    {
+      "id": "services-publics",
+      "label": "Services publics & territoires"
+    },
+    {
+      "id": "europe",
+      "label": "Europe"
+    },
+    {
+      "id": "international-defense",
+      "label": "International & défense"
+    },
+    {
+      "id": "institutions",
+      "label": "Institutions & démocratie"
+    },
+    {
+      "id": "numerique",
+      "label": "Numérique & IA"
+    },
+    {
+      "id": "culture-medias",
+      "label": "Culture & médias"
+    }
+  ],
   "topics": [
     {
-      "id": "age-legal-retraite", "themeId": "retraites", "question": "Quel âge légal de départ à la retraite ?", "updatedAt": "2026-12-10",
+      "id": "age-legal-retraite",
+      "themeId": "retraites",
+      "question": "Quel âge légal de départ à la retraite ?",
+      "context": "L'âge légal de départ a été modifié à plusieurs reprises depuis 2010 ; avec la durée de cotisation, il conditionne l'accès à une pension à taux plein.",
+      "keywords": [
+        "retraite",
+        "âge légal",
+        "durée de cotisation"
+      ],
+      "updatedAt": "2026-12-03",
       "positions": [
-        { "candidateId": "alice-demo", "stance": "Fixer l'âge légal à 62 ans.", "clips": [
-          { "id": "c1", "platform": "text", "url": "https://example.org/demo/c1", "text": "Nous fixerons l'âge légal à 62 ans.", "sourceTitle": "Programme (fictif)", "sourceName": "Parti fictif A", "sourceType": "program", "publishedAt": "2026-12-10", "summary": "Elle propose de fixer l'âge légal à 62 ans.", "verified": true, "durationSec": 12 } ] },
-        { "candidateId": "bruno-demo", "stance": "Maintenir l'âge légal à 64 ans.", "clips": [
-          { "id": "c2", "platform": "text", "url": "https://example.org/demo/c2", "text": "L'âge légal restera à 64 ans.", "sourceTitle": "Programme (fictif)", "sourceName": "Parti fictif B", "sourceType": "program", "publishedAt": "2026-12-09", "summary": "Il propose de maintenir l'âge légal à 64 ans.", "verified": false, "durationSec": 12 } ] }
+        {
+          "candidateId": "ines-kervadec",
+          "stance": "Ramener l'âge légal à 60 ans avec 40 annuités de cotisation.",
+          "clips": [
+            {
+              "id": "demo-age-legal-retraite-ines-kervadec-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-age-legal-retraite-ines-kervadec-1",
+              "text": "Nous ramènerons l'âge légal à 60 ans, avec 40 annuités. Après une vie de travail, chacun doit pouvoir partir en bonne santé.",
+              "durationSec": 10,
+              "sourceTitle": "Meeting de Lille",
+              "sourceName": "TV Confluence",
+              "sourceType": "speech",
+              "publishedAt": "2026-10-12",
+              "summary": "Elle propose de ramener l'âge légal à 60 ans avec une durée de cotisation de 40 ans.",
+              "quote": "l'âge légal à 60 ans, avec 40 annuités",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "theo-lambrecht",
+          "stance": "Fixer l'âge légal à 62 ans et créer des départs anticipés pour les métiers pénibles.",
+          "clips": [
+            {
+              "id": "demo-age-legal-retraite-theo-lambrecht-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-age-legal-retraite-theo-lambrecht-1",
+              "text": "Je propose un âge légal à 62 ans. Et pour les métiers les plus pénibles, des départs anticipés financés par une cotisation sur les hauts revenus.",
+              "durationSec": 11,
+              "sourceTitle": "Interview — La Matinale",
+              "sourceName": "Radio Méridienne",
+              "sourceType": "interview",
+              "publishedAt": "2026-10-02",
+              "summary": "Il propose un âge légal de 62 ans, avec des départs anticipés pour les métiers pénibles financés par une cotisation sur les hauts revenus.",
+              "quote": "un âge légal à 62 ans",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "claire-dufresnoy",
+          "stance": "Revenir à un âge légal de 62 ans en conservant 43 annuités pour le taux plein.",
+          "clips": [
+            {
+              "id": "demo-age-legal-retraite-claire-dufresnoy-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-age-legal-retraite-claire-dufresnoy-1",
+              "text": "Je reviendrai à 62 ans pour l'âge légal. La durée de cotisation de 43 ans reste la règle pour le taux plein : c'est l'équilibre que je défends.",
+              "durationSec": 11,
+              "sourceTitle": "Débat thématique — économie et social",
+              "sourceName": "Canal Hexagone",
+              "sourceType": "debate",
+              "publishedAt": "2026-12-03",
+              "summary": "Elle propose de revenir à un âge légal de 62 ans tout en conservant une durée de cotisation de 43 ans pour le taux plein.",
+              "quote": "62 ans pour l'âge légal",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "antoine-belmonde",
+          "stance": "Maintenir l'âge légal à 64 ans et créer progressivement un régime universel par points.",
+          "clips": [
+            {
+              "id": "demo-age-legal-retraite-antoine-belmonde-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-age-legal-retraite-antoine-belmonde-1",
+              "text": "Je garderai l'âge légal à 64 ans. En revanche, je veux un système universel par points, plus lisible, construit sur dix ans.",
+              "durationSec": 10,
+              "sourceTitle": "Débat thématique — économie et social",
+              "sourceName": "Canal Hexagone",
+              "sourceType": "debate",
+              "publishedAt": "2026-12-03",
+              "summary": "Il propose de maintenir l'âge légal à 64 ans et de créer progressivement, sur dix ans, un régime universel par points.",
+              "quote": "l'âge légal à 64 ans",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "helene-castagnac",
+          "stance": "Relever l'âge légal à 65 ans d'ici 2035 et ajouter un étage de retraite par capitalisation.",
+          "clips": [
+            {
+              "id": "demo-age-legal-retraite-helene-castagnac-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-age-legal-retraite-helene-castagnac-1",
+              "text": "Nous vivons plus longtemps, il faut travailler un peu plus longtemps : 65 ans en 2035. Et j'ajouterai un étage de capitalisation pour chaque salarié.",
+              "durationSec": 11,
+              "sourceTitle": "Débat thématique — économie et social",
+              "sourceName": "Canal Hexagone",
+              "sourceType": "debate",
+              "publishedAt": "2026-12-03",
+              "summary": "Elle propose de relever l'âge légal à 65 ans d'ici 2035 et d'ajouter un étage de retraite par capitalisation.",
+              "quote": "65 ans en 2035",
+              "verified": true,
+              "lang": "fr"
+            },
+            {
+              "id": "demo-age-legal-retraite-helene-castagnac-2",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-age-legal-retraite-helene-castagnac-2",
+              "text": "Je l'assume : l'âge légal doit atteindre 65 ans. C'est la condition pour préserver le niveau des pensions.",
+              "durationSec": 10,
+              "sourceTitle": "L'Invité du 20 h",
+              "sourceName": "Canal Hexagone",
+              "sourceType": "interview",
+              "publishedAt": "2026-10-15",
+              "summary": "Elle estime qu'un âge légal de 65 ans est nécessaire pour préserver le niveau des pensions.",
+              "quote": "l'âge légal doit atteindre 65 ans",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "gaspard-ronsac",
+          "stance": "Fixer l'âge légal à 62 ans et permettre un départ à 60 ans à ceux qui ont commencé avant 20 ans.",
+          "clips": [
+            {
+              "id": "demo-age-legal-retraite-gaspard-ronsac-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-age-legal-retraite-gaspard-ronsac-1",
+              "text": "Celui qui a commencé à 18 ans doit pouvoir partir à 60 ans. Pour les autres, l'âge légal sera de 62 ans.",
+              "durationSec": 10,
+              "sourceTitle": "Débat thématique — économie et social",
+              "sourceName": "Canal Hexagone",
+              "sourceType": "debate",
+              "publishedAt": "2026-12-03",
+              "summary": "Il propose un âge légal de 62 ans et un départ à 60 ans pour les personnes ayant commencé à travailler avant 20 ans.",
+              "quote": "Celui qui a commencé à 18 ans doit pouvoir partir à 60 ans.",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "nadia-ferrandou",
+          "stance": "Fixer l'âge légal à 63 ans avec des départs anticipés définis métier par métier selon la pénibilité.",
+          "clips": [
+            {
+              "id": "demo-age-legal-retraite-nadia-ferrandou-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-age-legal-retraite-nadia-ferrandou-1",
+              "text": "Je propose 63 ans, avec des exceptions métier par métier. Un couvreur et un employé de bureau n'ont pas la même usure.",
+              "durationSec": 10,
+              "sourceTitle": "Entretien — Le Courrier des Plaines",
+              "sourceName": "Le Courrier des Plaines",
+              "sourceType": "interview",
+              "publishedAt": "2026-11-08",
+              "summary": "Elle propose un âge légal de 63 ans, avec des départs anticipés définis métier par métier selon la pénibilité.",
+              "quote": "63 ans, avec des exceptions métier par métier",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "revalorisation-pensions",
+      "themeId": "retraites",
+      "question": "Comment revaloriser les pensions de retraite ?",
+      "context": "Les pensions de base sont en principe revalorisées chaque année selon l'inflation ; le niveau du minimum de pension fait régulièrement débat.",
+      "keywords": [
+        "pensions",
+        "revalorisation",
+        "minimum de pension"
+      ],
+      "updatedAt": "2026-11-21",
+      "positions": [
+        {
+          "candidateId": "ines-kervadec",
+          "stance": "Indexer les pensions sur les salaires et porter le minimum de pension au niveau du SMIC.",
+          "clips": [
+            {
+              "id": "demo-revalorisation-pensions-ines-kervadec-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-revalorisation-pensions-ines-kervadec-1",
+              "text": "Les pensions suivront les salaires, pas seulement les prix. Et aucune pension complète ne sera inférieure au SMIC.",
+              "durationSec": 10,
+              "sourceTitle": "Programme présidentiel — Retraites",
+              "sourceName": "Programme du Parti du Bien commun",
+              "sourceType": "program",
+              "publishedAt": "2026-09-18",
+              "summary": "Elle propose d'indexer les pensions sur les salaires et de porter le minimum de pension au niveau du SMIC pour une carrière complète.",
+              "quote": "aucune pension complète ne sera inférieure au SMIC",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "theo-lambrecht",
+          "stance": "Garantir un minimum de pension de 1 200 euros financé par une contribution sur les revenus du capital.",
+          "clips": [
+            {
+              "id": "demo-revalorisation-pensions-theo-lambrecht-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-revalorisation-pensions-theo-lambrecht-1",
+              "text": "Je garantirai un minimum de 1 200 euros par mois pour une carrière complète. Le financement viendra d'une contribution sur les revenus du capital.",
+              "durationSec": 11,
+              "sourceTitle": "Vidéo officielle — Retraites",
+              "sourceName": "Alliance Terre et Climat",
+              "sourceType": "official",
+              "publishedAt": "2026-11-21",
+              "summary": "Il propose un minimum de pension de 1 200 euros par mois pour une carrière complète, financé par une contribution sur les revenus du capital.",
+              "quote": "un minimum de 1 200 euros par mois",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "nadia-ferrandou",
+          "stance": "Revaloriser en priorité les pensions des agriculteurs, des artisans et des commerçants.",
+          "clips": [
+            {
+              "id": "demo-revalorisation-pensions-nadia-ferrandou-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-revalorisation-pensions-nadia-ferrandou-1",
+              "text": "Les retraites les plus faibles sont souvent celles des agriculteurs, des artisans, des commerçants. C'est par elles que je commencerai.",
+              "durationSec": 10,
+              "sourceTitle": "Meeting de Aurillac",
+              "sourceName": "TV Confluence",
+              "sourceType": "speech",
+              "publishedAt": "2026-10-24",
+              "summary": "Elle propose de revaloriser en priorité les pensions des agriculteurs, des artisans et des commerçants.",
+              "quote": "C'est par elles que je commencerai.",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "niveau-salaire-minimum",
+      "themeId": "pouvoir-d-achat",
+      "question": "Quel niveau pour le salaire minimum ?",
+      "context": "Le SMIC est revalorisé chaque 1er janvier selon l'inflation et l'évolution du salaire ouvrier ; le gouvernement peut décider d'une hausse supplémentaire.",
+      "keywords": [
+        "SMIC",
+        "salaires",
+        "cotisations"
+      ],
+      "updatedAt": "2026-12-08",
+      "positions": [
+        {
+          "candidateId": "ines-kervadec",
+          "stance": "Porter le SMIC à 1 600 euros net par mois dès la première année.",
+          "clips": [
+            {
+              "id": "demo-niveau-salaire-minimum-ines-kervadec-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-niveau-salaire-minimum-ines-kervadec-1",
+              "text": "1 600 euros net, c'est notre engagement. Personne ne doit travailler à temps plein et finir le mois à découvert.",
+              "durationSec": 10,
+              "sourceTitle": "Vidéo officielle — Salaires",
+              "sourceName": "Parti du Bien commun",
+              "sourceType": "official",
+              "publishedAt": "2026-12-08",
+              "summary": "Elle réaffirme son objectif d'un SMIC à 1 600 euros net par mois.",
+              "quote": "1 600 euros net, c'est notre engagement.",
+              "verified": true,
+              "lang": "fr"
+            },
+            {
+              "id": "demo-niveau-salaire-minimum-ines-kervadec-2",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-niveau-salaire-minimum-ines-kervadec-2",
+              "text": "Dès la première année, le SMIC passera à 1 600 euros net. Les grandes entreprises en ont les moyens, et nous aiderons les plus petites.",
+              "durationSec": 10,
+              "sourceTitle": "Premier débat des candidats",
+              "sourceName": "Canal Hexagone",
+              "sourceType": "debate",
+              "publishedAt": "2026-11-19",
+              "summary": "Elle propose de porter le SMIC à 1 600 euros net par mois dès la première année, avec une aide pour les petites entreprises.",
+              "quote": "le SMIC passera à 1 600 euros net",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "theo-lambrecht",
+          "stance": "Augmenter le SMIC de 10 % et conditionner les aides publiques aux entreprises à des négociations salariales.",
+          "clips": [
+            {
+              "id": "demo-niveau-salaire-minimum-theo-lambrecht-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-niveau-salaire-minimum-theo-lambrecht-1",
+              "text": "Je propose une hausse de 10 % du SMIC. Les aides publiques aux entreprises seront conditionnées à des négociations salariales.",
+              "durationSec": 10,
+              "sourceTitle": "Premier débat des candidats",
+              "sourceName": "Canal Hexagone",
+              "sourceType": "debate",
+              "publishedAt": "2026-11-19",
+              "summary": "Il propose une hausse de 10 % du SMIC et de conditionner les aides publiques aux entreprises à des négociations salariales.",
+              "quote": "une hausse de 10 % du SMIC",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "claire-dufresnoy",
+          "stance": "Organiser une conférence salariale annuelle pour faire progresser le SMIC plus vite que l'inflation.",
+          "clips": [
+            {
+              "id": "demo-niveau-salaire-minimum-claire-dufresnoy-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-niveau-salaire-minimum-claire-dufresnoy-1",
+              "text": "Chaque année, une conférence salariale réunira syndicats et patronat. L'objectif : un SMIC qui progresse plus vite que les prix.",
+              "durationSec": 10,
+              "sourceTitle": "Premier débat des candidats",
+              "sourceName": "Canal Hexagone",
+              "sourceType": "debate",
+              "publishedAt": "2026-11-19",
+              "summary": "Elle propose une conférence salariale annuelle entre syndicats et patronat pour faire progresser le SMIC plus vite que l'inflation.",
+              "quote": "une conférence salariale réunira syndicats et patronat",
+              "verified": false,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "antoine-belmonde",
+          "stance": "S'en tenir à la revalorisation légale du SMIC et augmenter le salaire net par une baisse des cotisations salariales.",
+          "clips": [
+            {
+              "id": "demo-niveau-salaire-minimum-antoine-belmonde-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-niveau-salaire-minimum-antoine-belmonde-1",
+              "text": "Augmenter brutalement le SMIC, c'est pénaliser l'embauche. Je préfère baisser les cotisations salariales pour que le net augmente.",
+              "durationSec": 10,
+              "sourceTitle": "Premier débat des candidats",
+              "sourceName": "Canal Hexagone",
+              "sourceType": "debate",
+              "publishedAt": "2026-11-19",
+              "summary": "Il estime qu'une forte hausse du SMIC pénaliserait l'embauche et propose d'augmenter le salaire net par une baisse des cotisations salariales.",
+              "quote": "Je préfère baisser les cotisations salariales",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "gaspard-ronsac",
+          "stance": "Exonérer de cotisations patronales les hausses de salaire de 10 % jusqu'à trois SMIC.",
+          "clips": [
+            {
+              "id": "demo-niveau-salaire-minimum-gaspard-ronsac-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-niveau-salaire-minimum-gaspard-ronsac-1",
+              "text": "Les entreprises qui augmenteront les salaires de 10 % ne paieront pas de cotisations sur cette hausse. Jusqu'à trois SMIC.",
+              "durationSec": 10,
+              "sourceTitle": "Premier débat des candidats",
+              "sourceName": "Canal Hexagone",
+              "sourceType": "debate",
+              "publishedAt": "2026-11-19",
+              "summary": "Il propose d'exonérer de cotisations patronales les hausses de salaire de 10 % jusqu'à trois SMIC.",
+              "quote": "ne paieront pas de cotisations sur cette hausse",
+              "verified": false,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "nadia-ferrandou",
+          "stance": "Augmenter le SMIC de 5 % avec une compensation temporaire pour les très petites entreprises.",
+          "clips": [
+            {
+              "id": "demo-niveau-salaire-minimum-nadia-ferrandou-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-niveau-salaire-minimum-nadia-ferrandou-1",
+              "text": "Cinq pour cent de plus pour le SMIC, et une compensation pendant trois ans pour les très petites entreprises, qui font vivre nos territoires.",
+              "durationSec": 11,
+              "sourceTitle": "Face aux lecteurs",
+              "sourceName": "Journal de l'Estuaire",
+              "sourceType": "interview",
+              "publishedAt": "2026-11-27",
+              "summary": "Elle propose une hausse de 5 % du SMIC, avec une compensation de trois ans pour les très petites entreprises.",
+              "quote": "Cinq pour cent de plus pour le SMIC",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "prix-energie-menages",
+      "themeId": "pouvoir-d-achat",
+      "question": "Quelle politique pour les prix de l'électricité et du gaz des ménages ?",
+      "context": "Les factures d'énergie des ménages dépendent des prix de marché, des tarifs réglementés et des taxes, dont la part varie selon les années.",
+      "keywords": [
+        "électricité",
+        "gaz",
+        "factures",
+        "tarifs"
+      ],
+      "updatedAt": "2026-11-02",
+      "positions": [
+        {
+          "candidateId": "ines-kervadec",
+          "stance": "Rétablir des tarifs réglementés pour tous et rendre gratuits les premiers kilowattheures nécessaires au quotidien.",
+          "clips": [
+            {
+              "id": "demo-prix-energie-menages-ines-kervadec-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-prix-energie-menages-ines-kervadec-1",
+              "text": "L'énergie n'est pas une marchandise comme les autres. Les premiers kilowattheures, ceux du quotidien, seront gratuits, et les tarifs réglementés rétablis pour tous.",
+              "durationSec": 13,
+              "sourceTitle": "Interview — La Matinale",
+              "sourceName": "Radio Méridienne",
+              "sourceType": "interview",
+              "publishedAt": "2026-10-29",
+              "summary": "Elle propose la gratuité des premiers kilowattheures nécessaires au quotidien et le rétablissement de tarifs réglementés pour tous.",
+              "quote": "Les premiers kilowattheures, ceux du quotidien, seront gratuits",
+              "verified": false,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "theo-lambrecht",
+          "stance": "Créer un tarif progressif pour les foyers modestes et financer massivement la rénovation thermique des logements.",
+          "clips": [
+            {
+              "id": "demo-prix-energie-menages-theo-lambrecht-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-prix-energie-menages-theo-lambrecht-1",
+              "text": "La facture la moins chère, c'est celle qu'on n'a pas à payer. Je financerai la rénovation de 900 000 logements par an et un tarif progressif pour les foyers modestes.",
+              "durationSec": 13,
+              "sourceTitle": "Meeting de Nantes",
+              "sourceName": "TV Confluence",
+              "sourceType": "speech",
+              "publishedAt": "2026-11-02",
+              "summary": "Il propose un tarif progressif pour les foyers modestes et le financement de la rénovation de 900 000 logements par an.",
+              "quote": "La facture la moins chère, c'est celle qu'on n'a pas à payer.",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "antoine-belmonde",
+          "stance": "Verser un chèque énergie ciblé sur les ménages modestes plutôt que baisser les prix pour tous.",
+          "clips": [
+            {
+              "id": "demo-prix-energie-menages-antoine-belmonde-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-prix-energie-menages-antoine-belmonde-1",
+              "text": "Baisser les prix pour tout le monde coûte cher et profite aussi aux plus aisés. Je préfère un chèque énergie ciblé, plus élevé pour ceux qui en ont besoin.",
+              "durationSec": 12,
+              "sourceTitle": "L'Invité du 20 h",
+              "sourceName": "Canal Hexagone",
+              "sourceType": "interview",
+              "publishedAt": "2026-10-08",
+              "summary": "Il estime qu'une baisse générale des prix profiterait aussi aux ménages aisés et propose un chèque énergie ciblé et plus élevé pour les foyers modestes.",
+              "quote": "Je préfère un chèque énergie ciblé",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "helene-castagnac",
+          "stance": "Baisser les taxes sur l'énergie en finançant cette baisse par des économies sur le fonctionnement de l'État.",
+          "clips": [
+            {
+              "id": "demo-prix-energie-menages-helene-castagnac-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-prix-energie-menages-helene-castagnac-1",
+              "text": "Près d'un tiers de la facture, ce sont des taxes. Je les baisserai, et je le financerai par des économies sur le fonctionnement de l'État.",
+              "durationSec": 11,
+              "sourceTitle": "Entretien — Le Courrier des Plaines",
+              "sourceName": "Le Courrier des Plaines",
+              "sourceType": "interview",
+              "publishedAt": "2026-09-24",
+              "summary": "Elle propose de baisser les taxes sur l'énergie et de financer cette baisse par des économies sur le fonctionnement de l'État.",
+              "quote": "Je les baisserai",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "nadia-ferrandou",
+          "stance": "Développer des communautés locales d'énergie permettant aux habitants de produire et de partager leur électricité.",
+          "clips": [
+            {
+              "id": "demo-prix-energie-menages-nadia-ferrandou-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-prix-energie-menages-nadia-ferrandou-1",
+              "text": "Je veux que chaque commune puisse produire et partager sa propre électricité. Les habitants deviendraient copropriétaires de leurs panneaux et de leurs éoliennes.",
+              "durationSec": 12,
+              "sourceTitle": "Questions directes",
+              "sourceName": "Onde Citoyenne",
+              "sourceType": "interview",
+              "publishedAt": "2026-10-17",
+              "summary": "Elle propose de développer des communautés locales d'énergie permettant aux habitants de produire et de partager leur électricité.",
+              "quote": "produire et partager sa propre électricité",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fiscalite-grands-patrimoines",
+      "themeId": "fiscalite",
+      "question": "Quelle fiscalité pour les patrimoines les plus élevés ?",
+      "context": "Depuis 2018, l'impôt sur la fortune immobilière a remplacé l'impôt de solidarité sur la fortune ; les patrimoines financiers n'y sont plus soumis.",
+      "keywords": [
+        "impôt sur la fortune",
+        "patrimoine",
+        "IFI"
+      ],
+      "updatedAt": "2026-12-03",
+      "positions": [
+        {
+          "candidateId": "ines-kervadec",
+          "stance": "Rétablir un impôt progressif sur la fortune incluant les actifs financiers.",
+          "clips": [
+            {
+              "id": "demo-fiscalite-grands-patrimoines-ines-kervadec-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-fiscalite-grands-patrimoines-ines-kervadec-1",
+              "text": "Nous rétablirons un impôt sur la fortune, progressif, qui inclura les actions et les placements financiers.",
+              "durationSec": 10,
+              "sourceTitle": "Débat thématique — économie et social",
+              "sourceName": "Canal Hexagone",
+              "sourceType": "debate",
+              "publishedAt": "2026-12-03",
+              "summary": "Elle propose de rétablir un impôt progressif sur la fortune incluant les actifs financiers.",
+              "quote": "Nous rétablirons un impôt sur la fortune",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "theo-lambrecht",
+          "stance": "Créer un impôt sur la fortune dont le taux dépend de l'empreinte carbone des placements.",
+          "clips": [
+            {
+              "id": "demo-fiscalite-grands-patrimoines-theo-lambrecht-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-fiscalite-grands-patrimoines-theo-lambrecht-1",
+              "text": "Je propose un impôt sur la fortune climatique : plus vos placements financent les énergies fossiles, plus le taux est élevé.",
+              "durationSec": 10,
+              "sourceTitle": "Débat thématique — économie et social",
+              "sourceName": "Canal Hexagone",
+              "sourceType": "debate",
+              "publishedAt": "2026-12-03",
+              "summary": "Il propose un impôt sur la fortune dont le taux augmenterait avec l'empreinte carbone des placements.",
+              "quote": "un impôt sur la fortune climatique",
+              "verified": false,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "claire-dufresnoy",
+          "stance": "Instaurer un impôt minimal de 2 % sur les patrimoines supérieurs à 100 millions d'euros.",
+          "clips": [
+            {
+              "id": "demo-fiscalite-grands-patrimoines-claire-dufresnoy-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-fiscalite-grands-patrimoines-claire-dufresnoy-1",
+              "text": "Les plus grandes fortunes paient proportionnellement moins que les classes moyennes. Un impôt minimal de 2 % au-delà de 100 millions d'euros corrigera cela.",
+              "durationSec": 12,
+              "sourceTitle": "Débat thématique — économie et social",
+              "sourceName": "Canal Hexagone",
+              "sourceType": "debate",
+              "publishedAt": "2026-12-03",
+              "summary": "Elle estime que les plus grandes fortunes sont proportionnellement moins imposées que les classes moyennes et propose un impôt minimal de 2 % au-delà de 100 millions d'euros.",
+              "quote": "Un impôt minimal de 2 % au-delà de 100 millions d'euros",
+              "verified": true,
+              "lang": "fr"
+            },
+            {
+              "id": "demo-fiscalite-grands-patrimoines-claire-dufresnoy-2",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-fiscalite-grands-patrimoines-claire-dufresnoy-2",
+              "text": "Deux pour cent au-delà de 100 millions. Cela concerne quelques milliers de foyers, et cela rapporte plusieurs milliards.",
+              "durationSec": 10,
+              "sourceTitle": "Le Grand Entretien",
+              "sourceName": "Radio Méridienne",
+              "sourceType": "interview",
+              "publishedAt": "2026-10-20",
+              "summary": "Elle précise que la mesure concernerait quelques milliers de foyers et rapporterait plusieurs milliards d'euros.",
+              "quote": "Cela concerne quelques milliers de foyers",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "antoine-belmonde",
+          "stance": "Remplacer l'impôt sur la fortune immobilière par une taxe sur les logements vacants des grands propriétaires.",
+          "clips": [
+            {
+              "id": "demo-fiscalite-grands-patrimoines-antoine-belmonde-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-fiscalite-grands-patrimoines-antoine-belmonde-1",
+              "text": "Un impôt sur la fortune ferait partir les capitaux. Je remplacerai l'impôt sur la fortune immobilière par une taxe sur les logements vacants des grands propriétaires.",
+              "durationSec": 13,
+              "sourceTitle": "Débat thématique — économie et social",
+              "sourceName": "Canal Hexagone",
+              "sourceType": "debate",
+              "publishedAt": "2026-12-03",
+              "summary": "Il estime qu'un impôt sur la fortune ferait partir les capitaux et propose de remplacer l'impôt sur la fortune immobilière par une taxe sur les logements vacants des grands propriétaires.",
+              "quote": "Je remplacerai l'impôt sur la fortune immobilière par une taxe sur les logements vacants",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "helene-castagnac",
+          "stance": "Supprimer l'impôt sur la fortune immobilière et maintenir le prélèvement forfaitaire unique sur les revenus du capital.",
+          "clips": [
+            {
+              "id": "demo-fiscalite-grands-patrimoines-helene-castagnac-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-fiscalite-grands-patrimoines-helene-castagnac-1",
+              "text": "Je supprimerai l'impôt sur la fortune immobilière et je ne toucherai pas au prélèvement forfaitaire unique. La stabilité fiscale, c'est ce qui fait revenir l'investissement.",
+              "durationSec": 13,
+              "sourceTitle": "Débat thématique — économie et social",
+              "sourceName": "Canal Hexagone",
+              "sourceType": "debate",
+              "publishedAt": "2026-12-03",
+              "summary": "Elle propose de supprimer l'impôt sur la fortune immobilière et de maintenir le prélèvement forfaitaire unique sur les revenus du capital, au nom de la stabilité fiscale.",
+              "quote": "Je supprimerai l'impôt sur la fortune immobilière",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "gaspard-ronsac",
+          "stance": "Supprimer l'impôt sur la fortune immobilière et taxer davantage les transactions financières à court terme.",
+          "clips": [
+            {
+              "id": "demo-fiscalite-grands-patrimoines-gaspard-ronsac-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-fiscalite-grands-patrimoines-gaspard-ronsac-1",
+              "text": "La maison de famille n'est pas un placement spéculatif. Je supprimerai l'impôt sur la fortune immobilière et je taxerai davantage les allers-retours financiers à court terme.",
+              "durationSec": 13,
+              "sourceTitle": "Débat thématique — économie et social",
+              "sourceName": "Canal Hexagone",
+              "sourceType": "debate",
+              "publishedAt": "2026-12-03",
+              "summary": "Il propose de supprimer l'impôt sur la fortune immobilière et d'alourdir la taxation des transactions financières à court terme.",
+              "quote": "Je supprimerai l'impôt sur la fortune immobilière",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reduction-deficit-public",
+      "themeId": "dette-budget",
+      "question": "Comment réduire le déficit public ?",
+      "context": "Le déficit public de la France dépasse depuis plusieurs années le seuil de 3 % du PIB fixé par les règles budgétaires européennes.",
+      "keywords": [
+        "déficit",
+        "dette",
+        "dépenses publiques"
+      ],
+      "updatedAt": "2026-11-19",
+      "positions": [
+        {
+          "candidateId": "claire-dufresnoy",
+          "stance": "Revenir sous 3 % de déficit en 2031, à parts égales par des recettes sur les hauts revenus et par une revue des dépenses.",
+          "clips": [
+            {
+              "id": "demo-reduction-deficit-public-claire-dufresnoy-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-reduction-deficit-public-claire-dufresnoy-1",
+              "text": "Revenir sous les 3 % en 2031, c'est possible : moitié par des recettes nouvelles sur les plus hauts revenus, moitié par une revue des dépenses inefficaces.",
+              "durationSec": 12,
+              "sourceTitle": "Face aux lecteurs",
+              "sourceName": "Journal de l'Estuaire",
+              "sourceType": "interview",
+              "publishedAt": "2026-11-13",
+              "summary": "Elle propose de revenir sous 3 % de déficit en 2031, à parts égales par des recettes sur les hauts revenus et par une revue des dépenses.",
+              "quote": "Revenir sous les 3 % en 2031",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "antoine-belmonde",
+          "stance": "Revenir sous 3 % de déficit en 2029 par une réforme de l'État et une maîtrise des dépenses sociales, sans hausse d'impôts.",
+          "clips": [
+            {
+              "id": "demo-reduction-deficit-public-antoine-belmonde-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-reduction-deficit-public-antoine-belmonde-1",
+              "text": "Mon objectif : moins de 3 % de déficit dès 2029. Cela passe par une réforme de l'État et une maîtrise des dépenses sociales, sans hausse d'impôts.",
+              "durationSec": 11,
+              "sourceTitle": "Interview — La Matinale",
+              "sourceName": "Radio Méridienne",
+              "sourceType": "interview",
+              "publishedAt": "2026-11-05",
+              "summary": "Il fixe l'objectif d'un déficit inférieur à 3 % en 2029 grâce à une réforme de l'État et à la maîtrise des dépenses sociales, sans hausse d'impôts.",
+              "quote": "moins de 3 % de déficit dès 2029",
+              "verified": false,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "helene-castagnac",
+          "stance": "Réduire la dépense publique de 100 milliards d'euros en cinq ans, notamment en ne remplaçant pas un départ de fonctionnaire sur deux dans les administrations centrales.",
+          "clips": [
+            {
+              "id": "demo-reduction-deficit-public-helene-castagnac-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-reduction-deficit-public-helene-castagnac-1",
+              "text": "Cent milliards d'économies en cinq ans. Un départ de fonctionnaire sur deux ne sera pas remplacé dans les administrations centrales.",
+              "durationSec": 10,
+              "sourceTitle": "Premier débat des candidats",
+              "sourceName": "Canal Hexagone",
+              "sourceType": "debate",
+              "publishedAt": "2026-11-19",
+              "summary": "Elle propose 100 milliards d'euros d'économies en cinq ans, avec le non-remplacement d'un départ sur deux dans les administrations centrales.",
+              "quote": "Cent milliards d'économies en cinq ans.",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "gaspard-ronsac",
+          "stance": "Réduire les dépenses de fonctionnement de l'État et renégocier la contribution au budget européen.",
+          "clips": [
+            {
+              "id": "demo-reduction-deficit-public-gaspard-ronsac-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-reduction-deficit-public-gaspard-ronsac-1",
+              "text": "Je réduirai le train de vie de l'État et je renégocierai notre contribution au budget européen. Nous payons plus que nous ne recevons.",
+              "durationSec": 10,
+              "sourceTitle": "Premier débat des candidats",
+              "sourceName": "Canal Hexagone",
+              "sourceType": "debate",
+              "publishedAt": "2026-11-19",
+              "summary": "Il propose de réduire les dépenses de fonctionnement de l'État et de renégocier la contribution française au budget européen, qu'il juge supérieure à ce que la France reçoit.",
+              "quote": "je renégocierai notre contribution au budget européen",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "nadia-ferrandou",
+          "stance": "Transférer des compétences et leurs budgets aux régions pour supprimer les doublons administratifs.",
+          "clips": [
+            {
+              "id": "demo-reduction-deficit-public-nadia-ferrandou-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-reduction-deficit-public-nadia-ferrandou-1",
+              "text": "L'État et les collectivités font souvent la même chose deux fois. Je transférerai des compétences entières aux régions, avec leur budget, et je supprimerai les doublons.",
+              "durationSec": 13,
+              "sourceTitle": "Entretien — Le Courrier des Plaines",
+              "sourceName": "Le Courrier des Plaines",
+              "sourceType": "interview",
+              "publishedAt": "2026-11-08",
+              "summary": "Elle propose de transférer des compétences et leurs budgets aux régions afin de supprimer les doublons administratifs entre l'État et les collectivités.",
+              "quote": "Je transférerai des compétences entières aux régions",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "duree-legale-travail",
+      "themeId": "travail-emploi",
+      "question": "Quelle durée légale du temps de travail ?",
+      "context": "La durée légale du travail est fixée à 35 heures hebdomadaires pour les salariés à temps plein ; au-delà, les heures supplémentaires sont majorées.",
+      "keywords": [
+        "35 heures",
+        "temps de travail",
+        "heures supplémentaires"
+      ],
+      "updatedAt": "2026-11-12",
+      "positions": [
+        {
+          "candidateId": "ines-kervadec",
+          "stance": "Réduire la durée légale à 32 heures par semaine sans baisse de salaire.",
+          "clips": [
+            {
+              "id": "demo-duree-legale-travail-ines-kervadec-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-duree-legale-travail-ines-kervadec-1",
+              "text": "La semaine de 32 heures, sans perte de salaire. C'est plus de temps pour vivre et des emplois mieux partagés.",
+              "durationSec": 10,
+              "sourceTitle": "Meeting de Lille",
+              "sourceName": "TV Confluence",
+              "sourceType": "speech",
+              "publishedAt": "2026-10-12",
+              "summary": "Elle propose de réduire la durée légale du travail à 32 heures par semaine sans baisse de salaire.",
+              "quote": "La semaine de 32 heures, sans perte de salaire.",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "claire-dufresnoy",
+          "stance": "Maintenir les 35 heures et encourager la semaine de quatre jours par accord d'entreprise.",
+          "clips": [
+            {
+              "id": "demo-duree-legale-travail-claire-dufresnoy-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-duree-legale-travail-claire-dufresnoy-1",
+              "text": "Les 35 heures restent la référence. La semaine de quatre jours, oui, mais par accord dans chaque entreprise, pas imposée d'en haut.",
+              "durationSec": 10,
+              "sourceTitle": "Questions directes",
+              "sourceName": "Onde Citoyenne",
+              "sourceType": "interview",
+              "publishedAt": "2026-10-03",
+              "summary": "Elle propose de maintenir les 35 heures et d'encourager la semaine de quatre jours par accord d'entreprise.",
+              "quote": "La semaine de quatre jours, oui, mais par accord",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "helene-castagnac",
+          "stance": "Supprimer la durée légale uniforme de 35 heures et laisser chaque entreprise négocier son temps de travail.",
+          "clips": [
+            {
+              "id": "demo-duree-legale-travail-helene-castagnac-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-duree-legale-travail-helene-castagnac-1",
+              "text": "La durée du travail doit se négocier dans l'entreprise, au plus près du terrain. Les 35 heures uniformes ont fait leur temps.",
+              "durationSec": 10,
+              "sourceTitle": "Programme présidentiel — Travail",
+              "sourceName": "Programme de Libre Initiative",
+              "sourceType": "program",
+              "publishedAt": "2026-09-10",
+              "summary": "Elle propose de supprimer la durée légale uniforme de 35 heures et de laisser chaque entreprise négocier son temps de travail.",
+              "quote": "La durée du travail doit se négocier dans l'entreprise",
+              "verified": false,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "gaspard-ronsac",
+          "stance": "Maintenir les 35 heures et défiscaliser entièrement les heures supplémentaires.",
+          "clips": [
+            {
+              "id": "demo-duree-legale-travail-gaspard-ronsac-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-duree-legale-travail-gaspard-ronsac-1",
+              "text": "Je ne toucherai pas aux 35 heures. Mais les heures supplémentaires seront totalement défiscalisées : elles doivent se voir sur la fiche de paie.",
+              "durationSec": 11,
+              "sourceTitle": "L'Invité du 20 h",
+              "sourceName": "Canal Hexagone",
+              "sourceType": "interview",
+              "publishedAt": "2026-11-12",
+              "summary": "Il propose de maintenir les 35 heures et de défiscaliser entièrement les heures supplémentaires.",
+              "quote": "les heures supplémentaires seront totalement défiscalisées",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "indemnisation-chomage",
+      "themeId": "travail-emploi",
+      "question": "Quelles règles pour l'indemnisation du chômage ?",
+      "context": "Les règles d'indemnisation du chômage (durée, montant, conditions d'accès) sont négociées par les partenaires sociaux ou, à défaut, fixées par l'État.",
+      "keywords": [
+        "assurance chômage",
+        "indemnisation",
+        "emploi"
+      ],
+      "updatedAt": "2026-11-30",
+      "positions": [
+        {
+          "candidateId": "ines-kervadec",
+          "stance": "Annuler les dernières réductions des droits au chômage et rendre la gestion de l'assurance chômage aux partenaires sociaux.",
+          "clips": [
+            {
+              "id": "demo-indemnisation-chomage-ines-kervadec-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-indemnisation-chomage-ines-kervadec-1",
+              "text": "Nous annulerons les dernières réductions de droits. Et la gestion de l'assurance chômage reviendra aux syndicats et au patronat.",
+              "durationSec": 10,
+              "sourceTitle": "Questions directes",
+              "sourceName": "Onde Citoyenne",
+              "sourceType": "interview",
+              "publishedAt": "2026-11-30",
+              "summary": "Elle propose d'annuler les dernières réductions des droits au chômage et de rendre la gestion de l'assurance chômage aux partenaires sociaux.",
+              "quote": "Nous annulerons les dernières réductions de droits.",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "antoine-belmonde",
+          "stance": "Moduler la durée d'indemnisation selon la situation de l'emploi et renforcer l'accompagnement vers les métiers qui recrutent.",
+          "clips": [
+            {
+              "id": "demo-indemnisation-chomage-antoine-belmonde-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-indemnisation-chomage-antoine-belmonde-1",
+              "text": "Quand l'emploi va bien, les règles doivent inciter à reprendre un poste ; quand il va mal, elles doivent protéger davantage. C'est le principe de la modulation. Et nous accompagnerons mieux vers les métiers qui recrutent.",
+              "durationSec": 16,
+              "sourceTitle": "Programme présidentiel — Travail",
+              "sourceName": "Programme de Cap Avenir",
+              "sourceType": "program",
+              "publishedAt": "2026-09-30",
+              "summary": "Il propose de moduler la durée d'indemnisation selon la situation de l'emploi et de renforcer l'accompagnement vers les métiers qui recrutent.",
+              "quote": "C'est le principe de la modulation.",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "deserts-medicaux",
+      "themeId": "sante",
+      "question": "Comment lutter contre les déserts médicaux ?",
+      "context": "Plusieurs millions de personnes vivent dans une zone où l'accès à un médecin généraliste est jugé insuffisant par les autorités sanitaires.",
+      "keywords": [
+        "médecins",
+        "installation",
+        "accès aux soins"
+      ],
+      "updatedAt": "2026-11-19",
+      "positions": [
+        {
+          "candidateId": "ines-kervadec",
+          "stance": "Réglementer l'installation des médecins et ouvrir des centres de santé publics employant des médecins salariés.",
+          "clips": [
+            {
+              "id": "demo-deserts-medicaux-ines-kervadec-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-deserts-medicaux-ines-kervadec-1",
+              "text": "On ne peut plus laisser l'installation au hasard. Nous réglementerons l'installation et nous ouvrirons des centres de santé publics avec des médecins salariés.",
+              "durationSec": 12,
+              "sourceTitle": "Premier débat des candidats",
+              "sourceName": "Canal Hexagone",
+              "sourceType": "debate",
+              "publishedAt": "2026-11-19",
+              "summary": "Elle propose de réglementer l'installation des médecins et d'ouvrir des centres de santé publics employant des médecins salariés.",
+              "quote": "Nous réglementerons l'installation",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "theo-lambrecht",
+          "stance": "N'autoriser une nouvelle installation dans les zones les mieux dotées qu'en remplacement d'un départ.",
+          "clips": [
+            {
+              "id": "demo-deserts-medicaux-theo-lambrecht-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-deserts-medicaux-theo-lambrecht-1",
+              "text": "Dans les zones déjà bien dotées, un nouveau médecin ne pourra s'installer qu'en remplacement d'un départ. Les autres territoires en ont besoin.",
+              "durationSec": 11,
+              "sourceTitle": "Premier débat des candidats",
+              "sourceName": "Canal Hexagone",
+              "sourceType": "debate",
+              "publishedAt": "2026-11-19",
+              "summary": "Il propose que, dans les zones les mieux dotées, un nouveau médecin ne puisse s'installer qu'en remplacement d'un départ.",
+              "quote": "un nouveau médecin ne pourra s'installer qu'en remplacement d'un départ",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "claire-dufresnoy",
+          "stance": "Faire exercer les jeunes médecins deux ans dans une zone sous-dotée à l'issue de leurs études.",
+          "clips": [
+            {
+              "id": "demo-deserts-medicaux-claire-dufresnoy-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-deserts-medicaux-claire-dufresnoy-1",
+              "text": "Deux années d'exercice en zone sous-dotée à la fin des études, rémunérées et accompagnées. C'est un juste retour pour une formation financée par tous.",
+              "durationSec": 12,
+              "sourceTitle": "Premier débat des candidats",
+              "sourceName": "Canal Hexagone",
+              "sourceType": "debate",
+              "publishedAt": "2026-11-19",
+              "summary": "Elle propose que les jeunes médecins exercent deux ans dans une zone sous-dotée à l'issue de leurs études, avec rémunération et accompagnement.",
+              "quote": "Deux années d'exercice en zone sous-dotée",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "antoine-belmonde",
+          "stance": "Élargir les actes confiés aux infirmiers et aux pharmaciens et généraliser le remboursement de la téléconsultation.",
+          "clips": [
+            {
+              "id": "demo-deserts-medicaux-antoine-belmonde-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-deserts-medicaux-antoine-belmonde-1",
+              "text": "Tout ne nécessite pas un médecin. Infirmiers et pharmaciens pourront réaliser davantage d'actes, et la téléconsultation sera remboursée partout.",
+              "durationSec": 11,
+              "sourceTitle": "Premier débat des candidats",
+              "sourceName": "Canal Hexagone",
+              "sourceType": "debate",
+              "publishedAt": "2026-11-19",
+              "summary": "Il propose d'élargir les actes confiés aux infirmiers et aux pharmaciens et de généraliser le remboursement de la téléconsultation.",
+              "quote": "Tout ne nécessite pas un médecin.",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "helene-castagnac",
+          "stance": "Doubler le nombre d'étudiants en médecine en laissant l'installation libre.",
+          "clips": [
+            {
+              "id": "demo-deserts-medicaux-helene-castagnac-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-deserts-medicaux-helene-castagnac-1",
+              "text": "La contrainte ferait fuir les jeunes médecins. Je doublerai le nombre d'étudiants formés en médecine et je laisserai l'installation libre.",
+              "durationSec": 11,
+              "sourceTitle": "Premier débat des candidats",
+              "sourceName": "Canal Hexagone",
+              "sourceType": "debate",
+              "publishedAt": "2026-11-19",
+              "summary": "Elle estime que la contrainte découragerait les jeunes médecins et propose de doubler le nombre d'étudiants en médecine tout en laissant l'installation libre.",
+              "quote": "Je doublerai le nombre d'étudiants formés en médecine",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "gaspard-ronsac",
+          "stance": "Verser une prime d'installation de 50 000 euros en zone rurale et rouvrir des maternités de proximité.",
+          "clips": [
+            {
+              "id": "demo-deserts-medicaux-gaspard-ronsac-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-deserts-medicaux-gaspard-ronsac-1",
+              "text": "Une prime d'installation de 50 000 euros dans les zones rurales, et la réouverture des maternités de proximité fermées ces dernières années.",
+              "durationSec": 11,
+              "sourceTitle": "Premier débat des candidats",
+              "sourceName": "Canal Hexagone",
+              "sourceType": "debate",
+              "publishedAt": "2026-11-19",
+              "summary": "Il propose une prime d'installation de 50 000 euros en zone rurale et la réouverture de maternités de proximité.",
+              "quote": "Une prime d'installation de 50 000 euros",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "nadia-ferrandou",
+          "stance": "Ouvrir des facultés de médecine dans les villes moyennes et confier aux régions le pilotage de l'offre de soins.",
+          "clips": [
+            {
+              "id": "demo-deserts-medicaux-nadia-ferrandou-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-deserts-medicaux-nadia-ferrandou-1",
+              "text": "Un étudiant formé à Rodez a plus de chances de s'installer à Rodez. Je créerai des facultés de médecine dans les villes moyennes, pilotées avec les régions.",
+              "durationSec": 12,
+              "sourceTitle": "Entretien — Le Courrier des Plaines",
+              "sourceName": "Le Courrier des Plaines",
+              "sourceType": "interview",
+              "publishedAt": "2026-11-08",
+              "summary": "Elle propose d'ouvrir des facultés de médecine dans les villes moyennes et de confier aux régions le pilotage de l'offre de soins.",
+              "quote": "Je créerai des facultés de médecine dans les villes moyennes",
+              "verified": true,
+              "lang": "fr"
+            },
+            {
+              "id": "demo-deserts-medicaux-nadia-ferrandou-2",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-deserts-medicaux-nadia-ferrandou-2",
+              "text": "Ici, il faut parfois une heure de route pour voir un médecin. Ce n'est pas une fatalité : formons les médecins là où nous en avons besoin.",
+              "durationSec": 11,
+              "sourceTitle": "Meeting de Aurillac",
+              "sourceName": "TV Confluence",
+              "sourceType": "speech",
+              "publishedAt": "2026-10-24",
+              "summary": "Elle affirme que les médecins doivent être formés dans les territoires qui en manquent.",
+              "quote": "formons les médecins là où nous en avons besoin",
+              "verified": false,
+              "lang": "fr"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "remuneration-enseignants",
+      "themeId": "education",
+      "question": "Quelle rémunération pour les enseignants ?",
+      "context": "Les comparaisons internationales situent la rémunération des enseignants en France en dessous de celle de plusieurs pays européens comparables.",
+      "keywords": [
+        "enseignants",
+        "salaires",
+        "école"
+      ],
+      "updatedAt": "2026-11-27",
+      "positions": [
+        {
+          "candidateId": "ines-kervadec",
+          "stance": "Augmenter de 20 % le salaire de tous les enseignants sur le quinquennat, sans nouvelles missions en contrepartie.",
+          "clips": [
+            {
+              "id": "demo-remuneration-enseignants-ines-kervadec-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-remuneration-enseignants-ines-kervadec-1",
+              "text": "Vingt pour cent d'augmentation pour tous les enseignants sur le quinquennat, sans contrepartie supplémentaire : ils travaillent déjà beaucoup.",
+              "durationSec": 11,
+              "sourceTitle": "Face aux lecteurs",
+              "sourceName": "Journal de l'Estuaire",
+              "sourceType": "interview",
+              "publishedAt": "2026-10-09",
+              "summary": "Elle propose une augmentation de 20 % du salaire de tous les enseignants sur le quinquennat, sans nouvelles missions en contrepartie.",
+              "quote": "Vingt pour cent d'augmentation pour tous les enseignants",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "theo-lambrecht",
+          "stance": "Augmenter de 15 % les salaires des enseignants et limiter les classes à 20 élèves.",
+          "clips": [
+            {
+              "id": "demo-remuneration-enseignants-theo-lambrecht-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-remuneration-enseignants-theo-lambrecht-1",
+              "text": "Quinze pour cent de hausse et 20 élèves maximum par classe. Un enseignant mieux payé et moins débordé, c'est un élève mieux suivi.",
+              "durationSec": 10,
+              "sourceTitle": "Questions directes",
+              "sourceName": "Onde Citoyenne",
+              "sourceType": "interview",
+              "publishedAt": "2026-11-21",
+              "summary": "Il propose une hausse de 15 % des salaires des enseignants et un maximum de 20 élèves par classe.",
+              "quote": "Quinze pour cent de hausse et 20 élèves maximum par classe.",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "claire-dufresnoy",
+          "stance": "Revaloriser de 10 % les salaires en début de carrière et instaurer un tutorat pour chaque nouvel enseignant.",
+          "clips": [
+            {
+              "id": "demo-remuneration-enseignants-claire-dufresnoy-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-remuneration-enseignants-claire-dufresnoy-1",
+              "text": "C'est en début de carrière que l'écart est le plus fort. Plus 10 % pour les débuts de carrière, et un tuteur pour chaque nouvel enseignant.",
+              "durationSec": 11,
+              "sourceTitle": "Le Grand Entretien",
+              "sourceName": "Radio Méridienne",
+              "sourceType": "interview",
+              "publishedAt": "2026-10-20",
+              "summary": "Elle propose une revalorisation de 10 % des salaires en début de carrière et un tutorat pour chaque nouvel enseignant.",
+              "quote": "Plus 10 % pour les débuts de carrière",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "antoine-belmonde",
+          "stance": "Augmenter jusqu'à 25 % la rémunération des enseignants qui acceptent de nouvelles missions.",
+          "clips": [
+            {
+              "id": "demo-remuneration-enseignants-antoine-belmonde-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-remuneration-enseignants-antoine-belmonde-1",
+              "text": "Je propose un nouveau pacte : jusqu'à 25 % de plus pour ceux qui prennent de nouvelles missions, remplacements de courte durée et soutien scolaire.",
+              "durationSec": 11,
+              "sourceTitle": "L'Invité du 20 h",
+              "sourceName": "Canal Hexagone",
+              "sourceType": "interview",
+              "publishedAt": "2026-10-08",
+              "summary": "Il propose jusqu'à 25 % d'augmentation pour les enseignants qui acceptent de nouvelles missions, comme les remplacements courts et le soutien scolaire.",
+              "quote": "jusqu'à 25 % de plus pour ceux qui prennent de nouvelles missions",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "nadia-ferrandou",
+          "stance": "Verser une prime mensuelle de 400 euros aux enseignants des écoles rurales et des quartiers isolés.",
+          "clips": [
+            {
+              "id": "demo-remuneration-enseignants-nadia-ferrandou-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-remuneration-enseignants-nadia-ferrandou-1",
+              "text": "Une prime de 400 euros par mois pour les enseignants des écoles rurales et des quartiers les plus isolés. Sinon, ces postes resteront vacants.",
+              "durationSec": 11,
+              "sourceTitle": "Face aux lecteurs",
+              "sourceName": "Journal de l'Estuaire",
+              "sourceType": "interview",
+              "publishedAt": "2026-11-27",
+              "summary": "Elle propose une prime de 400 euros par mois pour les enseignants des écoles rurales et des quartiers isolés.",
+              "quote": "Une prime de 400 euros par mois",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tenue-commune-ecole",
+      "themeId": "education",
+      "question": "Quelle position sur une tenue commune à l'école ?",
+      "context": "Des établissements volontaires expérimentent une tenue commune depuis 2024 ; aucune obligation n'existe à l'échelle nationale.",
+      "keywords": [
+        "tenue commune",
+        "uniforme",
+        "école"
+      ],
+      "updatedAt": "2026-10-30",
+      "positions": [
+        {
+          "candidateId": "antoine-belmonde",
+          "stance": "Poursuivre l'expérimentation et laisser chaque établissement décider avec les parents d'élèves.",
+          "clips": [
+            {
+              "id": "demo-tenue-commune-ecole-antoine-belmonde-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-tenue-commune-ecole-antoine-belmonde-1",
+              "text": "Que chaque établissement décide avec ses parents d'élèves. L'expérimentation dira ce qui fonctionne.",
+              "durationSec": 10,
+              "sourceTitle": "Programme présidentiel — Éducation",
+              "sourceName": "Programme de Cap Avenir",
+              "sourceType": "program",
+              "publishedAt": "2026-09-30",
+              "summary": "Il propose de poursuivre l'expérimentation et de laisser chaque établissement décider avec les parents d'élèves.",
+              "quote": "Que chaque établissement décide avec ses parents d'élèves.",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "helene-castagnac",
+          "stance": "Généraliser une tenue commune dans les écoles et collèges publics.",
+          "clips": [
+            {
+              "id": "demo-tenue-commune-ecole-helene-castagnac-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-tenue-commune-ecole-helene-castagnac-1",
+              "text": "Une tenue commune dans toutes les écoles et tous les collèges. Elle efface les différences sociales visibles et apaise le climat scolaire.",
+              "durationSec": 11,
+              "sourceTitle": "Entretien — Le Courrier des Plaines",
+              "sourceName": "Le Courrier des Plaines",
+              "sourceType": "interview",
+              "publishedAt": "2026-09-24",
+              "summary": "Elle propose de généraliser une tenue commune dans les écoles et collèges publics, estimant qu'elle efface les différences sociales visibles.",
+              "quote": "Une tenue commune dans toutes les écoles et tous les collèges.",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "gaspard-ronsac",
+          "stance": "Rendre obligatoire une tenue commune de l'école primaire au lycée, financée par l'État.",
+          "clips": [
+            {
+              "id": "demo-tenue-commune-ecole-gaspard-ronsac-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-tenue-commune-ecole-gaspard-ronsac-1",
+              "text": "De l'école primaire au lycée, une tenue commune obligatoire, payée par l'État pour qu'aucune famille ne soit pénalisée.",
+              "durationSec": 10,
+              "sourceTitle": "Vidéo officielle — Éducation",
+              "sourceName": "Parti de l'Ancrage",
+              "sourceType": "official",
+              "publishedAt": "2026-10-30",
+              "summary": "Il propose une tenue commune obligatoire de l'école primaire au lycée, financée par l'État.",
+              "quote": "De l'école primaire au lycée, une tenue commune obligatoire",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "nadia-ferrandou",
+          "stance": "Confier la décision aux conseils d'école et aux communes, sans obligation nationale.",
+          "clips": [
+            {
+              "id": "demo-tenue-commune-ecole-nadia-ferrandou-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-tenue-commune-ecole-nadia-ferrandou-1",
+              "text": "Ce n'est pas à Paris de décider de la tenue des élèves de Lozère. Les conseils d'école et les communes choisiront.",
+              "durationSec": 10,
+              "sourceTitle": "Questions directes",
+              "sourceName": "Onde Citoyenne",
+              "sourceType": "interview",
+              "publishedAt": "2026-10-17",
+              "summary": "Elle estime que la décision ne doit pas être nationale et propose de la confier aux conseils d'école et aux communes.",
+              "quote": "Les conseils d'école et les communes choisiront.",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "surpopulation-carcerale",
+      "themeId": "securite-justice",
+      "question": "Comment répondre à la surpopulation des prisons ?",
+      "context": "Le nombre de détenus dépasse le nombre de places opérationnelles, avec un taux d'occupation supérieur à 150 % dans certaines maisons d'arrêt.",
+      "keywords": [
+        "prisons",
+        "peines alternatives",
+        "places de prison"
+      ],
+      "updatedAt": "2026-11-30",
+      "positions": [
+        {
+          "candidateId": "ines-kervadec",
+          "stance": "Interdire de dépasser le nombre de places et développer les peines alternatives pour les délits non violents.",
+          "clips": [
+            {
+              "id": "demo-surpopulation-carcerale-ines-kervadec-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-surpopulation-carcerale-ines-kervadec-1",
+              "text": "Aucun détenu de plus que de places. Pour les délits non violents, nous développerons les peines alternatives.",
+              "durationSec": 10,
+              "sourceTitle": "Questions directes",
+              "sourceName": "Onde Citoyenne",
+              "sourceType": "interview",
+              "publishedAt": "2026-11-30",
+              "summary": "Elle propose un mécanisme interdisant de dépasser le nombre de places et le développement des peines alternatives pour les délits non violents.",
+              "quote": "Aucun détenu de plus que de places.",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "theo-lambrecht",
+          "stance": "Privilégier le travail d'intérêt général et le suivi en milieu ouvert pour les courtes peines.",
+          "clips": [
+            {
+              "id": "demo-surpopulation-carcerale-theo-lambrecht-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-surpopulation-carcerale-theo-lambrecht-1",
+              "text": "Les courtes peines de prison favorisent la récidive. Je privilégierai le travail d'intérêt général et le suivi en milieu ouvert.",
+              "durationSec": 10,
+              "sourceTitle": "Interview — La Matinale",
+              "sourceName": "Radio Méridienne",
+              "sourceType": "interview",
+              "publishedAt": "2026-10-02",
+              "summary": "Il estime que les courtes peines favorisent la récidive et propose de privilégier le travail d'intérêt général et le suivi en milieu ouvert.",
+              "quote": "Je privilégierai le travail d'intérêt général et le suivi en milieu ouvert.",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "claire-dufresnoy",
+          "stance": "Construire 5 000 places de prison et développer en parallèle les peines alternatives.",
+          "clips": [
+            {
+              "id": "demo-surpopulation-carcerale-claire-dufresnoy-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-surpopulation-carcerale-claire-dufresnoy-1",
+              "text": "Il faut les deux : 5 000 places de plus, et des peines alternatives pour désengorger durablement.",
+              "durationSec": 10,
+              "sourceTitle": "Face aux lecteurs",
+              "sourceName": "Journal de l'Estuaire",
+              "sourceType": "interview",
+              "publishedAt": "2026-11-13",
+              "summary": "Elle propose de construire 5 000 places de prison et de développer en parallèle les peines alternatives.",
+              "quote": "5 000 places de plus",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "helene-castagnac",
+          "stance": "Construire 20 000 places de prison supplémentaires d'ici 2032.",
+          "clips": [
+            {
+              "id": "demo-surpopulation-carcerale-helene-castagnac-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-surpopulation-carcerale-helene-castagnac-1",
+              "text": "Une peine prononcée doit être exécutée. Vingt mille places supplémentaires d'ici 2032.",
+              "durationSec": 10,
+              "sourceTitle": "L'Invité du 20 h",
+              "sourceName": "Canal Hexagone",
+              "sourceType": "interview",
+              "publishedAt": "2026-10-15",
+              "summary": "Elle propose de construire 20 000 places de prison supplémentaires d'ici 2032 afin que les peines prononcées soient exécutées.",
+              "quote": "Vingt mille places supplémentaires d'ici 2032.",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "gaspard-ronsac",
+          "stance": "Construire 25 000 places et négocier des accords pour que les détenus étrangers purgent leur peine dans leur pays d'origine.",
+          "clips": [
+            {
+              "id": "demo-surpopulation-carcerale-gaspard-ronsac-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-surpopulation-carcerale-gaspard-ronsac-1",
+              "text": "Vingt-cinq mille places, et des accords pour que les détenus étrangers purgent leur peine dans leur pays d'origine.",
+              "durationSec": 10,
+              "sourceTitle": "L'Invité du 20 h",
+              "sourceName": "Canal Hexagone",
+              "sourceType": "interview",
+              "publishedAt": "2026-11-12",
+              "summary": "Il propose de construire 25 000 places de prison et de négocier des accords pour que les détenus étrangers purgent leur peine dans leur pays d'origine.",
+              "quote": "Vingt-cinq mille places",
+              "verified": true,
+              "lang": "fr"
+            },
+            {
+              "id": "demo-surpopulation-carcerale-gaspard-ronsac-2",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-surpopulation-carcerale-gaspard-ronsac-2",
+              "text": "Nos prisons débordent. La réponse, c'est de construire, vite, et de faire exécuter toutes les peines.",
+              "durationSec": 10,
+              "sourceTitle": "Meeting de Perpignan",
+              "sourceName": "TV Confluence",
+              "sourceType": "speech",
+              "publishedAt": "2026-09-27",
+              "summary": "Il affirme que la réponse à la surpopulation carcérale passe par la construction rapide de places et l'exécution de toutes les peines.",
+              "quote": "La réponse, c'est de construire, vite",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "regularisation-travailleurs",
+      "themeId": "immigration",
+      "question": "Quelle politique de régularisation pour les travailleurs sans titre de séjour ?",
+      "context": "Des travailleurs étrangers sans titre de séjour sont employés dans le bâtiment, la restauration ou l'aide à la personne ; leur régularisation se fait aujourd'hui au cas par cas.",
+      "keywords": [
+        "régularisation",
+        "titre de séjour",
+        "métiers en tension"
+      ],
+      "updatedAt": "2026-11-19",
+      "positions": [
+        {
+          "candidateId": "ines-kervadec",
+          "stance": "Régulariser tous les travailleurs sans titre de séjour qui occupent un emploi.",
+          "clips": [
+            {
+              "id": "demo-regularisation-travailleurs-ines-kervadec-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-regularisation-travailleurs-ines-kervadec-1",
+              "text": "Ils travaillent, ils cotisent souvent, ils font tourner des secteurs entiers. Tous ceux qui travaillent seront régularisés.",
+              "durationSec": 10,
+              "sourceTitle": "Premier débat des candidats",
+              "sourceName": "Canal Hexagone",
+              "sourceType": "debate",
+              "publishedAt": "2026-11-19",
+              "summary": "Elle propose de régulariser tous les travailleurs sans titre de séjour qui occupent un emploi.",
+              "quote": "Tous ceux qui travaillent seront régularisés.",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "theo-lambrecht",
+          "stance": "Délivrer un titre de séjour renouvelable aux travailleurs présents depuis trois ans dans un secteur qui recrute.",
+          "clips": [
+            {
+              "id": "demo-regularisation-travailleurs-theo-lambrecht-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-regularisation-travailleurs-theo-lambrecht-1",
+              "text": "Trois ans de présence et un emploi dans un secteur qui recrute : cela ouvrira droit à un titre de séjour renouvelable.",
+              "durationSec": 10,
+              "sourceTitle": "Premier débat des candidats",
+              "sourceName": "Canal Hexagone",
+              "sourceType": "debate",
+              "publishedAt": "2026-11-19",
+              "summary": "Il propose un titre de séjour renouvelable pour les travailleurs présents depuis trois ans et employés dans un secteur qui recrute.",
+              "quote": "Trois ans de présence et un emploi dans un secteur qui recrute",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "claire-dufresnoy",
+          "stance": "Fixer des critères nationaux de régularisation par le travail, identiques dans toutes les préfectures.",
+          "clips": [
+            {
+              "id": "demo-regularisation-travailleurs-claire-dufresnoy-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-regularisation-travailleurs-claire-dufresnoy-1",
+              "text": "Aujourd'hui, tout dépend de la préfecture. Je veux des critères nationaux, les mêmes partout, fondés sur l'ancienneté et l'emploi.",
+              "durationSec": 10,
+              "sourceTitle": "Premier débat des candidats",
+              "sourceName": "Canal Hexagone",
+              "sourceType": "debate",
+              "publishedAt": "2026-11-19",
+              "summary": "Elle propose des critères nationaux de régularisation par le travail, identiques dans toutes les préfectures et fondés sur l'ancienneté et l'emploi.",
+              "quote": "Je veux des critères nationaux, les mêmes partout",
+              "verified": false,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "antoine-belmonde",
+          "stance": "Créer un titre de séjour d'un an pour les métiers en tension, renouvelable tant que la personne travaille.",
+          "clips": [
+            {
+              "id": "demo-regularisation-travailleurs-antoine-belmonde-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-regularisation-travailleurs-antoine-belmonde-1",
+              "text": "Un titre d'un an pour les métiers en tension, renouvelable tant que la personne travaille. C'est une réponse pragmatique.",
+              "durationSec": 10,
+              "sourceTitle": "Premier débat des candidats",
+              "sourceName": "Canal Hexagone",
+              "sourceType": "debate",
+              "publishedAt": "2026-11-19",
+              "summary": "Il propose un titre de séjour d'un an pour les métiers en tension, renouvelable tant que la personne conserve un emploi.",
+              "quote": "Un titre d'un an pour les métiers en tension",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "helene-castagnac",
+          "stance": "Refuser toute régularisation collective et faire voter chaque année des quotas d'immigration de travail par le Parlement.",
+          "clips": [
+            {
+              "id": "demo-regularisation-travailleurs-helene-castagnac-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-regularisation-travailleurs-helene-castagnac-1",
+              "text": "Pas de régularisation de masse. Le Parlement votera chaque année des quotas d'immigration de travail, et les cas individuels resteront examinés un par un.",
+              "durationSec": 12,
+              "sourceTitle": "Premier débat des candidats",
+              "sourceName": "Canal Hexagone",
+              "sourceType": "debate",
+              "publishedAt": "2026-11-19",
+              "summary": "Elle refuse une régularisation collective et propose des quotas annuels d'immigration de travail votés par le Parlement, avec un examen individuel des dossiers.",
+              "quote": "Le Parlement votera chaque année des quotas d'immigration de travail",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "gaspard-ronsac",
+          "stance": "Mettre fin à toute régularisation des personnes entrées ou maintenues sur le territoire sans titre de séjour.",
+          "clips": [
+            {
+              "id": "demo-regularisation-travailleurs-gaspard-ronsac-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-regularisation-travailleurs-gaspard-ronsac-1",
+              "text": "Il n'y aura plus aucune régularisation. Entrer ou rester sans titre de séjour ne peut pas ouvrir de droit au séjour.",
+              "durationSec": 10,
+              "sourceTitle": "Premier débat des candidats",
+              "sourceName": "Canal Hexagone",
+              "sourceType": "debate",
+              "publishedAt": "2026-11-19",
+              "summary": "Il propose de mettre fin à toute régularisation des personnes entrées ou maintenues sur le territoire sans titre de séjour.",
+              "quote": "Il n'y aura plus aucune régularisation.",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "acces-nationalite",
+      "themeId": "immigration",
+      "question": "Quelles conditions pour acquérir la nationalité française ?",
+      "context": "La nationalité française peut s'acquérir par naturalisation, par mariage ou, pour les enfants nés en France de parents étrangers, à la majorité sous conditions de résidence.",
+      "keywords": [
+        "nationalité",
+        "naturalisation",
+        "droit du sol"
+      ],
+      "updatedAt": "2026-11-27",
+      "positions": [
+        {
+          "candidateId": "claire-dufresnoy",
+          "stance": "Conserver les règles actuelles d'accès à la nationalité et réduire les délais de traitement des demandes.",
+          "clips": [
+            {
+              "id": "demo-acces-nationalite-claire-dufresnoy-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-acces-nationalite-claire-dufresnoy-1",
+              "text": "Les règles actuelles sont équilibrées. Le vrai problème, ce sont des délais de deux ou trois ans pour obtenir une réponse.",
+              "durationSec": 10,
+              "sourceTitle": "Programme présidentiel — Immigration",
+              "sourceName": "Programme de Convergence sociale-démocrate",
+              "sourceType": "program",
+              "publishedAt": "2026-09-21",
+              "summary": "Elle propose de conserver les règles actuelles d'accès à la nationalité et de réduire les délais de traitement des demandes.",
+              "quote": "Les règles actuelles sont équilibrées.",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "gaspard-ronsac",
+          "stance": "Porter à dix ans la durée de résidence exigée pour la naturalisation et supprimer l'acquisition automatique à la majorité.",
+          "clips": [
+            {
+              "id": "demo-acces-nationalite-gaspard-ronsac-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-acces-nationalite-gaspard-ronsac-1",
+              "text": "Dix ans de résidence pour demander la nationalité, et plus aucune acquisition automatique à 18 ans : la nationalité se demande.",
+              "durationSec": 10,
+              "sourceTitle": "Vidéo officielle — Nationalité",
+              "sourceName": "Parti de l'Ancrage",
+              "sourceType": "official",
+              "publishedAt": "2026-10-30",
+              "summary": "Il propose de porter à dix ans la durée de résidence exigée pour la naturalisation et de supprimer l'acquisition automatique à la majorité.",
+              "quote": "Dix ans de résidence pour demander la nationalité",
+              "verified": false,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "nadia-ferrandou",
+          "stance": "Conserver les règles actuelles et permettre qu'un engagement associatif ou bénévole de deux ans accélère la naturalisation.",
+          "clips": [
+            {
+              "id": "demo-acces-nationalite-nadia-ferrandou-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-acces-nationalite-nadia-ferrandou-1",
+              "text": "Je garderais les règles actuelles. Mais un engagement bénévole ou associatif de deux ans pourrait accélérer la procédure.",
+              "durationSec": 10,
+              "sourceTitle": "Face aux lecteurs",
+              "sourceName": "Journal de l'Estuaire",
+              "sourceType": "interview",
+              "publishedAt": "2026-11-27",
+              "summary": "Elle propose de conserver les règles actuelles et de permettre qu'un engagement associatif ou bénévole de deux ans accélère la naturalisation.",
+              "quote": "un engagement bénévole ou associatif de deux ans",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "place-nucleaire",
+      "themeId": "ecologie-energie",
+      "question": "Quelle place pour le nucléaire dans la production d'électricité ?",
+      "context": "Le nucléaire fournit environ deux tiers de l'électricité produite en France ; plusieurs réacteurs atteindront 50 ans de fonctionnement au cours de la prochaine décennie.",
+      "keywords": [
+        "nucléaire",
+        "réacteurs",
+        "énergies renouvelables",
+        "électricité"
+      ],
+      "updatedAt": "2026-11-19",
+      "positions": [
+        {
+          "candidateId": "ines-kervadec",
+          "stance": "Sortir progressivement du nucléaire d'ici 2045 au rythme du développement des énergies renouvelables.",
+          "clips": [
+            {
+              "id": "demo-place-nucleaire-ines-kervadec-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-place-nucleaire-ines-kervadec-1",
+              "text": "Nous sortirons du nucléaire d'ici 2045, réacteur par réacteur, au rythme du développement des renouvelables.",
+              "durationSec": 10,
+              "sourceTitle": "Premier débat des candidats",
+              "sourceName": "Canal Hexagone",
+              "sourceType": "debate",
+              "publishedAt": "2026-11-19",
+              "summary": "Elle propose une sortie progressive du nucléaire d'ici 2045, au rythme du développement des énergies renouvelables.",
+              "quote": "Nous sortirons du nucléaire d'ici 2045",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "theo-lambrecht",
+          "stance": "Ne pas construire de nouveaux réacteurs et prolonger les réacteurs existants uniquement avec l'avis favorable de l'autorité de sûreté.",
+          "clips": [
+            {
+              "id": "demo-place-nucleaire-theo-lambrecht-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-place-nucleaire-theo-lambrecht-1",
+              "text": "Pas de nouveaux réacteurs. Les existants seront prolongés uniquement avec l'avis favorable de l'autorité de sûreté, le temps que les renouvelables prennent le relais.",
+              "durationSec": 13,
+              "sourceTitle": "Premier débat des candidats",
+              "sourceName": "Canal Hexagone",
+              "sourceType": "debate",
+              "publishedAt": "2026-11-19",
+              "summary": "Il s'oppose à la construction de nouveaux réacteurs et propose de prolonger les réacteurs existants uniquement avec l'avis favorable de l'autorité de sûreté.",
+              "quote": "Pas de nouveaux réacteurs.",
+              "verified": false,
+              "lang": "fr"
+            },
+            {
+              "id": "demo-place-nucleaire-theo-lambrecht-2",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-place-nucleaire-theo-lambrecht-2",
+              "text": "L'argent des nouveaux réacteurs ira à l'isolation des logements et aux renouvelables. C'est plus rapide et moins cher.",
+              "durationSec": 10,
+              "sourceTitle": "Meeting de Nantes",
+              "sourceName": "TV Confluence",
+              "sourceType": "speech",
+              "publishedAt": "2026-11-02",
+              "summary": "Il propose de réorienter les financements prévus pour de nouveaux réacteurs vers l'isolation des logements et les énergies renouvelables, qu'il juge plus rapides et moins coûteuses.",
+              "quote": "C'est plus rapide et moins cher.",
+              "verified": false,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "claire-dufresnoy",
+          "stance": "Construire six nouveaux réacteurs et accélérer le solaire et l'éolien en mer pour viser environ 50 % de nucléaire.",
+          "clips": [
+            {
+              "id": "demo-place-nucleaire-claire-dufresnoy-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-place-nucleaire-claire-dufresnoy-1",
+              "text": "Six nouveaux réacteurs, pas plus, et une accélération forte du solaire et de l'éolien en mer pour viser un mix à moitié nucléaire.",
+              "durationSec": 10,
+              "sourceTitle": "Premier débat des candidats",
+              "sourceName": "Canal Hexagone",
+              "sourceType": "debate",
+              "publishedAt": "2026-11-19",
+              "summary": "Elle propose de construire six nouveaux réacteurs et d'accélérer le solaire et l'éolien en mer, avec un objectif d'environ 50 % de nucléaire.",
+              "quote": "Six nouveaux réacteurs, pas plus",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "antoine-belmonde",
+          "stance": "Construire quatorze nouveaux réacteurs et développer parallèlement les énergies renouvelables.",
+          "clips": [
+            {
+              "id": "demo-place-nucleaire-antoine-belmonde-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-place-nucleaire-antoine-belmonde-1",
+              "text": "Quatorze réacteurs de nouvelle génération et, à côté, beaucoup plus de renouvelables. Il nous faudra les deux pour électrifier le pays.",
+              "durationSec": 10,
+              "sourceTitle": "Premier débat des candidats",
+              "sourceName": "Canal Hexagone",
+              "sourceType": "debate",
+              "publishedAt": "2026-11-19",
+              "summary": "Il propose la construction de quatorze nouveaux réacteurs et le développement parallèle des énergies renouvelables pour électrifier le pays.",
+              "quote": "Quatorze réacteurs de nouvelle génération",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "helene-castagnac",
+          "stance": "Construire quatorze grands réacteurs et des petits réacteurs modulaires, et mettre fin aux subventions aux énergies renouvelables.",
+          "clips": [
+            {
+              "id": "demo-place-nucleaire-helene-castagnac-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-place-nucleaire-helene-castagnac-1",
+              "text": "Quatorze grands réacteurs, des petits réacteurs modulaires, et la fin des subventions aux renouvelables, qui ne sont plus nécessaires.",
+              "durationSec": 10,
+              "sourceTitle": "Premier débat des candidats",
+              "sourceName": "Canal Hexagone",
+              "sourceType": "debate",
+              "publishedAt": "2026-11-19",
+              "summary": "Elle propose quatorze grands réacteurs et des petits réacteurs modulaires, ainsi que la fin des subventions aux énergies renouvelables, qu'elle juge devenues inutiles.",
+              "quote": "Quatorze grands réacteurs, des petits réacteurs modulaires",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "gaspard-ronsac",
+          "stance": "Construire vingt réacteurs et instaurer un moratoire sur les nouvelles éoliennes terrestres.",
+          "clips": [
+            {
+              "id": "demo-place-nucleaire-gaspard-ronsac-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-place-nucleaire-gaspard-ronsac-1",
+              "text": "Vingt réacteurs, et un moratoire immédiat sur les nouvelles éoliennes terrestres, qui transforment nos paysages.",
+              "durationSec": 10,
+              "sourceTitle": "Premier débat des candidats",
+              "sourceName": "Canal Hexagone",
+              "sourceType": "debate",
+              "publishedAt": "2026-11-19",
+              "summary": "Il propose de construire vingt réacteurs et d'instaurer un moratoire sur les nouvelles éoliennes terrestres.",
+              "quote": "Vingt réacteurs",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "nadia-ferrandou",
+          "stance": "Soumettre tout nouveau projet de réacteur, grand ou petit, à la consultation des habitants concernés.",
+          "clips": [
+            {
+              "id": "demo-place-nucleaire-nadia-ferrandou-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-place-nucleaire-nadia-ferrandou-1",
+              "text": "Aucun nouveau réacteur sans l'accord des habitants, qu'il soit grand ou petit. Les territoires ne doivent plus subir les décisions.",
+              "durationSec": 10,
+              "sourceTitle": "Questions directes",
+              "sourceName": "Onde Citoyenne",
+              "sourceType": "interview",
+              "publishedAt": "2026-10-17",
+              "summary": "Elle propose de soumettre tout nouveau projet de réacteur, grand ou petit, à la consultation des habitants concernés.",
+              "quote": "Aucun nouveau réacteur sans l'accord des habitants",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fin-vente-voitures-thermiques",
+      "themeId": "ecologie-energie",
+      "question": "Quel calendrier pour la fin de la vente des voitures neuves à moteur thermique ?",
+      "context": "Le cadre européen adopté en 2023 fixe un objectif de fin de vente des voitures neuves émettant du CO2 en 2035 ; son assouplissement fait l'objet de discussions.",
+      "keywords": [
+        "voiture électrique",
+        "moteur thermique",
+        "2035"
+      ],
+      "updatedAt": "2026-11-21",
+      "positions": [
+        {
+          "candidateId": "ines-kervadec",
+          "stance": "Maintenir l'échéance de 2035 et développer des transports publics gratuits et des trains du quotidien.",
+          "clips": [
+            {
+              "id": "demo-fin-vente-voitures-thermiques-ines-kervadec-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-fin-vente-voitures-thermiques-ines-kervadec-1",
+              "text": "L'échéance de 2035 doit tenir. Mais la vraie alternative, ce sont des transports publics gratuits et des trains du quotidien partout.",
+              "durationSec": 10,
+              "sourceTitle": "Interview — La Matinale",
+              "sourceName": "Radio Méridienne",
+              "sourceType": "interview",
+              "publishedAt": "2026-10-29",
+              "summary": "Elle propose de maintenir l'échéance de 2035 et de développer des transports publics gratuits et des trains du quotidien.",
+              "quote": "la vraie alternative, ce sont des transports publics gratuits",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "theo-lambrecht",
+          "stance": "Avancer à 2032 la fin de la vente des voitures neuves thermiques, avec une location sociale de petits véhicules électriques.",
+          "clips": [
+            {
+              "id": "demo-fin-vente-voitures-thermiques-theo-lambrecht-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-fin-vente-voitures-thermiques-theo-lambrecht-1",
+              "text": "Je propose d'avancer l'échéance à 2032, avec une location sociale de petites voitures électriques à moins de 100 euros par mois.",
+              "durationSec": 10,
+              "sourceTitle": "Questions directes",
+              "sourceName": "Onde Citoyenne",
+              "sourceType": "interview",
+              "publishedAt": "2026-11-21",
+              "summary": "Il propose d'avancer à 2032 la fin de la vente des voitures neuves thermiques et une location sociale de petits véhicules électriques à moins de 100 euros par mois.",
+              "quote": "Je propose d'avancer l'échéance à 2032",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "antoine-belmonde",
+          "stance": "Soutenir l'échéance européenne de 2035 et doubler le dispositif de location sociale de véhicules électriques.",
+          "clips": [
+            {
+              "id": "demo-fin-vente-voitures-thermiques-antoine-belmonde-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-fin-vente-voitures-thermiques-antoine-belmonde-1",
+              "text": "2035 reste l'objectif européen, je le soutiens. Je doublerai le dispositif de location sociale pour que les ménages modestes ne soient pas exclus.",
+              "durationSec": 11,
+              "sourceTitle": "L'Invité du 20 h",
+              "sourceName": "Canal Hexagone",
+              "sourceType": "interview",
+              "publishedAt": "2026-10-08",
+              "summary": "Il soutient l'objectif européen de 2035 et propose de doubler le dispositif de location sociale de véhicules électriques.",
+              "quote": "2035 reste l'objectif européen, je le soutiens.",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "helene-castagnac",
+          "stance": "Défendre la suppression de l'interdiction de 2035 au nom de la neutralité technologique, y compris pour les carburants de synthèse.",
+          "clips": [
+            {
+              "id": "demo-fin-vente-voitures-thermiques-helene-castagnac-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-fin-vente-voitures-thermiques-helene-castagnac-1",
+              "text": "Ce n'est pas à la loi de choisir la technologie. Je défendrai à Bruxelles la fin de l'interdiction de 2035 et la place des carburants de synthèse.",
+              "durationSec": 11,
+              "sourceTitle": "Entretien — Le Courrier des Plaines",
+              "sourceName": "Le Courrier des Plaines",
+              "sourceType": "interview",
+              "publishedAt": "2026-09-24",
+              "summary": "Elle propose de défendre au niveau européen la suppression de l'interdiction de 2035, au nom de la neutralité technologique.",
+              "quote": "Ce n'est pas à la loi de choisir la technologie.",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "gaspard-ronsac",
+          "stance": "Abroger l'interdiction de 2035 et protéger la production automobile nationale face aux importations à bas prix.",
+          "clips": [
+            {
+              "id": "demo-fin-vente-voitures-thermiques-gaspard-ronsac-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-fin-vente-voitures-thermiques-gaspard-ronsac-1",
+              "text": "L'interdiction de 2035 doit être abrogée. Et nos usines doivent être protégées des voitures importées à bas prix.",
+              "durationSec": 10,
+              "sourceTitle": "Meeting de Perpignan",
+              "sourceName": "TV Confluence",
+              "sourceType": "speech",
+              "publishedAt": "2026-09-27",
+              "summary": "Il propose d'abroger l'interdiction de 2035 et de protéger la production automobile nationale face aux importations à bas prix.",
+              "quote": "L'interdiction de 2035 doit être abrogée.",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "revenu-agriculteurs",
+      "themeId": "agriculture",
+      "question": "Comment garantir le revenu des agriculteurs ?",
+      "context": "Le revenu des exploitants agricoles varie fortement selon les filières et les années ; une partie d'entre eux vit sous le seuil de pauvreté.",
+      "keywords": [
+        "agriculteurs",
+        "revenu agricole",
+        "prix",
+        "libre-échange"
+      ],
+      "updatedAt": "2026-12-06",
+      "positions": [
+        {
+          "candidateId": "theo-lambrecht",
+          "stance": "Instaurer des prix planchers par filière et accompagner financièrement les conversions à l'agriculture biologique.",
+          "clips": [
+            {
+              "id": "demo-revenu-agriculteurs-theo-lambrecht-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-revenu-agriculteurs-theo-lambrecht-1",
+              "text": "Des prix planchers garantis, filière par filière, et un accompagnement financier pour chaque ferme qui passe au bio.",
+              "durationSec": 10,
+              "sourceTitle": "Entretien — Le Courrier des Plaines",
+              "sourceName": "Le Courrier des Plaines",
+              "sourceType": "interview",
+              "publishedAt": "2026-12-06",
+              "summary": "Il propose des prix planchers garantis par filière et un accompagnement financier des exploitations qui se convertissent à l'agriculture biologique.",
+              "quote": "Des prix planchers garantis, filière par filière",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "claire-dufresnoy",
+          "stance": "Faire appliquer l'interdiction de vendre sous le coût de production et renforcer le contrôle des marges de la grande distribution.",
+          "clips": [
+            {
+              "id": "demo-revenu-agriculteurs-claire-dufresnoy-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-revenu-agriculteurs-claire-dufresnoy-1",
+              "text": "La loi interdit déjà de vendre sous le coût de production, mais elle est mal appliquée. Je renforcerai les contrôles sur les marges de la grande distribution.",
+              "durationSec": 12,
+              "sourceTitle": "Questions directes",
+              "sourceName": "Onde Citoyenne",
+              "sourceType": "interview",
+              "publishedAt": "2026-10-03",
+              "summary": "Elle propose de faire mieux appliquer l'interdiction de vendre sous le coût de production et de renforcer le contrôle des marges de la grande distribution.",
+              "quote": "Je renforcerai les contrôles sur les marges de la grande distribution.",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "helene-castagnac",
+          "stance": "Supprimer les normes nationales plus strictes que les règles européennes et simplifier les démarches des exploitants.",
+          "clips": [
+            {
+              "id": "demo-revenu-agriculteurs-helene-castagnac-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-revenu-agriculteurs-helene-castagnac-1",
+              "text": "Nos agriculteurs passent trop de temps à remplir des formulaires. Je supprimerai toute norme française qui va au-delà des règles européennes.",
+              "durationSec": 11,
+              "sourceTitle": "Débat thématique — économie et social",
+              "sourceName": "Canal Hexagone",
+              "sourceType": "debate",
+              "publishedAt": "2026-12-03",
+              "summary": "Elle propose de supprimer les normes françaises allant au-delà des règles européennes et de simplifier les démarches des exploitants.",
+              "quote": "Je supprimerai toute norme française qui va au-delà des règles européennes.",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "gaspard-ronsac",
+          "stance": "Sortir des accords de libre-échange agricoles et réserver la restauration collective publique aux produits locaux et français.",
+          "clips": [
+            {
+              "id": "demo-revenu-agriculteurs-gaspard-ronsac-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-revenu-agriculteurs-gaspard-ronsac-1",
+              "text": "Nous sortirons des accords de libre-échange qui mettent nos paysans en concurrence déloyale. Les cantines serviront des produits locaux et français.",
+              "durationSec": 11,
+              "sourceTitle": "Débat thématique — économie et social",
+              "sourceName": "Canal Hexagone",
+              "sourceType": "debate",
+              "publishedAt": "2026-12-03",
+              "summary": "Il propose de sortir des accords de libre-échange agricoles et de réserver la restauration collective publique aux produits locaux et français.",
+              "quote": "Nous sortirons des accords de libre-échange qui mettent nos paysans en concurrence déloyale.",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "nadia-ferrandou",
+          "stance": "Imposer 50 % de produits locaux dans la restauration collective publique.",
+          "clips": [
+            {
+              "id": "demo-revenu-agriculteurs-nadia-ferrandou-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-revenu-agriculteurs-nadia-ferrandou-1",
+              "text": "La moitié des repas des cantines publiques avec des produits du territoire. C'est un débouché garanti pour nos agriculteurs.",
+              "durationSec": 10,
+              "sourceTitle": "Meeting de Aurillac",
+              "sourceName": "TV Confluence",
+              "sourceType": "speech",
+              "publishedAt": "2026-10-24",
+              "summary": "Elle propose d'imposer 50 % de produits locaux dans la restauration collective publique pour garantir un débouché aux agriculteurs.",
+              "quote": "La moitié des repas des cantines publiques avec des produits du territoire.",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "loyers-grandes-villes",
+      "themeId": "logement",
+      "question": "Quelle politique pour les loyers dans les grandes villes ?",
+      "context": "Plusieurs grandes villes appliquent un encadrement des loyers à titre expérimental ; le dispositif fait l'objet d'évaluations contrastées.",
+      "keywords": [
+        "loyers",
+        "encadrement",
+        "logement social",
+        "construction"
+      ],
+      "updatedAt": "2026-12-03",
+      "positions": [
+        {
+          "candidateId": "ines-kervadec",
+          "stance": "Geler les loyers pendant trois ans, puis les encadrer strictement dans toutes les zones tendues.",
+          "clips": [
+            {
+              "id": "demo-loyers-grandes-villes-ines-kervadec-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-loyers-grandes-villes-ines-kervadec-1",
+              "text": "Les loyers seront gelés pendant trois ans, puis strictement encadrés partout où le logement manque.",
+              "durationSec": 10,
+              "sourceTitle": "Débat thématique — économie et social",
+              "sourceName": "Canal Hexagone",
+              "sourceType": "debate",
+              "publishedAt": "2026-12-03",
+              "summary": "Elle propose de geler les loyers pendant trois ans, puis de les encadrer strictement dans toutes les zones tendues.",
+              "quote": "Les loyers seront gelés pendant trois ans",
+              "verified": false,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "theo-lambrecht",
+          "stance": "Généraliser l'encadrement des loyers aux zones tendues et interdire progressivement la location des logements mal isolés.",
+          "clips": [
+            {
+              "id": "demo-loyers-grandes-villes-theo-lambrecht-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-loyers-grandes-villes-theo-lambrecht-1",
+              "text": "L'encadrement des loyers partout où le marché est tendu. Et la fin progressive de la location des passoires thermiques.",
+              "durationSec": 10,
+              "sourceTitle": "Débat thématique — économie et social",
+              "sourceName": "Canal Hexagone",
+              "sourceType": "debate",
+              "publishedAt": "2026-12-03",
+              "summary": "Il propose de généraliser l'encadrement des loyers aux zones tendues et d'interdire progressivement la location des logements mal isolés.",
+              "quote": "L'encadrement des loyers partout où le marché est tendu.",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "claire-dufresnoy",
+          "stance": "Rendre l'encadrement des loyers permanent dans les villes volontaires et construire 150 000 logements sociaux par an.",
+          "clips": [
+            {
+              "id": "demo-loyers-grandes-villes-claire-dufresnoy-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-loyers-grandes-villes-claire-dufresnoy-1",
+              "text": "L'encadrement deviendra permanent pour les villes qui le souhaitent, et nous construirons 150 000 logements sociaux par an.",
+              "durationSec": 10,
+              "sourceTitle": "Débat thématique — économie et social",
+              "sourceName": "Canal Hexagone",
+              "sourceType": "debate",
+              "publishedAt": "2026-12-03",
+              "summary": "Elle propose de rendre l'encadrement des loyers permanent dans les villes qui le souhaitent et de construire 150 000 logements sociaux par an.",
+              "quote": "L'encadrement deviendra permanent pour les villes qui le souhaitent",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "antoine-belmonde",
+          "stance": "Simplifier les règles d'urbanisme pour construire davantage plutôt qu'encadrer les loyers.",
+          "clips": [
+            {
+              "id": "demo-loyers-grandes-villes-antoine-belmonde-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-loyers-grandes-villes-antoine-belmonde-1",
+              "text": "Les loyers montent parce qu'on ne construit pas assez. Je simplifierai les règles d'urbanisme pour construire plus vite : c'est ce qui fera baisser les prix.",
+              "durationSec": 12,
+              "sourceTitle": "Débat thématique — économie et social",
+              "sourceName": "Canal Hexagone",
+              "sourceType": "debate",
+              "publishedAt": "2026-12-03",
+              "summary": "Il estime que la hausse des loyers vient du manque de constructions et propose de simplifier les règles d'urbanisme pour construire davantage.",
+              "quote": "Je simplifierai les règles d'urbanisme pour construire plus vite",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "helene-castagnac",
+          "stance": "Supprimer l'encadrement des loyers et accorder un avantage fiscal aux propriétaires qui louent à l'année.",
+          "clips": [
+            {
+              "id": "demo-loyers-grandes-villes-helene-castagnac-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-loyers-grandes-villes-helene-castagnac-1",
+              "text": "Je supprimerai l'encadrement des loyers, qui décourage les propriétaires. Ceux qui louent à l'année bénéficieront d'un avantage fiscal.",
+              "durationSec": 10,
+              "sourceTitle": "Débat thématique — économie et social",
+              "sourceName": "Canal Hexagone",
+              "sourceType": "debate",
+              "publishedAt": "2026-12-03",
+              "summary": "Elle propose de supprimer l'encadrement des loyers et d'accorder un avantage fiscal aux propriétaires qui louent à l'année.",
+              "quote": "Je supprimerai l'encadrement des loyers",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "nadia-ferrandou",
+          "stance": "Permettre aux communes d'encadrer les loyers et de limiter les locations touristiques de courte durée.",
+          "clips": [
+            {
+              "id": "demo-loyers-grandes-villes-nadia-ferrandou-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-loyers-grandes-villes-nadia-ferrandou-1",
+              "text": "Chaque maire connaît son marché. Les communes pourront encadrer les loyers et limiter les locations touristiques si elles le décident.",
+              "durationSec": 10,
+              "sourceTitle": "Face aux lecteurs",
+              "sourceName": "Journal de l'Estuaire",
+              "sourceType": "interview",
+              "publishedAt": "2026-11-27",
+              "summary": "Elle propose de permettre aux communes d'encadrer les loyers et de limiter les locations touristiques de courte durée.",
+              "quote": "Les communes pourront encadrer les loyers et limiter les locations touristiques",
+              "verified": false,
+              "lang": "fr"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "services-publics-ruraux",
+      "themeId": "services-publics",
+      "question": "Comment maintenir les services publics dans les zones rurales ?",
+      "context": "La fermeture de bureaux de poste, de trésoreries, de maternités ou de petites lignes ferroviaires est régulièrement signalée par des élus ruraux.",
+      "keywords": [
+        "services publics",
+        "ruralité",
+        "petites lignes"
+      ],
+      "updatedAt": "2026-11-30",
+      "positions": [
+        {
+          "candidateId": "ines-kervadec",
+          "stance": "Interdire toute fermeture de service public sans l'accord des élus locaux et rouvrir des guichets, des gares et des maternités.",
+          "clips": [
+            {
+              "id": "demo-services-publics-ruraux-ines-kervadec-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-services-publics-ruraux-ines-kervadec-1",
+              "text": "Plus aucune fermeture sans l'accord des élus locaux. Et nous rouvrirons des guichets, des gares, des maternités.",
+              "durationSec": 10,
+              "sourceTitle": "Questions directes",
+              "sourceName": "Onde Citoyenne",
+              "sourceType": "interview",
+              "publishedAt": "2026-11-30",
+              "summary": "Elle propose d'interdire toute fermeture de service public sans l'accord des élus locaux et de rouvrir des guichets, des gares et des maternités.",
+              "quote": "Plus aucune fermeture sans l'accord des élus locaux.",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "claire-dufresnoy",
+          "stance": "Ouvrir un guichet unique de services publics dans chaque canton, tenu par des agents formés à toutes les démarches.",
+          "clips": [
+            {
+              "id": "demo-services-publics-ruraux-claire-dufresnoy-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-services-publics-ruraux-claire-dufresnoy-1",
+              "text": "Un guichet unique dans chaque canton, avec de vrais agents capables d'accompagner toutes les démarches, pas seulement un écran.",
+              "durationSec": 10,
+              "sourceTitle": "Programme présidentiel — Territoires",
+              "sourceName": "Programme de Convergence sociale-démocrate",
+              "sourceType": "program",
+              "publishedAt": "2026-09-21",
+              "summary": "Elle propose un guichet unique de services publics dans chaque canton, avec des agents formés à toutes les démarches.",
+              "quote": "Un guichet unique dans chaque canton",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "gaspard-ronsac",
+          "stance": "Instaurer un moratoire sur les fermetures de services publics en zone rurale et rouvrir de petites lignes ferroviaires.",
+          "clips": [
+            {
+              "id": "demo-services-publics-ruraux-gaspard-ronsac-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-services-publics-ruraux-gaspard-ronsac-1",
+              "text": "Un moratoire immédiat sur toutes les fermetures en zone rurale, et la réouverture de petites lignes ferroviaires.",
+              "durationSec": 10,
+              "sourceTitle": "Meeting de Perpignan",
+              "sourceName": "TV Confluence",
+              "sourceType": "speech",
+              "publishedAt": "2026-09-27",
+              "summary": "Il propose un moratoire sur les fermetures de services publics en zone rurale et la réouverture de petites lignes ferroviaires.",
+              "quote": "Un moratoire immédiat sur toutes les fermetures",
+              "verified": false,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "nadia-ferrandou",
+          "stance": "Inscrire dans la loi une garantie d'accès en moins de 30 minutes à une école, un médecin et un bureau de poste.",
+          "clips": [
+            {
+              "id": "demo-services-publics-ruraux-nadia-ferrandou-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-services-publics-ruraux-nadia-ferrandou-1",
+              "text": "Je veux une garantie inscrite dans la loi : moins de 30 minutes pour accéder à une école, un médecin, un bureau de poste.",
+              "durationSec": 10,
+              "sourceTitle": "Meeting de Aurillac",
+              "sourceName": "TV Confluence",
+              "sourceType": "speech",
+              "publishedAt": "2026-10-24",
+              "summary": "Elle propose d'inscrire dans la loi une garantie d'accès en moins de 30 minutes à une école, un médecin et un bureau de poste.",
+              "quote": "une garantie inscrite dans la loi : moins de 30 minutes",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "regle-vote-conseil-ue",
+      "themeId": "europe",
+      "question": "Quelle règle de décision au Conseil de l'Union européenne ?",
+      "context": "Au Conseil de l'Union européenne, certaines décisions, notamment en matière fiscale et de politique étrangère, exigent encore l'unanimité des États membres.",
+      "keywords": [
+        "Union européenne",
+        "unanimité",
+        "majorité qualifiée"
+      ],
+      "updatedAt": "2026-12-11",
+      "positions": [
+        {
+          "candidateId": "theo-lambrecht",
+          "stance": "Généraliser le vote à la majorité qualifiée, y compris sur la fiscalité et le climat.",
+          "clips": [
+            {
+              "id": "demo-regle-vote-conseil-ue-theo-lambrecht-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-regle-vote-conseil-ue-theo-lambrecht-1",
+              "text": "L'unanimité, c'est le droit de veto pour un seul pays. Je veux la majorité qualifiée partout, y compris sur la fiscalité et le climat.",
+              "durationSec": 10,
+              "sourceTitle": "Le Grand Entretien",
+              "sourceName": "Radio Méridienne",
+              "sourceType": "interview",
+              "publishedAt": "2026-11-16",
+              "summary": "Il propose de généraliser le vote à la majorité qualifiée au Conseil, y compris sur la fiscalité et le climat.",
+              "quote": "L'unanimité, c'est le droit de veto pour un seul pays.",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "claire-dufresnoy",
+          "stance": "Étendre la majorité qualifiée aux décisions fiscales pour lutter contre l'évasion fiscale.",
+          "clips": [
+            {
+              "id": "demo-regle-vote-conseil-ue-claire-dufresnoy-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-regle-vote-conseil-ue-claire-dufresnoy-1",
+              "text": "Sur la fiscalité, la majorité qualifiée doit devenir la règle, sinon un seul pays peut bloquer la lutte contre l'évasion fiscale.",
+              "durationSec": 10,
+              "sourceTitle": "Le Grand Entretien",
+              "sourceName": "Radio Méridienne",
+              "sourceType": "interview",
+              "publishedAt": "2026-10-20",
+              "summary": "Elle propose d'étendre la majorité qualifiée aux décisions fiscales afin qu'un seul État ne puisse pas bloquer la lutte contre l'évasion fiscale.",
+              "quote": "Sur la fiscalité, la majorité qualifiée doit devenir la règle",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "antoine-belmonde",
+          "stance": "Étendre la majorité qualifiée à la politique étrangère et à la fiscalité.",
+          "clips": [
+            {
+              "id": "demo-regle-vote-conseil-ue-antoine-belmonde-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-regle-vote-conseil-ue-antoine-belmonde-1",
+              "text": "Une Europe à vingt-sept ne peut pas fonctionner à l'unanimité. Majorité qualifiée pour la politique étrangère et la fiscalité : c'est ma proposition.",
+              "durationSec": 11,
+              "sourceTitle": "L'Invité du 20 h",
+              "sourceName": "Canal Hexagone",
+              "sourceType": "interview",
+              "publishedAt": "2026-12-11",
+              "summary": "Il propose d'étendre la majorité qualifiée à la politique étrangère et à la fiscalité.",
+              "quote": "Majorité qualifiée pour la politique étrangère et la fiscalité",
+              "verified": false,
+              "lang": "fr"
+            },
+            {
+              "id": "demo-regle-vote-conseil-ue-antoine-belmonde-2",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-regle-vote-conseil-ue-antoine-belmonde-2",
+              "text": "Quand un seul pays peut bloquer des sanctions, c'est toute l'Europe qui est affaiblie.",
+              "durationSec": 10,
+              "sourceTitle": "Premier débat des candidats",
+              "sourceName": "Canal Hexagone",
+              "sourceType": "debate",
+              "publishedAt": "2026-11-19",
+              "summary": "Il estime que la règle de l'unanimité permet à un seul État de bloquer des décisions comme des sanctions et affaiblit l'Union.",
+              "quote": "c'est toute l'Europe qui est affaiblie",
+              "verified": false,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "helene-castagnac",
+          "stance": "Conserver l'unanimité pour la fiscalité et la défense et accepter la majorité qualifiée dans les autres domaines.",
+          "clips": [
+            {
+              "id": "demo-regle-vote-conseil-ue-helene-castagnac-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-regle-vote-conseil-ue-helene-castagnac-1",
+              "text": "La fiscalité et la défense doivent rester à l'unanimité : c'est le cœur de la souveraineté. Pour le reste, je suis ouverte à la majorité qualifiée.",
+              "durationSec": 11,
+              "sourceTitle": "Le Grand Entretien",
+              "sourceName": "Radio Méridienne",
+              "sourceType": "interview",
+              "publishedAt": "2026-11-26",
+              "summary": "Elle propose de conserver l'unanimité pour la fiscalité et la défense, et se dit ouverte à la majorité qualifiée dans les autres domaines.",
+              "quote": "La fiscalité et la défense doivent rester à l'unanimité",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "gaspard-ronsac",
+          "stance": "Refuser toute extension de la majorité qualifiée et rétablir un droit de veto national dans certains domaines.",
+          "clips": [
+            {
+              "id": "demo-regle-vote-conseil-ue-gaspard-ronsac-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-regle-vote-conseil-ue-gaspard-ronsac-1",
+              "text": "Aucun abandon supplémentaire de notre droit de veto. Je demanderai même son rétablissement dans certains domaines.",
+              "durationSec": 10,
+              "sourceTitle": "Vidéo officielle — Europe",
+              "sourceName": "Parti de l'Ancrage",
+              "sourceType": "official",
+              "publishedAt": "2026-12-02",
+              "summary": "Il refuse toute extension de la majorité qualifiée et propose de rétablir un droit de veto national dans certains domaines.",
+              "quote": "Aucun abandon supplémentaire de notre droit de veto.",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "niveau-depenses-defense",
+      "themeId": "international-defense",
+      "question": "Quel niveau pour les dépenses de défense ?",
+      "context": "Les membres de l'OTAN ont adopté des objectifs de hausse de leurs dépenses de défense ; la France y consacre aujourd'hui un peu plus de 2 % de son PIB.",
+      "keywords": [
+        "défense",
+        "armées",
+        "OTAN",
+        "budget militaire"
+      ],
+      "updatedAt": "2026-12-11",
+      "positions": [
+        {
+          "candidateId": "ines-kervadec",
+          "stance": "Maintenir le budget de la défense sans hausse et quitter le commandement intégré de l'OTAN.",
+          "clips": [
+            {
+              "id": "demo-niveau-depenses-defense-ines-kervadec-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-niveau-depenses-defense-ines-kervadec-1",
+              "text": "Notre défense doit être indépendante. Nous quitterons le commandement intégré de l'OTAN, sans augmenter un budget déjà important.",
+              "durationSec": 10,
+              "sourceTitle": "Interview — La Matinale",
+              "sourceName": "Radio Méridienne",
+              "sourceType": "interview",
+              "publishedAt": "2026-10-29",
+              "summary": "Elle propose de quitter le commandement intégré de l'OTAN sans augmenter le budget de la défense.",
+              "quote": "Nous quitterons le commandement intégré de l'OTAN",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "claire-dufresnoy",
+          "stance": "Porter les dépenses de défense à 2,5 % du PIB en 2030 en privilégiant les programmes européens communs.",
+          "clips": [
+            {
+              "id": "demo-niveau-depenses-defense-claire-dufresnoy-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-niveau-depenses-defense-claire-dufresnoy-1",
+              "text": "Deux et demi pour cent du PIB en 2030, et chaque euro supplémentaire investi en priorité dans des programmes européens communs.",
+              "durationSec": 10,
+              "sourceTitle": "Le Grand Entretien",
+              "sourceName": "Radio Méridienne",
+              "sourceType": "interview",
+              "publishedAt": "2026-10-20",
+              "summary": "Elle propose de porter le budget de la défense à 2,5 % du PIB en 2030 en privilégiant les programmes européens communs.",
+              "quote": "Deux et demi pour cent du PIB en 2030",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "antoine-belmonde",
+          "stance": "Porter les dépenses de défense à 3 % du PIB d'ici 2030 et lancer un emprunt européen commun pour l'équipement des armées.",
+          "clips": [
+            {
+              "id": "demo-niveau-depenses-defense-antoine-belmonde-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-niveau-depenses-defense-antoine-belmonde-1",
+              "text": "Trois pour cent du PIB d'ici 2030. Et un grand emprunt européen pour équiper ensemble nos armées.",
+              "durationSec": 10,
+              "sourceTitle": "L'Invité du 20 h",
+              "sourceName": "Canal Hexagone",
+              "sourceType": "interview",
+              "publishedAt": "2026-12-11",
+              "summary": "Il propose de porter les dépenses de défense à 3 % du PIB d'ici 2030 et un emprunt européen commun pour l'équipement des armées.",
+              "quote": "Trois pour cent du PIB d'ici 2030.",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "helene-castagnac",
+          "stance": "Porter les dépenses de défense à 3 % du PIB et créer un service national volontaire de six mois.",
+          "clips": [
+            {
+              "id": "demo-niveau-depenses-defense-helene-castagnac-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-niveau-depenses-defense-helene-castagnac-1",
+              "text": "Trois pour cent du PIB pour nos armées, et un service national volontaire de six mois pour les jeunes.",
+              "durationSec": 10,
+              "sourceTitle": "L'Invité du 20 h",
+              "sourceName": "Canal Hexagone",
+              "sourceType": "interview",
+              "publishedAt": "2026-10-15",
+              "summary": "Elle propose de porter les dépenses de défense à 3 % du PIB et de créer un service national volontaire de six mois.",
+              "quote": "Trois pour cent du PIB pour nos armées",
+              "verified": false,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "gaspard-ronsac",
+          "stance": "Porter les dépenses de défense à 3,5 % du PIB et réserver les commandes à l'industrie de défense nationale.",
+          "clips": [
+            {
+              "id": "demo-niveau-depenses-defense-gaspard-ronsac-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-niveau-depenses-defense-gaspard-ronsac-1",
+              "text": "Trois et demi pour cent du PIB, et des commandes réservées à notre industrie de défense plutôt qu'à des matériels étrangers.",
+              "durationSec": 10,
+              "sourceTitle": "Vidéo officielle — Défense",
+              "sourceName": "Parti de l'Ancrage",
+              "sourceType": "official",
+              "publishedAt": "2026-12-02",
+              "summary": "Il propose de porter les dépenses de défense à 3,5 % du PIB et de réserver les commandes à l'industrie de défense nationale.",
+              "quote": "Trois et demi pour cent du PIB",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "nadia-ferrandou",
+          "stance": "Maintenir le budget de la défense et créer une réserve territoriale dans chaque département.",
+          "clips": [
+            {
+              "id": "demo-niveau-depenses-defense-nadia-ferrandou-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-niveau-depenses-defense-nadia-ferrandou-1",
+              "text": "Je maintiendrais l'effort actuel, et je créerais une réserve territoriale dans chaque département, mobilisable pour la défense comme pour les catastrophes naturelles.",
+              "durationSec": 13,
+              "sourceTitle": "Vidéo officielle — Défense",
+              "sourceName": "Voix des Territoires",
+              "sourceType": "official",
+              "publishedAt": "2026-12-10",
+              "summary": "Elle propose de maintenir le budget de la défense et de créer une réserve territoriale dans chaque département, mobilisable aussi en cas de catastrophe naturelle.",
+              "quote": "je créerais une réserve territoriale dans chaque département",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mode-scrutin-legislatives",
+      "themeId": "institutions",
+      "question": "Quel mode de scrutin pour les élections législatives ?",
+      "context": "Les députés sont élus au scrutin majoritaire uninominal à deux tours dans 577 circonscriptions ; l'introduction d'une part de proportionnelle est débattue depuis les années 1980.",
+      "keywords": [
+        "proportionnelle",
+        "scrutin majoritaire",
+        "Assemblée nationale",
+        "référendum"
+      ],
+      "updatedAt": "2026-11-16",
+      "positions": [
+        {
+          "candidateId": "ines-kervadec",
+          "stance": "Instaurer la proportionnelle intégrale et créer un référendum d'initiative citoyenne.",
+          "clips": [
+            {
+              "id": "demo-mode-scrutin-legislatives-ines-kervadec-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-mode-scrutin-legislatives-ines-kervadec-1",
+              "text": "La proportionnelle intégrale, pour que chaque voix compte, et le référendum d'initiative citoyenne pour que le peuple puisse décider directement.",
+              "durationSec": 11,
+              "sourceTitle": "Face aux lecteurs",
+              "sourceName": "Journal de l'Estuaire",
+              "sourceType": "interview",
+              "publishedAt": "2026-10-09",
+              "summary": "Elle propose la proportionnelle intégrale aux législatives et la création d'un référendum d'initiative citoyenne.",
+              "quote": "La proportionnelle intégrale",
+              "verified": false,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "theo-lambrecht",
+          "stance": "Élire les députés à la proportionnelle sur des listes régionales paritaires.",
+          "clips": [
+            {
+              "id": "demo-mode-scrutin-legislatives-theo-lambrecht-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-mode-scrutin-legislatives-theo-lambrecht-1",
+              "text": "Des listes régionales, paritaires, à la proportionnelle. L'Assemblée doit ressembler au pays.",
+              "durationSec": 10,
+              "sourceTitle": "Le Grand Entretien",
+              "sourceName": "Radio Méridienne",
+              "sourceType": "interview",
+              "publishedAt": "2026-11-16",
+              "summary": "Il propose d'élire les députés à la proportionnelle sur des listes régionales paritaires.",
+              "quote": "Des listes régionales, paritaires, à la proportionnelle.",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "antoine-belmonde",
+          "stance": "Élire un quart des députés à la proportionnelle et les autres au scrutin de circonscription.",
+          "clips": [
+            {
+              "id": "demo-mode-scrutin-legislatives-antoine-belmonde-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-mode-scrutin-legislatives-antoine-belmonde-1",
+              "text": "Un quart des députés élus à la proportionnelle, les autres en circonscription : on garde le lien avec le territoire et on représente mieux la diversité.",
+              "durationSec": 12,
+              "sourceTitle": "Interview — La Matinale",
+              "sourceName": "Radio Méridienne",
+              "sourceType": "interview",
+              "publishedAt": "2026-11-05",
+              "summary": "Il propose d'élire un quart des députés à la proportionnelle et les autres au scrutin de circonscription.",
+              "quote": "Un quart des députés élus à la proportionnelle",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "helene-castagnac",
+          "stance": "Conserver le scrutin majoritaire à deux tours pour garantir des majorités stables.",
+          "clips": [
+            {
+              "id": "demo-mode-scrutin-legislatives-helene-castagnac-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-mode-scrutin-legislatives-helene-castagnac-1",
+              "text": "Le scrutin majoritaire donne des majorités pour gouverner. Je ne le changerai pas.",
+              "durationSec": 10,
+              "sourceTitle": "L'Invité du 20 h",
+              "sourceName": "Canal Hexagone",
+              "sourceType": "interview",
+              "publishedAt": "2026-10-15",
+              "summary": "Elle propose de conserver le scrutin majoritaire à deux tours, qu'elle juge garant de majorités stables.",
+              "quote": "Le scrutin majoritaire donne des majorités pour gouverner.",
+              "verified": false,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "gaspard-ronsac",
+          "stance": "Instaurer un scrutin proportionnel assorti d'une prime majoritaire pour la liste arrivée en tête.",
+          "clips": [
+            {
+              "id": "demo-mode-scrutin-legislatives-gaspard-ronsac-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-mode-scrutin-legislatives-gaspard-ronsac-1",
+              "text": "La proportionnelle, avec une prime pour la liste arrivée en tête : chacun est représenté et le pays reste gouvernable.",
+              "durationSec": 10,
+              "sourceTitle": "L'Invité du 20 h",
+              "sourceName": "Canal Hexagone",
+              "sourceType": "interview",
+              "publishedAt": "2026-11-12",
+              "summary": "Il propose un scrutin proportionnel assorti d'une prime majoritaire pour la liste arrivée en tête.",
+              "quote": "La proportionnelle, avec une prime pour la liste arrivée en tête",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "nadia-ferrandou",
+          "stance": "Instaurer une proportionnelle régionale et faciliter les référendums locaux à l'initiative des habitants.",
+          "clips": [
+            {
+              "id": "demo-mode-scrutin-legislatives-nadia-ferrandou-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-mode-scrutin-legislatives-nadia-ferrandou-1",
+              "text": "Une proportionnelle région par région, et des référendums locaux beaucoup plus faciles à organiser à l'initiative des habitants.",
+              "durationSec": 10,
+              "sourceTitle": "Questions directes",
+              "sourceName": "Onde Citoyenne",
+              "sourceType": "interview",
+              "publishedAt": "2026-10-17",
+              "summary": "Elle propose une proportionnelle à l'échelle régionale et de faciliter les référendums locaux à l'initiative des habitants.",
+              "quote": "Une proportionnelle région par région",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "acces-mineurs-reseaux-sociaux",
+      "themeId": "numerique",
+      "question": "Quel accès des mineurs aux réseaux sociaux ?",
+      "context": "Une loi de 2023 prévoit une majorité numérique à 15 ans, dont l'application dépend de dispositifs de vérification d'âge discutés au niveau européen.",
+      "keywords": [
+        "réseaux sociaux",
+        "mineurs",
+        "majorité numérique",
+        "vérification d'âge"
+      ],
+      "updatedAt": "2026-12-14",
+      "positions": [
+        {
+          "candidateId": "theo-lambrecht",
+          "stance": "Interdire les réseaux sociaux avant 15 ans et interdire pour tous le défilement infini et les notifications conçues pour retenir l'attention.",
+          "clips": [
+            {
+              "id": "demo-acces-mineurs-reseaux-sociaux-theo-lambrecht-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-acces-mineurs-reseaux-sociaux-theo-lambrecht-1",
+              "text": "Pas de réseaux sociaux avant 15 ans. Et pour tous, l'interdiction du défilement infini et des notifications conçues pour retenir l'attention.",
+              "durationSec": 11,
+              "sourceTitle": "Interview — La Matinale",
+              "sourceName": "Radio Méridienne",
+              "sourceType": "interview",
+              "publishedAt": "2026-12-14",
+              "summary": "Il propose d'interdire les réseaux sociaux avant 15 ans et d'interdire pour tous les utilisateurs le défilement infini et certaines notifications.",
+              "quote": "Pas de réseaux sociaux avant 15 ans.",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "claire-dufresnoy",
+          "stance": "Appliquer effectivement une majorité numérique à 15 ans, avec possibilité d'accord parental avant cet âge.",
+          "clips": [
+            {
+              "id": "demo-acces-mineurs-reseaux-sociaux-claire-dufresnoy-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-acces-mineurs-reseaux-sociaux-claire-dufresnoy-1",
+              "text": "Une majorité numérique à 15 ans, appliquée réellement, avec possibilité d'accord parental avant cet âge.",
+              "durationSec": 10,
+              "sourceTitle": "Questions directes",
+              "sourceName": "Onde Citoyenne",
+              "sourceType": "interview",
+              "publishedAt": "2026-12-01",
+              "summary": "Elle propose d'appliquer effectivement une majorité numérique à 15 ans, avec possibilité d'accord parental avant cet âge.",
+              "quote": "Une majorité numérique à 15 ans, appliquée réellement",
+              "verified": false,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "antoine-belmonde",
+          "stance": "Faire adopter une majorité numérique à 15 ans dans toute l'Union européenne, avec vérification d'âge obligatoire par les plateformes.",
+          "clips": [
+            {
+              "id": "demo-acces-mineurs-reseaux-sociaux-antoine-belmonde-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-acces-mineurs-reseaux-sociaux-antoine-belmonde-1",
+              "text": "Ce combat se gagne à l'échelle européenne. Une majorité numérique à 15 ans dans toute l'Union, et des plateformes obligées de vérifier l'âge.",
+              "durationSec": 11,
+              "sourceTitle": "L'Invité du 20 h",
+              "sourceName": "Canal Hexagone",
+              "sourceType": "interview",
+              "publishedAt": "2026-12-11",
+              "summary": "Il propose une majorité numérique à 15 ans dans toute l'Union européenne et une obligation de vérification d'âge pour les plateformes.",
+              "quote": "Une majorité numérique à 15 ans dans toute l'Union",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "helene-castagnac",
+          "stance": "Rendre les plateformes juridiquement responsables et installer par défaut le contrôle parental plutôt qu'instaurer une interdiction par âge.",
+          "clips": [
+            {
+              "id": "demo-acces-mineurs-reseaux-sociaux-helene-castagnac-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-acces-mineurs-reseaux-sociaux-helene-castagnac-1",
+              "text": "Les interdictions se contournent. Je préfère des plateformes responsables devant la justice et des outils de contrôle parental simples, installés par défaut.",
+              "durationSec": 12,
+              "sourceTitle": "Vidéo officielle — Numérique",
+              "sourceName": "Libre Initiative",
+              "sourceType": "official",
+              "publishedAt": "2026-12-06",
+              "summary": "Elle estime que les interdictions par âge sont contournées et propose de rendre les plateformes juridiquement responsables et d'installer par défaut des outils de contrôle parental.",
+              "quote": "Je préfère des plateformes responsables devant la justice",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "nadia-ferrandou",
+          "stance": "Instaurer une heure hebdomadaire d'éducation au numérique dès la sixième plutôt qu'une interdiction.",
+          "clips": [
+            {
+              "id": "demo-acces-mineurs-reseaux-sociaux-nadia-ferrandou-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-acces-mineurs-reseaux-sociaux-nadia-ferrandou-1",
+              "text": "Apprenons aux jeunes à se servir de ces outils plutôt que de croire qu'on peut les leur interdire : une heure par semaine d'éducation au numérique dès la sixième.",
+              "durationSec": 12,
+              "sourceTitle": "Questions directes",
+              "sourceName": "Onde Citoyenne",
+              "sourceType": "interview",
+              "publishedAt": "2026-12-01",
+              "summary": "Elle propose une heure hebdomadaire d'éducation au numérique dès la sixième, qu'elle préfère à une interdiction.",
+              "quote": "Apprenons aux jeunes à se servir de ces outils",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "financement-audiovisuel-public",
+      "themeId": "culture-medias",
+      "question": "Quel financement pour l'audiovisuel public ?",
+      "context": "Depuis la suppression de la contribution à l'audiovisuel public en 2022, l'audiovisuel public est financé par une fraction de la TVA.",
+      "keywords": [
+        "audiovisuel public",
+        "financement",
+        "médias"
+      ],
+      "updatedAt": "2026-11-27",
+      "positions": [
+        {
+          "candidateId": "theo-lambrecht",
+          "stance": "Créer une ressource dédiée votée pour cinq ans afin de garantir l'indépendance de l'audiovisuel public.",
+          "clips": [
+            {
+              "id": "demo-financement-audiovisuel-public-theo-lambrecht-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-financement-audiovisuel-public-theo-lambrecht-1",
+              "text": "Une ressource propre, votée pour cinq ans, pour que l'audiovisuel public ne dépende pas des arbitrages budgétaires de chaque année.",
+              "durationSec": 10,
+              "sourceTitle": "Le Grand Entretien",
+              "sourceName": "Radio Méridienne",
+              "sourceType": "interview",
+              "publishedAt": "2026-11-16",
+              "summary": "Il propose une ressource dédiée votée pour cinq ans afin que l'audiovisuel public ne dépende pas des arbitrages budgétaires annuels.",
+              "quote": "Une ressource propre, votée pour cinq ans",
+              "verified": true,
+              "lang": "fr"
+            }
+          ]
+        },
+        {
+          "candidateId": "nadia-ferrandou",
+          "stance": "Réorienter une partie des moyens de l'audiovisuel public vers les chaînes et radios régionales.",
+          "clips": [
+            {
+              "id": "demo-financement-audiovisuel-public-nadia-ferrandou-1",
+              "platform": "text",
+              "url": "https://example.org/demo/demo-financement-audiovisuel-public-nadia-ferrandou-1",
+              "text": "Je donnerais plus de moyens aux antennes régionales, qui parlent de nos vies, quitte à réduire certaines dépenses nationales.",
+              "durationSec": 10,
+              "sourceTitle": "Face aux lecteurs",
+              "sourceName": "Journal de l'Estuaire",
+              "sourceType": "interview",
+              "publishedAt": "2026-11-27",
+              "summary": "Elle propose de réorienter une partie des moyens de l'audiovisuel public vers les chaînes et radios régionales.",
+              "quote": "Je donnerais plus de moyens aux antennes régionales",
+              "verified": false,
+              "lang": "fr"
+            }
+          ]
+        }
       ]
     }
   ]

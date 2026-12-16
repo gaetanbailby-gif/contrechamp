@@ -1,31 +1,47 @@
 import { NativeTabs } from 'expo-router/native-tabs';
-import { useColorScheme } from 'react-native';
 
-import { Colors } from '@/constants/theme';
+import { colors } from '@/theme/tokens';
 
+/**
+ * Onglets natifs (UITabBar iOS / barre Material Android), thème sombre.
+ * Icônes : SF Symbols sur iOS, Material Symbols sur Android.
+ *
+ * Fil : `disableAutomaticContentInsets` — le pager gère lui-même les zones
+ * sûres (sinon iOS décale le contenu de la FlatList paginée).
+ */
 export default function AppTabs() {
-  const scheme = useColorScheme();
-  const colors = Colors[scheme === 'dark' ? 'dark' : 'light'];
-
   return (
     <NativeTabs
-      backgroundColor={colors.background}
-      indicatorColor={colors.backgroundElement}
-      labelStyle={{ selected: { color: colors.text } }}>
-      <NativeTabs.Trigger name="index">
-        <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
+      backgroundColor={colors.bg}
+      blurEffect="systemChromeMaterialDark"
+      tintColor={colors.text}
+      iconColor={{ default: colors.textFaint, selected: colors.text }}
+      labelStyle={{ default: { color: colors.textFaint }, selected: { color: colors.text } }}
+      indicatorColor={colors.surfaceRaised}
+      rippleColor={colors.surfacePressed}
+      shadowColor={colors.border}
+    >
+      <NativeTabs.Trigger name="index" disableAutomaticContentInsets contentStyle={{ backgroundColor: colors.bg }}>
+        <NativeTabs.Trigger.Label>Fil</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
-          src={require('@/assets/images/tabIcons/home.png')}
-          renderingMode="template"
+          sf={{ default: 'play.rectangle.on.rectangle', selected: 'play.rectangle.on.rectangle.fill' }}
+          md="smart_display"
         />
       </NativeTabs.Trigger>
 
-      <NativeTabs.Trigger name="explore">
-        <NativeTabs.Trigger.Label>Explore</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon
-          src={require('@/assets/images/tabIcons/explore.png')}
-          renderingMode="template"
-        />
+      <NativeTabs.Trigger name="themes" contentStyle={{ backgroundColor: colors.bg }}>
+        <NativeTabs.Trigger.Label>Thèmes</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf={{ default: 'square.grid.2x2', selected: 'square.grid.2x2.fill' }} md="grid_view" />
+      </NativeTabs.Trigger>
+
+      <NativeTabs.Trigger name="boussole" contentStyle={{ backgroundColor: colors.bg }}>
+        <NativeTabs.Trigger.Label>Boussole</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf={{ default: 'safari', selected: 'safari.fill' }} md="explore" />
+      </NativeTabs.Trigger>
+
+      <NativeTabs.Trigger name="transparence" contentStyle={{ backgroundColor: colors.bg }}>
+        <NativeTabs.Trigger.Label>Transparence</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf={{ default: 'checkmark.shield', selected: 'checkmark.shield.fill' }} md="verified_user" />
       </NativeTabs.Trigger>
     </NativeTabs>
   );

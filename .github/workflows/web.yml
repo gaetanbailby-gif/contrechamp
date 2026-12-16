@@ -1,0 +1,89 @@
+name: Web (GitHub Pages)
+
+# Teste puis publie la version web / PWA de Contrechamp sur GitHub Pages,
+# sous https://<compte>.github.io/<dépôt>/.
+# Prérequis : Settings > Pages > Source : « GitHub Actions ».
+#
+# Déclencheurs : push sur main, lancement manuel, et fin du workflow « Contenu (pipeline) »
+# (ses commits, poussés avec GITHUB_TOKEN, ne déclenchent pas l'événement push).
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["Contenu (pipeline)"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    # Après le pipeline : seulement s'il a réussi.
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Après le pipeline, partir de la tête de main (qui contient le nouveau contenu).
+          ref: ${{ github.event_name == 'workflow_run' && 'main' || github.sha }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Tests
+        run: npm test -- --ci
+
+      - name: Vérification des types
+        run: npx tsc --noEmit
+
+      - name: Export web
+        env:
+          CI: "1"
+          EXPO_BASE_URL: /${{ github.event.repository.name }}
+          # Facultatif : URL de contenu imposée (variable de dépôt, Settings > Variables).
+          EXPO_PUBLIC_CONTENT_URL: ${{ vars.EXPO_PUBLIC_CONTENT_URL }}
+        run: npx expo export -p web
+
+      - name: Repli SPA et vérifications
+        run: |
+          cp dist/index.html dist/404.html
+          touch dist/.nojekyll
+          for f in index.html 404.html manifest.json icons/icon-192.png icons/icon-512.png icons/maskable-512.png icons/apple-touch-icon.png; do
+            test -f "dist/$f" || { echo "::error::dist/$f manquant"; exit 1; }
+          done
+          if [ -f public/content.json ]; then
+            test -f dist/content.json || { echo "::error::dist/content.json manquant"; exit 1; }
+          else
+            echo "::notice::Pas de public/content.json : l'app web affichera le contenu de démonstration."
+          fi
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

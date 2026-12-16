@@ -1,0 +1,499 @@
+# Contrechamp — candidats à l'élection présidentielle française de 2027.
+#
+# LISTE NON OFFICIELLE, établie par recherche web le 2026-12-16 (sources par
+# candidat ci-dessous ; détails et incertitudes : docs/candidats-sources.md).
+# La liste officielle sera publiée par le Conseil constitutionnel après la
+# clôture des parrainages (12 mars 2027) : ce fichier devra alors être remplacé
+# (status: official pour les candidats retenus).
+#
+# Règles :
+# - ordre alphabétique du nom de famille au sein de chaque statut (aucun ordre
+#   de préférence ; l'app ne doit PAS s'appuyer sur l'ordre de ce fichier) ;
+# - un compte n'est listé que s'il a été trouvé sur la plateforme elle-même ou
+#   dans une source fiable ; aucun compte Facebook n'a pu être vérifié (omis) ;
+# - "# à vérifier" signale un champ incertain ;
+# - youtubeChannelId, aliases et sources sont propres au pipeline : ils ne
+#   doivent pas être recopiés dans public/content.json (le schéma
+#   shared/content.schema.json interdit ces propriétés sur Candidate).
+
+updated: "2026-12-16"
+notice: "Liste non officielle établie le 16 décembre 2026 à partir de déclarations publiques rapportées par la presse. Seule la liste publiée par le Conseil constitutionnel en mars 2027 fera foi."
+candidates:
+
+  # ---------------------------------------------------------------- declared
+
+  - id: nathalie-arthaud
+    name: Nathalie Arthaud
+    party: Lutte ouvrière
+    partyShort: LO
+    status: declared
+    website: https://nathalie-arthaud.info  # à vérifier (lien indiqué dans la bio X)
+    socials:
+      youtube: https://www.youtube.com/channel/UCZsh-MrJftAOP_-ZgRgLScw
+      x: https://x.com/n_arthaud
+    youtubeChannelId: UCZsh-MrJftAOP_-ZgRgLScw
+    aliases: ["Arthaud", "Nathalie Arthaud LO"]
+    sources:
+      - "https://www.lagazettefrance.fr/article/plus-leon-trotski-que-leon-xiv-premier-meeting-de-campagne-pour-arthaud-et-lo (premier meeting de campagne, 26/09/2026 ; candidature annoncée le 08/12/2025)"
+      - "https://www.touteleurope.eu/vie-politique-des-etats-membres/presidentielle-2027-qui-sont-les-candidats-deja-declares/ (liste des candidats déclarés, mise à jour décembre 2026)"
+
+  - id: francois-asselineau
+    name: François Asselineau
+    party: Union populaire républicaine
+    partyShort: UPR
+    status: declared
+    website: https://upr.fr  # à vérifier (site du parti)
+    socials:
+      youtube: https://www.youtube.com/@f_asselineau
+      x: https://x.com/f_asselineau  # à vérifier (compte désigné par l'ancien @UPR_Asselineau)
+    aliases: ["Asselineau"]
+    sources:
+      - "https://fr.news.yahoo.com/pr%C3%A9sidentielle-2027-d-asselineau-%C3%A0-104023091.html (liste des candidats déclarés ; campagne lancée en mars 2026)"
+      - "https://www.touteleurope.eu/vie-politique-des-etats-membres/presidentielle-2027-qui-sont-les-candidats-deja-declares/ (liste des candidats déclarés, décembre 2026)"
+
+  - id: gabriel-attal
+    name: Gabriel Attal
+    party: Renaissance
+    partyShort: RE
+    status: declared
+    website: https://attalpresident.fr  # à vérifier (lien indiqué dans les bios X et TikTok)
+    socials:
+      youtube: https://www.youtube.com/@gabriel_attal
+      tiktok: https://www.tiktok.com/@gabriel_attal
+      instagram: https://www.instagram.com/gabrielattal/  # à vérifier
+      x: https://x.com/GabrielAttal
+    youtubeChannelId: UCOcDPuYTuxoRBtfmTBXtqBA  # à vérifier
+    aliases: ["Attal"]
+    sources:
+      - "https://www.france24.com/fr/france/20260522-pr%C3%A9sidentielle-2027-gabriel-attal-annonce-sa-candidature-dans-le-camp-macroniste (déclaration de candidature, 22/05/2026)"
+      - "https://www.publicsenat.fr/actualites/politique/presidentielle-2027-gabriel-attal-officialise-sa-candidature-en-aveyron (déclaration de candidature, mai 2026)"
+
+  - id: delphine-batho
+    name: Delphine Batho
+    party: Génération écologie
+    partyShort: GE
+    status: declared
+    socials:
+      instagram: https://www.instagram.com/delphine_batho/
+      x: https://x.com/delphinebatho
+    aliases: ["Batho"]
+    sources:
+      - "https://www.ouest-france.fr/elections/presidentielle/delphine-batho-ancienne-ministre-de-lecologie-annonce-sa-candidature-a-la-presidentielle-2027-df964490-ca3e-11f0-a0e6-83b9718ad3c0 (déclaration de candidature, novembre 2025)"
+      - "https://www.ouest-france.fr/elections/presidentielle/presidentielle-2027-la-candidate-delphine-batho-denonce-un-accord-revoltant-entre-les-ecologistes-et-la-france-insoumise-lfi-bdf4cf52-f7c2-11f1-b219-3f5f3696a494 (toujours candidate, décembre 2026)"
+
+  - id: olivier-becht
+    name: Olivier Becht
+    party: Projet France (sans étiquette)
+    partyShort: SE
+    status: declared
+    website: https://becht2027.fr
+    socials:
+      youtube: https://www.youtube.com/@OlivierBecht68
+      x: https://x.com/becht_olivier
+    aliases: ["Becht"]
+    sources:
+      - "https://www.ouest-france.fr/elections/presidentielle/presidentielle-2027-olivier-becht-ancien-ministre-du-commerce-exterieur-est-candidat-a-lelection-21252890-b800-11f1-b8f7-5b3ca074ea4b (déclaration de candidature, 24/09/2026)"
+      - "https://www.cnews.fr/france/2026-11-12/presidentielle-2027-defenseur-dune-refonte-radicale-du-systeme-le-candidat (tour de France de campagne, 12/11/2026)"
+
+  - id: xavier-bertrand
+    name: Xavier Bertrand
+    party: Nous France (sans étiquette)  # à vérifier (candidat indépendant, fondateur de Nous France)
+    partyShort: SE
+    status: declared  # à vérifier (« Je le serai » le 27/08/2026 ; déclaration formelle annoncée pour la fin d'année)
+    socials:
+      x: https://x.com/xavierbertrand
+    aliases: ["Bertrand"]
+    sources:
+      - "https://www.ici.fr/infos/politique/presidentielle-2027-xavier-bertrand-annonce-officiellement-sa-candidature-1274056 (annonce de candidature, 27/08/2026)"
+      - "https://france3-regions.franceinfo.fr/hauts-de-france/nord-0/lille/je-le-serai-xavier-bertrand-annonce-sa-candidature-a-l-election-presidentielle-et-s-exprime-sur-d-eventuelles-primaires-3407339.html (« Je le serai », août 2026)"
+
+  - id: juan-branco
+    name: Juan Branco
+    party: Les Ruches
+    partyShort: Les Ruches
+    status: declared
+    website: https://juan-branco.fr
+    socials:
+      youtube: https://www.youtube.com/@JuanBrancoFR
+      instagram: https://www.instagram.com/brancojuan/
+      x: https://x.com/anatolium
+    aliases: ["Branco"]
+    sources:
+      - "https://lcp.fr/actualites/presidentielle-2027-la-liste-des-candidats-declares-et-potentiels-444932 (liste LCP des candidats déclarés ; candidature annoncée le 19/12/2025)"
+
+  - id: bernard-cazeneuve
+    name: Bernard Cazeneuve
+    party: La Convention
+    partyShort: La Convention
+    status: declared  # à vérifier (un site de suivi indique un retrait le 02/12/2026 en faveur de R. Glucksmann, non confirmé par la presse)
+    website: https://la-convention.fr  # à vérifier (site du mouvement)
+    socials:
+      instagram: https://www.instagram.com/bernard_cazeneuve_officiel/
+      x: https://x.com/BCazeneuve
+    aliases: ["Cazeneuve"]
+    sources:
+      - "https://www.publicsenat.fr/actualites/politique/presidentielle-2027-la-candidature-de-bernard-cazeneuve-traduit-la-difficulte-de-notre-personnel-politique-a-se-renouveler-selon-bruno-cautres (candidature déclarée, juillet 2026)"
+      - "https://votons-2027.fr/candidats/cazeneuve (affirme un retrait le 02/12/2026 — source unique, à vérifier)"
+
+  - id: nicolas-dupont-aignan
+    name: Nicolas Dupont-Aignan
+    party: Debout la France
+    partyShort: DLF
+    status: declared
+    socials:
+      youtube: https://www.youtube.com/channel/UCfA5DnCDX3Ixy5QOAMGtBlA
+      instagram: https://www.instagram.com/dupontaignan/
+      x: https://x.com/dupontaignan
+    youtubeChannelId: UCfA5DnCDX3Ixy5QOAMGtBlA
+    aliases: ["Dupont-Aignan", "Nicolas Dupont Aignan", "NDA"]
+    sources:
+      - "https://info.fr/yerres-dupont-aignan-candidature-presidentielle-2027-sursaut-gaulliste/ (déclaration de candidature à Yerres, 08/03/2025)"
+      - "https://www.touteleurope.eu/vie-politique-des-etats-membres/presidentielle-2027-qui-sont-les-candidats-deja-declares/ (liste des candidats déclarés, décembre 2026)"
+
+  - id: sylvain-durif
+    name: Sylvain Durif
+    party: Sans étiquette
+    partyShort: SE
+    status: declared
+    aliases: ["Durif", "Sylvain Pierre Durif"]
+    sources:
+      - "https://lcp.fr/actualites/presidentielle-2027-la-liste-des-candidats-declares-et-potentiels-444932 (liste LCP ; candidature annoncée en vidéo le 23/08/2026)"
+
+  - id: clara-egger
+    name: Clara Egger
+    party: Solution démocratique
+    partyShort: SD  # à vérifier (sigle non officiel)
+    status: declared
+    socials:
+      youtube: https://www.youtube.com/@SolutionDemocratique
+      x: https://x.com/ClaraEgger1  # à vérifier
+    aliases: ["Egger"]
+    sources:
+      - "https://lcp.fr/actualites/presidentielle-2027-la-liste-des-candidats-declares-et-potentiels-444932 (liste LCP ; candidature déclarée le 19/04/2026)"
+
+  - id: raphael-glucksmann
+    name: Raphaël Glucksmann
+    party: Place publique – Parti socialiste
+    partyShort: PP-PS
+    status: declared
+    socials:
+      youtube: https://www.youtube.com/@RaphaelGlucksmann1
+      instagram: https://www.instagram.com/raphaelglucksmann/
+      x: https://x.com/rglucks1
+    youtubeChannelId: UCyVYj4HdtEbcMngyD6_OLzg  # à vérifier
+    aliases: ["Glucksmann", "Raphael Glucksmann"]
+    sources:
+      - "https://www.publicsenat.fr/actualites/politique/primaire-de-la-gauche-raphael-glucksmann-plie-le-match-et-remporte-le-scrutin-des-le-premier-tour-avec-66 (vainqueur de la primaire sociale-démocrate, 11/10/2026)"
+      - "https://fr.euronews.com/2026/10/12/primaire-sociale-democrate-large-victoire-de-raphael-glucksmann-des-le-premier-tour (désignation, 12/10/2026)"
+
+  - id: anasse-kazib
+    name: Anasse Kazib
+    party: Révolution permanente
+    partyShort: RP
+    status: declared
+    website: https://anasse2027.fr
+    socials:
+      instagram: https://www.instagram.com/anassekazib/
+      x: https://x.com/AnasseKazib
+    aliases: ["Kazib"]
+    sources:
+      - "https://www.lejdd.fr/politique/presidentielle-2027-la-liste-des-40-candidats-declares-ou-pressentis-177960 (liste ; candidature déclarée le 01/06/2026)"
+      - "https://www.ouest-france.fr/elections/presidentielle/presidentielle-2027-qui-sont-les-candidats-en-lice-pour-le-premier-tour-cc661d54-e4dd-11f1-afa7-9a0bb82a33d1 (candidats en lice, novembre 2026)"
+
+  - id: selma-labib
+    name: Selma Labib
+    party: NPA-Révolutionnaires
+    partyShort: NPA-R
+    status: declared
+    socials:
+      tiktok: https://www.tiktok.com/@selma.labib
+      x: https://x.com/SelmaLabib
+    aliases: ["Labib"]
+    sources:
+      - "https://www.parlons-politique.fr/elections/une-conductrice-de-bus-face-au-filtre-des-500-signatures-pour-porter-la-voix-de-lextreme-gauche-en-2027_21537/ (candidate du NPA-R, désignée en juin 2026)"
+
+  - id: francis-lalanne
+    name: Francis Lalanne
+    party: France Libre
+    partyShort: France Libre
+    status: declared
+    aliases: ["Lalanne"]
+    sources:
+      - "https://lcp.fr/actualites/presidentielle-2027-la-liste-des-candidats-declares-et-potentiels-444932 (liste LCP ; candidature annoncée le 19/08/2026)"
+
+  - id: marine-le-pen
+    name: Marine Le Pen
+    party: Rassemblement national
+    partyShort: RN
+    status: declared
+    website: https://marinelepen.com  # à vérifier (lien indiqué dans les bios X et TikTok)
+    socials:
+      youtube: https://www.youtube.com/@MarineLePenOfficiel
+      tiktok: https://www.tiktok.com/@mlp.officiel
+      instagram: https://www.instagram.com/marine_lepen/
+      x: https://x.com/MLP_officiel
+    aliases: ["Le Pen", "MLP", "Marine Lepen"]
+    sources:
+      - "https://www.publicsenat.fr/actualites/politique/direct-suivez-le-delibere-du-proces-en-appel-de-marine-le-pen (arrêt d'appel du 07/07/2026 : inéligibilité réduite, éligible en 2027)"
+      - "https://www.cnews.fr/france/2026-07-07/proces-en-appel-du-rn-marine-le-pen-sentretient-avec-jordan-bardella-au-siege-du (« Ce soir, je suis candidate », 07/07/2026)"
+      - "https://www.ouest-france.fr/politique/jordan-bardella/presidentielle-marine-le-pen-est-candidate-jordan-bardella-ronge-son-frein-70481008-7a0d-11f1-b6b9-5740d58e7caf (Jordan Bardella non candidat, juillet 2026)"
+
+  - id: david-lisnard
+    name: David Lisnard
+    party: Nouvelle Énergie
+    partyShort: NE  # à vérifier (sigle usuel)
+    status: declared
+    socials:
+      youtube: https://www.youtube.com/@david_lisnard
+      instagram: https://www.instagram.com/davidlisnard/
+      x: https://x.com/davidlisnard
+    aliases: ["Lisnard"]
+    sources:
+      - "https://lcp.fr/actualites/je-suis-candidat-david-lisnard-quitte-lr-et-relance-le-debat-sur-une-primaire-a-droite (déclaration de candidature et départ de LR, 31/03/2026)"
+      - "https://www.boursorama.com/actualite-economique/actualites/presidentielle-lisnard-une-porte-de-sortie-inesperee-pour-retailleau-ea1e80177408772a71cf9a54b089a651 (situation à droite, 16/12/2026)"
+
+  - id: mira-markovic
+    name: Mira Markovic
+    party: Parti animaliste
+    partyShort: PA
+    status: declared
+    website: https://parti-animaliste.fr/mira-markovic-2027
+    aliases: ["Markovic"]
+    sources:
+      - "https://parti-animaliste.fr/mira-markovic-2027 (candidature annoncée par le parti le 02/10/2026)"
+      - "https://lcp.fr/actualites/presidentielle-2027-la-liste-des-candidats-declares-et-potentiels-444932 (liste LCP)"
+
+  - id: jean-luc-melenchon
+    name: Jean-Luc Mélenchon
+    party: La France insoumise
+    partyShort: LFI
+    status: declared
+    website: https://melenchon2027.fr  # à vérifier (lien indiqué dans la bio X)
+    socials:
+      youtube: https://www.youtube.com/@JLMelenchon
+      tiktok: https://www.tiktok.com/@jlmelenchon
+      instagram: https://www.instagram.com/jlmelenchon/
+      x: https://x.com/JLMelenchon
+    aliases: ["Mélenchon", "Melenchon", "Jean-Luc Melenchon", "JLM"]
+    sources:
+      - "https://www.france24.com/fr/france/20260503-jean-luc-m%C3%A9lenchon-lfi-officialise-sa-candidature-%C3%A0-l-%C3%A9lection-pr%C3%A9sidentielle-de-2027 (déclaration de candidature, 03/05/2026)"
+      - "https://www.rts.ch/info/monde/2026/article/presidentielle-francaise-les-ecologistes-se-rallient-a-jean-luc-melenchon-29446576.html (ralliement des Écologistes, 13/12/2026)"
+
+  - id: antoine-mikolajczak
+    name: Antoine Mikolajczak
+    party: Équinoxe
+    partyShort: Équinoxe
+    status: declared
+    aliases: ["Mikolajczak"]
+    sources:
+      - "https://lcp.fr/actualites/presidentielle-2027-la-liste-des-candidats-declares-et-potentiels-444932 (liste LCP ; désigné par les adhérents d'Équinoxe le 27/06/2026)"
+
+  - id: florian-philippot
+    name: Florian Philippot
+    party: Les Patriotes
+    partyShort: LP
+    status: declared  # à vérifier (date de déclaration : 09/03/2026 ou 09/05/2026 selon les sources)
+    socials:
+      youtube: https://www.youtube.com/@FLORIANPHILIPPOT1
+      tiktok: https://www.tiktok.com/@florianphilippot
+      instagram: https://www.instagram.com/f_philippot/
+      x: https://x.com/f_philippot
+    aliases: ["Philippot"]
+    sources:
+      - "https://fr.news.yahoo.com/pr%C3%A9sidentielle-2027-d-asselineau-%C3%A0-104023091.html (liste des candidats déclarés)"
+      - "https://www.france-vote.fr/candidats (liste des candidats déclarés)"
+
+  - id: edouard-philippe
+    name: Édouard Philippe
+    party: Horizons
+    partyShort: HOR
+    status: declared
+    website: https://edouardphilippe.fr  # à vérifier (lien indiqué dans la bio X)
+    socials:
+      youtube: https://www.youtube.com/@EdouardPhilippe
+      x: https://x.com/EPhilippe_LH
+    aliases: ["Philippe", "Edouard Philippe"]
+    sources:
+      - "https://www.lalibre.be/international/europe/elections-france/2024/09/03/france-edouard-philippe-sera-candidat-a-la-prochaine-election-presidentielle-M3REBQQWAVDUJBOSZ24LO2R5EI/ (annonce de candidature, 03/09/2024)"
+      - "https://www.publicsenat.fr/actualites/politique/presidentielle-edouard-philippe-met-en-place-son-organigramme-pour-elargir-au-maximum-le-socle-et-depasser-horizons (équipe de campagne, 2026)"
+
+  - id: gilles-platret
+    name: Gilles Platret
+    party: France 2050 (sans étiquette)
+    partyShort: SE
+    status: declared
+    socials:
+      youtube: https://www.youtube.com/channel/UCuhGvqndjDvZPgM98tJ_wFg  # à vérifier
+      instagram: https://www.instagram.com/gilles.platret/
+      x: https://x.com/gillesplatret
+    aliases: ["Platret"]
+    sources:
+      - "https://lcp.fr/actualites/presidentielle-2027-la-liste-des-candidats-declares-et-potentiels-444932 (liste LCP ; candidature annoncée le 08/10/2026)"
+      - "https://x.com/gillesplatret/status/2108481774368027063 (communiqué du 09/10/2026)"
+
+  - id: natacha-polony
+    name: Natacha Polony
+    party: Nous sommes la France
+    partyShort: NSLF  # à vérifier (sigle non officiel)
+    status: declared
+    website: https://natachapolony2027.fr  # à vérifier (lien indiqué dans la bio X)
+    socials:
+      youtube: https://www.youtube.com/@Natacha.Polony
+      x: https://x.com/NPolony
+    aliases: ["Polony"]
+    sources:
+      - "https://lcp.fr/actualites/natacha-polony-annonce-sa-candidature-a-l-election-presidentielle-443808 (déclaration de candidature, 14/10/2026)"
+      - "https://fr.euronews.com/2026/10/14/france-natacha-polony-officialise-sa-candidature-a-la-presidentielle (déclaration, 14/10/2026)"
+
+  - id: bruno-retailleau
+    name: Bruno Retailleau
+    party: Les Républicains
+    partyShort: LR
+    status: declared
+    socials:
+      youtube: https://www.youtube.com/@Bruno_Retailleau
+      tiktok: https://www.tiktok.com/@brunoretailleauoff
+      instagram: https://www.instagram.com/bruno_retailleau/
+      x: https://x.com/BrunoRetailleau
+    youtubeChannelId: UCRkuLQabW1hsihpZuHJSbEA  # à vérifier
+    aliases: ["Retailleau"]
+    sources:
+      - "https://www.france24.com/fr/france/20260419-pr%C3%A9sidentielle-2027-bruno-retailleau-d%C3%A9sign%C3%A9-candidat-des-r%C3%A9publicains-une-primaire-%C3%A9cart%C3%A9e (désigné par les adhérents LR, 19/04/2026 ; déclaré le 12/02/2026)"
+      - "https://www.boursorama.com/actualite-economique/actualites/presidentielle-lisnard-une-porte-de-sortie-inesperee-pour-retailleau-ea1e80177408772a71cf9a54b089a651 (retrait éventuel évoqué pour fin janvier 2027, 16/12/2026)"
+
+  - id: teddy-riner
+    name: Teddy Riner
+    party: Sans étiquette
+    partyShort: SE
+    status: declared
+    website: https://www.riner2027.fr
+    socials:
+      x: https://x.com/teddyriner
+    aliases: ["Riner"]
+    sources:
+      - "https://www.franceinfo.fr/elections/la-notoriete-ouvre-la-porte-elle-ne-remplit-pas-l-urne-on-vous-raconte-les-debuts-laborieux-de-teddy-riner-sur-le-tatami-politique_8306604.html (candidat déclaré le 09/11/2026, débuts de campagne)"
+
+  - id: fabien-roussel
+    name: Fabien Roussel
+    party: Parti communiste français
+    partyShort: PCF
+    status: declared
+    website: https://fabienroussel2027.fr  # à vérifier (lien indiqué dans la bio X)
+    socials:
+      youtube: https://www.youtube.com/channel/UCHQbUAkpnkf_Yg6-xAqj-ZA
+      instagram: https://www.instagram.com/fabien_roussel/  # à vérifier
+      x: https://x.com/Fabien_Roussel
+    youtubeChannelId: UCHQbUAkpnkf_Yg6-xAqj-ZA
+    aliases: ["Roussel"]
+    sources:
+      - "https://www.france24.com/fr/france/20260906-pr%C3%A9sidentielle-2027-fabien-roussel-officialise-sa-candidature-avec-le-pcf (déclaration de candidature, 06/09/2026)"
+      - "https://www.pcf.fr/presidentielle2027_fabien_roussel_designe_candidat (désigné à 72 % par les adhérents du PCF)"
+
+  - id: dominique-de-villepin
+    name: Dominique de Villepin
+    party: La France humaniste
+    partyShort: LFH  # à vérifier (sigle non officiel)
+    status: declared
+    website: https://lafrancehumaniste.fr
+    socials:
+      youtube: https://www.youtube.com/@dominiquedevillepin
+      x: https://x.com/Villepin
+    youtubeChannelId: UCMIpCiZdVlMoqfra4hT6d4Q  # à vérifier
+    aliases: ["Villepin", "Dominique de Villepin"]
+    sources:
+      - "https://lcp.fr/actualites/presidentielle-2027-dominique-de-villepin-officiellement-candidat-a-l-elysee-445372 (déclaration de candidature, 20/11/2026)"
+      - "https://www.lalibre.be/dernieres-depeches/2026/11/20/villepin-lance-son-pari-presidentiel-SYEEIWPNNNHVNIK5LKQ6TIL6ZA/ (déclaration, 20/11/2026)"
+
+  - id: eric-zemmour
+    name: Éric Zemmour
+    party: Reconquête
+    partyShort: REC
+    status: declared
+    socials:
+      youtube: https://www.youtube.com/channel/UCjTbZBXEw-gplUAnMXLYHpg
+      tiktok: https://www.tiktok.com/@zemmour_eric
+      x: https://x.com/ZemmourEric  # à vérifier
+    youtubeChannelId: UCjTbZBXEw-gplUAnMXLYHpg
+    aliases: ["Zemmour", "Eric Zemmour"]
+    sources:
+      - "https://www.franceinfo.fr/politique/eric-zemmour/c-est-ma-derniere-campagne-annonce-le-candidat-de-reconquete-a-la-presidentielle-eric-zemmour_8302101.html (candidat de Reconquête, 26/11/2026)"
+      - "https://www.europe1.fr/politique/presidentielle-2027-eric-zemmour-candidat-quel-role-pour-sarah-knafo-1225862 (candidature, 2026)"
+
+  # --------------------------------------------------------------- potential
+
+  - id: francois-hollande
+    name: François Hollande
+    party: Parti socialiste
+    partyShort: PS
+    status: potential
+    socials:
+      tiktok: https://www.tiktok.com/@fhollandeofficiel
+      instagram: https://www.instagram.com/fhollande/
+      x: https://x.com/fhollande
+    aliases: ["Hollande", "Francois Hollande"]
+    sources:
+      - "https://www.touteleurope.eu/vie-politique-des-etats-membres/presidentielle-2027-qui-sont-les-candidats-deja-declares/ (tribune de soutiens l'appelant à se présenter, 30/11/2026 ; décision attendue en janvier 2027)"
+      - "https://www.candidator.fr/presidentielle2027/candidats/francois_hollande.html (non déclaré, candidature possible)"
+
+  - id: jean-lassalle
+    name: Jean Lassalle
+    party: Résistons !
+    partyShort: Résistons
+    status: potential
+    socials:
+      youtube: https://www.youtube.com/@JeanLassalleOfficiel
+      x: https://x.com/jeanlassalle
+    aliases: ["Lassalle"]
+    sources:
+      - "https://www.europe1.fr/node/970134 (cagnotte pour financer une troisième candidature, 2026)"
+      - "https://www.pleinchamp.com/actualite/jean-lassalle-agriculteurs-reprenez-vos-reves.-parce-que-les-reves-ca-permet-de-sortir-du-cauchemar (« pas encore pris la décision », 08/10/2026)"
+
+  # --------------------------------------------------------------- withdrawn
+
+  - id: karim-bouamrane
+    name: Karim Bouamrane
+    party: Parti socialiste
+    partyShort: PS
+    status: withdrawn
+    aliases: ["Bouamrane"]
+    sources:
+      - "https://www.newsy-today.com/bouamrane-ends-2027-bid-endorses-glucksmann/ (retrait le 03/12/2026, soutien à R. Glucksmann)"
+      - "https://www.ouest-france.fr/elections/presidentielle/presidentielle-2027-qui-sont-les-candidats-en-lice-pour-le-premier-tour-cc661d54-e4dd-11f1-afa7-9a0bb82a33d1 (retrait mentionné)"
+
+  - id: gerald-darmanin
+    name: Gérald Darmanin
+    party: Renaissance
+    partyShort: RE
+    status: withdrawn
+    aliases: ["Darmanin"]
+    sources:
+      - "https://www.lejdd.fr/politique/ne-pas-rajouter-de-la-division-darmanin-renonce-a-se-presenter-en-2027-et-se-range-derriere-philippe-181314 (renonce et soutient É. Philippe, 17/08/2026)"
+
+  - id: philippe-poutou
+    name: Philippe Poutou
+    party: NPA-L'Anticapitaliste
+    partyShort: NPA-A  # à vérifier
+    status: withdrawn  # à vérifier (renonce à se présenter ; candidature formelle antérieure non établie)
+    aliases: ["Poutou"]
+    sources:
+      - "https://lcp.fr/actualites/presidentielle-2027-philippe-poutou-renonce-a-se-presenter-et-se-range-derriere-jean-luc (renonce et soutient J.-L. Mélenchon, 2026)"
+
+  - id: francois-ruffin
+    name: François Ruffin
+    party: Debout !
+    partyShort: Debout !
+    status: withdrawn
+    aliases: ["Ruffin", "Francois Ruffin"]
+    sources:
+      - "https://www.cnews.fr/france/2026-11-21/presidentielle-2027-francois-ruffin-annonce-le-retrait-de-sa-candidature-1958831 (retrait, 21/11/2026)"
+      - "https://lcp.fr/actualites/francois-ruffin-se-retire-de-la-presidentielle-2027-sans-soutenir-aucun-des-candidats-de (retrait sans consigne, novembre 2026)"
+
+  - id: marine-tondelier
+    name: Marine Tondelier
+    party: Les Écologistes
+    partyShort: LE
+    status: withdrawn
+    aliases: ["Tondelier"]
+    sources:
+      - "https://www.rts.ch/info/monde/2026/article/presidentielle-francaise-les-ecologistes-se-rallient-a-jean-luc-melenchon-29446576.html (vote des adhérents à 67 % pour le ralliement à J.-L. Mélenchon, retrait, 13/12/2026)"
+      - "https://reporterre.net/Un-choix-historique-pourquoi-Les-Ecologistes-rallient-Jean-Luc-Melenchon (ralliement des Écologistes, décembre 2026)"

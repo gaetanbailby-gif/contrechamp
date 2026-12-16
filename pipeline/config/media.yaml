@@ -1,0 +1,128 @@
+# Contrechamp — liste FIXE de chaînes YouTube de médias, identique pour tous
+# les candidats (étape « Découverte » du pipeline, ARCHITECTURE §8).
+#
+# Établie par recherche web le 2026-12-16. Critères : médias français qui
+# reçoivent régulièrement les candidats (interviews, débats, matinales),
+# équilibre service public / privé et équilibre des lignes éditoriales
+# (3 titres généralement classés à droite : Europe 1, CNEWS, Le Figaro ;
+# 3 généralement classés à gauche : Libération, L'Humanité, Mediapart ;
+# le reste à vocation généraliste). Cet équilibre ne remplace pas les quotas
+# identiques par candidat appliqués par le pipeline.
+#
+# Règles : URL de chaîne trouvée sur YouTube même ; youtubeChannelId seulement
+# s'il apparaît dans une URL de la chaîne ; "# à vérifier" = incertain.
+# Substituts possibles (non retenus pour garder l'équilibre) : Sud Radio
+# (https://www.youtube.com/@SudRadioOfficiel), RMC (https://www.youtube.com/@RMC),
+# Le Point (https://www.youtube.com/channel/UCQd5LYcykaFeZtjDaP3bNSA).
+
+updated: "2026-12-16"
+notice: "Liste fixe et équilibrée de médias, appliquée de la même manière à tous les candidats. Elle ne reflète aucune préférence éditoriale."
+media:
+
+  # ----------------------------------------------------------- service public
+
+  - name: franceinfo
+    kind: public
+    youtube: https://www.youtube.com/@franceinfo
+    youtubeChannelId: UCO6K_kkdP-lnSCiO3tPx7WA
+    note: "Information en continu de France Télévisions et Radio France ; interviews politiques, JT."
+
+  - name: France Inter
+    kind: public
+    youtube: https://www.youtube.com/@FranceInter
+    note: "Matinale et grands entretiens politiques (Radio France)."
+
+  - name: Public Sénat
+    kind: public
+    youtube: https://www.youtube.com/@publicsenat
+    note: "Chaîne parlementaire ; interviews et débats politiques."
+
+  - name: LCP - Assemblée nationale
+    kind: public
+    youtube: https://www.youtube.com/@lcpassembleenationale
+    youtubeChannelId: UCHGFbA0KWBgf6gMbyUCZeCQ
+    note: "Chaîne parlementaire ; émissions politiques quotidiennes."
+
+  - name: France 24
+    kind: public
+    youtube: https://www.youtube.com/channel/UCCCPCZNChQdGa9EkATeye4g
+    youtubeChannelId: UCCCPCZNChQdGa9EkATeye4g
+    note: "Chaîne internationale publique, version française ; débats et entretiens."
+
+  # ------------------------------------------------------------ privé TV/radio
+
+  - name: TF1 INFO
+    kind: private
+    youtube: https://www.youtube.com/@TF1INFO
+    youtubeChannelId: UCqDBZ53jV2YQEfO_E6rqTGg  # à vérifier
+    note: "JT de TF1 et interviews politiques (groupe TF1)."
+
+  - name: LCI
+    kind: private
+    youtube: https://www.youtube.com/@LCI  # à vérifier (URL vue : https://www.youtube.com/lci)
+    youtubeChannelId: UCewhc0fvja891XkpIPGRMxQ
+    note: "Chaîne d'information du groupe TF1 ; débats et entretiens."
+
+  - name: BFMTV
+    kind: private
+    youtube: https://www.youtube.com/@BFMTV
+    youtubeChannelId: UCjUqeKQGJVH8835ETY_Kw2w  # à vérifier
+    note: "Chaîne d'information en continu ; matinale politique commune avec RMC."
+
+  - name: RTL
+    kind: private
+    youtube: https://www.youtube.com/@rtl_france
+    youtubeChannelId: UCzBoVtUqSyAyr0kF5ABW7gQ  # à vérifier
+    note: "Radio généraliste ; invité politique de la matinale."
+
+  - name: Europe 1
+    kind: private
+    youtube: https://www.youtube.com/@Europe1
+    youtubeChannelId: UCIMGfEAERXjmWwQeg15BFsg
+    note: "Radio généraliste ; ligne éditoriale généralement classée à droite."
+
+  - name: CNEWS
+    kind: private
+    youtube: https://www.youtube.com/@CNEWSofficiel  # à vérifier (plusieurs chaînes homonymes)
+    note: "Chaîne d'information du groupe Canal+ ; ligne éditoriale généralement classée à droite."
+
+  # ------------------------------------------------------- presse / en ligne
+
+  - name: Le Monde
+    kind: private
+    youtube: https://www.youtube.com/@lemondefr  # à vérifier (ancienne URL https://www.youtube.com/c/lemondefr)
+    note: "Quotidien de référence ; vidéos d'analyse et entretiens."
+
+  - name: Le Figaro
+    kind: private
+    youtube: https://www.youtube.com/channel/UCCDz_XYeKWd0OIyjp95dqyQ
+    youtubeChannelId: UCCDz_XYeKWd0OIyjp95dqyQ
+    note: "Quotidien ; ligne éditoriale généralement classée à droite."
+
+  - name: Libération
+    kind: private
+    youtube: https://www.youtube.com/@liberation
+    note: "Quotidien ; ligne éditoriale généralement classée à gauche ; émission « Chez Pol » sur la campagne."
+
+  - name: L'Humanité
+    kind: private
+    youtube: https://www.youtube.com/@lhumanitefr
+    youtubeChannelId: UCar0yo-PpeMk51m116826pQ
+    note: "Quotidien ; ligne éditoriale généralement classée à gauche."
+
+  - name: Mediapart
+    kind: private
+    youtube: https://www.youtube.com/@mediapart
+    note: "Média d'investigation en ligne ; émission « À l'air libre » ; ligne généralement classée à gauche."
+
+  - name: Brut
+    kind: private
+    youtube: https://www.youtube.com/@BrutFR
+    youtubeChannelId: UCSKdvgqdnj72_SLggp7BDTg
+    note: "Média vidéo en ligne ; formats courts et entretiens."
+
+  - name: HugoDécrypte - Actus du jour
+    kind: private
+    youtube: https://www.youtube.com/@hugodecrypteactus
+    youtubeChannelId: UCAcAnMF0OrCtUep3Y4M-ZPw
+    note: "Média en ligne ; résumé quotidien de l'actualité et entretiens avec des candidats."

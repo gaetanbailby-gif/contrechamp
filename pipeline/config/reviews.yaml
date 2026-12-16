@@ -1,0 +1,21 @@
+# Relectures humaines des extraits (identifiant de clip -> décision).
+# L'identifiant figure dans public/content.json (champ "id" du clip) et dans
+# l'app (feuille « Détails »).
+#
+#   verified: true      attribution, bornes et résumé vérifiés (badge « non vérifié » retiré)
+#   rejected: true      retirer l'extrait (mauvaise attribution, hors sujet…)
+#   summary / quote     texte corrigé (facultatif)
+#   stance              position corrigée (facultatif)
+#   start / end         bornes corrigées ("1:24" ou secondes ; facultatif)
+#   note                commentaire libre (non publié)
+#
+# Exemple :
+# reviews:
+#   yt-AbCdEfGhIjK-754:
+#     verified: true
+#     summary: "Elle propose de …"
+#   yt-ZyXwVuTsRqP-120:
+#     rejected: true
+#     note: "C'est le journaliste qui parle."
+
+reviews: {}

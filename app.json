@@ -2,17 +2,25 @@
   "expo": {
     "name": "Contrechamp",
     "slug": "contrechamp",
+    "description": "Présidentielle 2027 : chaque idée, tous les points de vue. Courts extraits vidéo, sans algorithme de recommandation.",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "contrechamp",
     "userInterfaceStyle": "dark",
+    "backgroundColor": "#0A0A0C",
+    "primaryColor": "#0A0A0C",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "bundleIdentifier": "app.contrechamp.ios",
+      "supportsTablet": true,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
+      "package": "app.contrechamp",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#0A0A0C",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -21,18 +29,28 @@
     },
     "web": {
       "output": "single",
-      "favicon": "./assets/images/favicon.png"
+      "favicon": "./assets/images/favicon.png",
+      "name": "Contrechamp",
+      "shortName": "Contrechamp",
+      "lang": "fr",
+      "description": "Présidentielle 2027 : chaque idée, tous les points de vue. Sans algorithme de recommandation.",
+      "themeColor": "#0A0A0C",
+      "backgroundColor": "#0A0A0C",
+      "display": "standalone",
+      "orientation": "portrait",
+      "barStyle": "black-translucent"
     },
     "plugins": [
       "expo-router",
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF",
+          "backgroundColor": "#0A0A0C",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "imageWidth": 120
         }
-      ]
+      ],
+      "expo-video"
     ],
     "experiments": {
       "typedRoutes": true,
